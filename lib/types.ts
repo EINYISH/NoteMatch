@@ -36,6 +36,11 @@ export type Perfume = {
   created_at: Date;
 };
 
+export type PerfumeCardItem = Pick<
+  Perfume,
+  "id" | "name" | "price" | "image_url" | "status"
+> & { brand_name: string };
+
 export type CartItem = {
   id: number;
   user_id: number;

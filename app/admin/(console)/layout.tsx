@@ -1,1 +1,10 @@
-// 좌측 메뉴: 대시보드, 상품, 노트, 주문, 회원
+
+import type { ReactNode } from "react";
+
+export default function AdminConsoleLayout({
+  children,
+}: {
+  children: ReactNode;
+}) {
+  return <div>{children}</div>;
+}
