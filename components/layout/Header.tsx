@@ -16,9 +16,8 @@ type HeaderProps = {
 };
 
 const NAV_ITEMS = [
-  { href: "/products", label: "전체 상품" },
-  { href: "/menu/category", label: "카테고리" },
-  { href: "/menu/brand", label: "브랜드" },
+  { href: "/products", label: "향수 목록" },
+  { href: "/products", label: "듀프 찾기" },
 ];
 
 const buttonClass =
@@ -43,7 +42,7 @@ export default function Header({
         <nav aria-label="주요 메뉴" className="flex gap-4 text-[15px]">
           {NAV_ITEMS.map((item) => (
             <Link
-              key={item.href}
+              key={item.label}
               href={item.href}
               className="text-gray-800 hover:text-black hover:underline"
             >
@@ -61,7 +60,7 @@ export default function Header({
           <input
             type="search"
             name="q"
-            placeholder="검색어 입력"
+            placeholder="향수 · 노트 · 브랜드 검색"
             aria-label="검색어"
             className="h-11 w-full rounded border border-gray-400 bg-white px-3 text-[15px] text-gray-800"
           />
