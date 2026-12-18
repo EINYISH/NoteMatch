@@ -1,61 +1,56 @@
 export type UserRole = "user" | "admin";
-
-export type ProductStatus = "on_sale" | "stopped";
-
-export type OrderStatus =
-  | "paid"
-  | "preparing"
-  | "shipping"
-  | "delivered"
-  | "cancelled";
+export type PerfumeStatus = "ON_SALE" | "SOLD_OUT" | "HIDDEN";
+export type OrderStatus = "PAID" | "SHIPPING" | "DELIVERED" | "CANCELLED";
 
 export type User = {
   id: number;
   email: string;
-  password_hash: string;
+  password: string; // 해시값 저장 컬럼
   name: string;
-  phone: string;
-  address: string;
+  phone: string | null;
+  address: string | null;
   role: UserRole;
   created_at: Date;
-  updated_at: Date;
+  deleted_at: Date | null;
 };
+export type PublicUser = Omit<User, "password">;
 
-export type PublicUser = Omit<User, "password_hash">;
+export type Brand = { id: number; name: string };
 
-export type Category = {
+export type Perfume = {
   id: number;
+  brand_id: number;
   name: string;
-  sort_order: number;
-};
-
-export type Product = {
-  id: number;
-  category_id: number;
-  name: string;
+  description: string | null;
+  volume_ml: number;
+  top_notes: string[];
+  middle_notes: string[];
+  base_notes: string[];
+  seasons: string[];
+  longevity: string;
+  image_url: string | null;
   price: number;
   stock: number;
-  status: ProductStatus;
-  image_url: string;
-  description: string;
+  status: PerfumeStatus;
+  is_recommended: boolean;
   created_at: Date;
-  updated_at: Date;
 };
 
 export type CartItem = {
   id: number;
   user_id: number;
-  product_id: number;
+  perfume_id: number;
   quantity: number;
+  created_at: Date;
 };
 
 export type Order = {
   id: number;
-  order_no: string;
+  order_number: string;
   user_id: number;
   status: OrderStatus;
-  total_amount: number;
-  ordered_name: string;
+  total_price: number;
+  recipient_name: string;
   recipient_phone: string;
   shipping_address: string;
   created_at: Date;
@@ -64,9 +59,8 @@ export type Order = {
 export type OrderItem = {
   id: number;
   order_id: number;
-  product_id: number;
-  product_name: string;
-  category_name: string;
+  perfume_id: number;
+  perfume_name: string;
   unit_price: number;
   quantity: number;
 };
