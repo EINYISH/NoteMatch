@@ -1,29 +1,25 @@
 // 상품 카드: 이미지 · 상품명 · 가격 (누르면 상품 상세로 이동)
 import Image from "next/image";
 import Link from "next/link";
+import { PerfumeCardItem } from "@/lib/types";
 
-export type ProductCardItem = {
-  id: number | string;
-  name: string;
-  price: number;
-  imageUrl?: string | null;
-  /** 판매 중지·품절이면 false */
-  isAvailable?: boolean;
+type PerfumeCardProps = {
+  perfume: PerfumeCardItem;
 };
 
-type ProductCardProps = {
-  product: ProductCardItem;
-};
-
-export default function ProductCard({ product }: ProductCardProps) {
-  const { id, name, price, imageUrl, isAvailable = true } = product;
+export default function PerfumeCard({ perfume }: PerfumeCardProps) {
+  const { id, name, price, image_url, status } = perfume;
+  const isSoldOut = status === "SOLD_OUT";
 
   return (
-    <Link href={`/products/${id}`} className="group flex flex-col gap-2.5 text-gray-800">
+    <Link
+      href={`/products/${id}`}
+      className="group flex flex-col gap-2.5 text-gray-800"
+    >
       <div className="relative aspect-[4/3] w-full overflow-hidden border border-gray-300 bg-gray-200">
-        {imageUrl ? (
+        {image_url ? (
           <Image
-            src={imageUrl}
+            src={image_url}
             alt={name}
             fill
             sizes="(min-width: 1200px) 384px, 33vw"
@@ -37,18 +33,34 @@ export default function ProductCard({ product }: ProductCardProps) {
             aria-hidden="true"
             className="absolute inset-0 h-full w-full"
           >
-            <line x1="0" y1="0" x2="100" y2="100" stroke="#999" vectorEffect="non-scaling-stroke" />
-            <line x1="100" y1="0" x2="0" y2="100" stroke="#999" vectorEffect="non-scaling-stroke" />
+            <line
+              x1="0"
+              y1="0"
+              x2="100"
+              y2="100"
+              stroke="#999"
+              vectorEffect="non-scaling-stroke"
+            />
+            <line
+              x1="100"
+              y1="0"
+              x2="0"
+              y2="100"
+              stroke="#999"
+              vectorEffect="non-scaling-stroke"
+            />
           </svg>
         )}
-        {!isAvailable && (
+        {isSoldOut && (
           <span className="absolute left-2 top-2 rounded bg-gray-800 px-2 py-1 text-xs font-bold text-white">
             품절
           </span>
         )}
       </div>
       <span className="text-[15px] group-hover:underline">{name}</span>
-      <span className="text-[15px] font-bold">₩{price.toLocaleString("ko-KR")}</span>
+      <span className="text-[15px] font-bold">
+        ₩{price.toLocaleString("ko-KR")}
+      </span>
     </Link>
   );
 }
