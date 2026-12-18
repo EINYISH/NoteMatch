@@ -1,4 +1,4 @@
-// 상품 카드: 이미지 · 상품명 · 가격 (누르면 상품 상세로 이동)
+// 향수 카드: 이미지 · 브랜드명 · 향수명 · 가격 (누르면 향수 상세로 이동)
 import Image from "next/image";
 import Link from "next/link";
 import { PerfumeCardItem } from "@/lib/types";
@@ -8,7 +8,7 @@ type PerfumeCardProps = {
 };
 
 export default function PerfumeCard({ perfume }: PerfumeCardProps) {
-  const { id, name, price, image_url, status } = perfume;
+  const { id, name, price, image_url, brand_name, status } = perfume;
   const isSoldOut = status === "SOLD_OUT";
 
   return (
@@ -20,7 +20,7 @@ export default function PerfumeCard({ perfume }: PerfumeCardProps) {
         {image_url ? (
           <Image
             src={image_url}
-            alt={name}
+            alt={`${brand_name} ${name}`}
             fill
             sizes="(min-width: 1200px) 384px, 33vw"
             className="object-cover"
@@ -57,7 +57,10 @@ export default function PerfumeCard({ perfume }: PerfumeCardProps) {
           </span>
         )}
       </div>
-      <span className="text-[15px] group-hover:underline">{name}</span>
+      <div className="flex flex-col gap-0.5">
+        <span className="text-sm">{brand_name}</span>
+        <span>{name}</span>
+      </div>
       <span className="text-[15px] font-bold">
         ₩{price.toLocaleString("ko-KR")}
       </span>
