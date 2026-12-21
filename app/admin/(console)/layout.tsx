@@ -1,7 +1,6 @@
-
 import type { ReactNode } from "react";
 
-export default function AdminConsoleLayout({
+export default async function AdminConsoleLayout({
   children,
 }: {
   children: ReactNode;
