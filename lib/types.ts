@@ -49,6 +49,11 @@ export type CartItem = {
   created_at: Date;
 };
 
+// id는 장바구니 행 번호이고, perfume_id는 향수 번호다.
+export type CartLine = Pick<CartItem, "id" | "perfume_id" | "quantity"> &
+  Omit<PerfumeCardItem, "id"> &
+  Pick<Perfume, "description" | "volume_ml" | "stock">;
+
 export type Order = {
   id: number;
   order_number: string;
