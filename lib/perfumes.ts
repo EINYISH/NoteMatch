@@ -53,3 +53,64 @@ export async function getNewPerfumes(): Promise<PerfumeCardItem[]> {
   );
   return rows.map(toPerfumeCardItem);
 }
+
+export type ListFilter = {
+  top: string[];
+  middle: string[];
+  base: string[];
+  sort: "latest" | "price_asc" | "price_desc" | "popular";
+  page: number;
+};
+export const PAGE_SIZE = 12;
+
+const ORDER_BY = {
+  latest: "p.created_at DESC, p.id DESC",
+  price_asc: "p.price ASC, p.id DESC",
+  price_desc: "p.price DESC, p.id DESC",
+  popular: "sold DESC, p.id DESC",
+} as const;
+
+export async function getPerfumeList(f: ListFilter) {
+  "use cache"; // 인자(f)가 캐시 키가 됨
+  cacheLife("hours");
+  cacheTag(PERFUMES_TAG);
+
+  const { rows } = await pool.query<Row & { total: string }>(
+    `SELECT p.id, p.name, p.price, p.image_url, p.status, b.name AS brand_name,
+            COALESCE(s.sold, 0) AS sold, COUNT(*) OVER() AS total
+     FROM perfumes p
+     JOIN brands b ON b.id = p.brand_id
+     LEFT JOIN (
+       SELECT oi.perfume_id, SUM(oi.quantity) AS sold
+       FROM order_items oi JOIN orders o ON o.id = oi.order_id
+       WHERE o.status <> 'CANCELLED' GROUP BY oi.perfume_id
+     ) s ON s.perfume_id = p.id
+     WHERE p.status <> 'HIDDEN'
+       AND ($1::text[] = '{}' OR p.top_notes    @> $1)
+       AND ($2::text[] = '{}' OR p.middle_notes @> $2)
+       AND ($3::text[] = '{}' OR p.base_notes   @> $3)
+     ORDER BY ${ORDER_BY[f.sort]}
+     LIMIT $4 OFFSET $5`,
+    [f.top, f.middle, f.base, PAGE_SIZE, (f.page - 1) * PAGE_SIZE],
+  );
+  return {
+    perfumes: rows.map(toPerfumeCardItem),
+    total: Number(rows[0]?.total ?? 0),
+  };
+}
+
+export async function getNoteOptions() {
+  "use cache";
+  cacheLife("hours");
+  cacheTag(PERFUMES_TAG);
+  const { rows } = await pool.query<{
+    top: string[];
+    middle: string[];
+    base: string[];
+  }>(`
+    SELECT
+      ARRAY(SELECT DISTINCT unnest(top_notes)    FROM perfumes ORDER BY 1) AS top,
+      ARRAY(SELECT DISTINCT unnest(middle_notes) FROM perfumes ORDER BY 1) AS middle,
+      ARRAY(SELECT DISTINCT unnest(base_notes)   FROM perfumes ORDER BY 1) AS base`);
+  return rows[0];
+}
