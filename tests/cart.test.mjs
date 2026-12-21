@@ -28,26 +28,31 @@ function load(file, imports = {}, browser) {
 
 const math = load("lib/cart-totals.ts");
 
+// 회원 id는 Supabase 계정 UUID(profiles.id)다.
+const U7 = "00000000-0000-4000-8000-000000000007";
+const U8 = "00000000-0000-4000-8000-000000000008";
+const U9 = "00000000-0000-4000-8000-000000000009";
+
 function fixture(t) {
   // SQL의 회원 조건과 변경 결과만 검사한다. PostgreSQL의 잠금·동시성은 재현하지 않는다.
   const memory = new DatabaseSync(":memory:");
   t.after(() => memory.close());
   memory.exec(`
-    CREATE TABLE users (id INTEGER PRIMARY KEY, deleted_at TEXT);
+    CREATE TABLE profiles (id TEXT PRIMARY KEY, deleted_at TEXT);
     CREATE TABLE brands (id INTEGER PRIMARY KEY, name TEXT);
     CREATE TABLE perfumes (id INTEGER PRIMARY KEY, name TEXT, brand_id INTEGER DEFAULT 1,
       price TEXT, description TEXT, volume_ml INTEGER, image_url TEXT, status TEXT, stock INTEGER);
-    CREATE TABLE cart_items (id INTEGER PRIMARY KEY, user_id INTEGER, perfume_id INTEGER,
+    CREATE TABLE cart_items (id INTEGER PRIMARY KEY, user_id TEXT, perfume_id INTEGER,
       quantity INTEGER, created_at TEXT);
-    INSERT INTO users VALUES (7,NULL),(8,NULL),(9,'deleted');
+    INSERT INTO profiles VALUES ('${U7}',NULL),('${U8}',NULL),('${U9}','deleted');
     INSERT INTO brands VALUES (1,'테스트');
     INSERT INTO perfumes (id,name,price,status,stock) VALUES
       (11,'배','90000','ON_SALE',5),(25,'무화과','10000','ON_SALE',3),
       (31,'품절','15000','SOLD_OUT',5),(32,'숨김','15000','HIDDEN',5);
-    INSERT INTO cart_items VALUES (41,7,11,2,NULL),(42,8,11,1,NULL);
+    INSERT INTO cart_items VALUES (41,'${U7}',11,2,NULL),(42,'${U8}',11,1,NULL);
   `);
   const log = [], paths = [], releases = [];
-  const ctx = { user: 7, memory, log, paths, releases };
+  const ctx = { user: U7, memory, log, paths, releases };
   function query(sql, args = []) {
     log.push(sql);
     const params = [];
@@ -75,6 +80,17 @@ function fixture(t) {
   return Object.assign(ctx, load("lib/actions/cart.ts", imports), load("lib/cart.ts", imports), { pool });
 }
 
+test("회원 id는 로그인한 Supabase 계정 id, 로그인 전에는 null", async () => {
+  let current = null;
+  const { getCartUserId } = load("lib/cart-user.ts", {
+    "server-only": {},
+    "@/lib/auth": { getCurrentUser: async () => current },
+  });
+  assert.equal(await getCartUserId(), null);
+  current = { id: U7, email: "a@example.com" };
+  assert.equal(await getCartUserId(), U7);
+});
+
 test("행 41의 2 → 3, 같은 요청의 재전송 차단, 합계 재계산", async (t) => {
   const c = fixture(t);
   assert.deepEqual(math.totals(await c.getCartItems()), { subtotal: 180000, shipping: 3000, total: 183000 });
@@ -94,7 +110,7 @@ test("미인증은 DB 호출 0회, 탈퇴 회원은 변경 불가", async (t) =>
   const c = fixture(t);
   c.user = null;
   assert.equal(await c.getCartItems(), null);
-  for (const user of [null, 9]) {
+  for (const user of [null, U9]) {
     c.user = user;
     for (const action of [() => c.updateQuantity(41, 3, 2), () => c.addToCart(25, 1),
       () => c.removeItem(41), c.clearCart]) {
@@ -117,9 +133,9 @@ test("/cart는 로그인 전 리다이렉트하고 회원 확인 후 본인 행�
   });
   const member = Page().props.children.find(x => x.type === "suspense").props.children;
   c.user = null;
-  await assert.rejects(member.type(), /login\?redirect=\/cart/);
+  await assert.rejects(member.type(), /login\?next=\/cart/);
   assert.equal(c.log.length, 0);
-  c.user = 7;
+  c.user = U7;
   const result = await member.type();
   assert.equal(result.type, "cart");
   assert.deepEqual(result.props.rows.map(r => r.id), [41]);
@@ -135,7 +151,7 @@ test("다른 회원의 행 조회·수정·삭제 불가, 비우기는 본인만
   assert.equal((await c.addToCart(11, 1)).ok, true);
   assert.equal((await c.clearCart()).ok, true);
   assert.deepEqual(await c.getCartItems(), []);
-  c.user = 8;
+  c.user = U8;
   assert.deepEqual((await c.getCartItems()).map(r => [r.id, r.quantity]), [[42, 1]]);
   assert.deepEqual(c.paths, ["/cart", "/cart"]);
 });
@@ -163,7 +179,7 @@ test("재담기 증가분 합산, 최초 한 행만 생성, 재고 일치와 초
   assert.deepEqual(items.map(r => [r.perfume_id, r.quantity]), [[25, 3], [11, 5]]);
   assert.equal(c.log.filter(s => s.startsWith("INSERT")).length, 1);
   assert.equal(c.log[0], "BEGIN ISOLATION LEVEL READ COMMITTED");
-  assert.match(c.log[1], /FROM users .*deleted_at IS NULL FOR UPDATE/);
+  assert.match(c.log[1], /FROM profiles .*deleted_at IS NULL FOR UPDATE/);
   assert.match(c.log[2], /FROM cart_items .*FOR UPDATE/);
   assert.match(c.log[3], /FROM perfumes .*FOR SHARE/);
 });
@@ -184,8 +200,8 @@ test("두 담기 요청이 겹쳐도 회원 잠금 대기 후에는 한 행에 �
           begin = sql;
           return;
         }
-        if (/FROM users .*FOR UPDATE/.test(sql)) {
-          assert.deepEqual(args, [7]);
+        if (/FROM profiles .*FOR UPDATE/.test(sql)) {
+          assert.deepEqual(args, [U7]);
           if (lock) {
             waiting++;
             await lock;
@@ -222,7 +238,7 @@ test("두 담기 요청이 겹쳐도 회원 잠금 대기 후에는 한 행에 �
 test("품절·숨김·없는 향수 및 기존 중복 거절, 판매 중지 후에도 삭제 가능", async (t) => {
   const c = fixture(t);
   for (const id of [31, 32, 777]) assert.equal((await c.addToCart(id, 1)).ok, false);
-  c.memory.exec("INSERT INTO cart_items VALUES (43,7,11,1,NULL)");
+  c.memory.exec(`INSERT INTO cart_items VALUES (43,'${U7}',11,1,NULL)`);
   assert.equal((await c.addToCart(11, 1)).ok, false);
   assert.equal(math.canOrder(await c.getCartItems()), false);
   c.memory.exec("UPDATE perfumes SET status = 'HIDDEN' WHERE id = 11");

@@ -43,7 +43,7 @@ export type PerfumeCardItem = Pick<
 
 export type CartItem = {
   id: number;
-  user_id: number;
+  user_id: string; // profiles.id (Supabase 계정 UUID)
   perfume_id: number;
   quantity: number;
   created_at: Date;
@@ -57,7 +57,7 @@ export type CartLine = Pick<CartItem, "id" | "perfume_id" | "quantity"> &
 export type Order = {
   id: number;
   order_number: string;
-  user_id: number;
+  user_id: string; // profiles.id (Supabase 계정 UUID)
   status: OrderStatus;
   total_price: number;
   recipient_name: string;
