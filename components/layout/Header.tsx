@@ -85,7 +85,7 @@ export default function Header({
 
           {isLoggedIn ? (
             <>
-              <Link href="/mypage" className={buttonClass}>
+              <Link href="/mypage/myinfo" className={buttonClass}>
                 내 정보
               </Link>
               <form action={logoutAction}>
