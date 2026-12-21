@@ -1,9 +1,12 @@
 import "server-only";
+import { io } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { pool } from "@/lib/db";
 
 export async function getCurrentUser() {
+  // Supabase getUser()가 내부에서 Date.now()를 쓰므로, 요청 시점으로 미뤄서 prerender에서 제외한다.
+  await io();
   const supabase = await createClient();
   const {
     data: { user },
