@@ -1,0 +1,91 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { createClient } from "../supabase/server";
+
+// 에러 메시지를 URL에 안전하게 담아 /login으로 돌려보냅니다.
+function backWithError(text: string): never {
+  redirect(`/login?error=${encodeURIComponent(text)}`);
+}
+
+export async function login(formData: FormData) {
+  const email = String(formData.get("email") ?? "").trim();
+  const password = String(formData.get("password") ?? "");
+
+  // 1) 서버에서도 한 번 더 검사합니다 (브라우저 검사는 우회될 수 있음)
+  if (!email || !password) backWithError("이메일과 비밀번호를 입력해 주세요.");
+
+  const supabase = await createClient();
+
+  // 2) Supabase에 로그인 요청
+  //    성공하면 server.ts의 setAll이 토큰을 쿠키에 저장합니다.
+  const { error } = await supabase.auth.signInWithPassword({ email, password });
+
+  if (error) {
+    // 이메일 인증을 아직 안 한 경우
+    if (error.code === "email_not_confirmed") {
+      backWithError("메일함에서 인증 링크를 먼저 눌러 주세요.");
+    }
+    // 계정이 없는지, 비밀번호가 틀렸는지는 일부러 구분하지 않습니다 (보안상)
+    backWithError("이메일 또는 비밀번호가 올바르지 않아요.");
+  }
+
+  // 3) 로그인 상태가 바뀌었으니 캐시된 화면을 새로 그리게 하고 이동합니다.
+  revalidatePath("/", "layout");
+  redirect("/");
+}
+
+// 로그아웃
+export async function logout() {
+  const supabase = await createClient();
+  await supabase.auth.signOut();
+  revalidatePath("/", "layout");
+  redirect("/login");
+}
+
+// 에러 메시지를 URL에 안전하게 담아 /signup으로 돌려보냅니다.
+function back(key: "error" | "message", text: string): never {
+  redirect(`/signup?${key}=${encodeURIComponent(text)}`);
+}
+
+export async function signup(formData: FormData) {
+  const email = String(formData.get("email") ?? "").trim();
+  const password = String(formData.get("password") ?? "");
+  const passwordConfirm = String(formData.get("passwordConfirm") ?? "");
+  const nickname = String(formData.get("nickname") ?? "").trim();
+
+  // 1) 서버에서도 한 번 더 검사합니다 (브라우저 검사는 우회될 수 있음)
+  if (!email || !password || !nickname)
+    back("error", "모든 항목을 입력해 주세요.");
+  if (password.length < 6) back("error", "비밀번호는 6자 이상이어야 해요.");
+  if (password !== passwordConfirm) back("error", "비밀번호가 서로 달라요.");
+
+  const supabase = await createClient();
+
+  // 2) 이메일·비밀번호는 auth.users로,
+  //    nickname은 raw_user_meta_data에 담겨 트리거가 public.profiles로 복사합니다.
+  const { data, error } = await supabase.auth.signUp({
+    email,
+    password,
+    options: {
+      data: { nickname },
+      // 인증 메일 링크를 누르면 돌아올 주소 (app/auth/callback/route.ts)
+      emailRedirectTo: `${process.env.NEXT_PUBLIC_SITE_URL}/auth/callback`,
+    },
+  });
+
+  if (error) back("error", error.message);
+
+  // 3) 이메일 인증이 꺼져 있으면 가입과 동시에 세션이 생기므로 바로 이동합니다.
+  if (data.session) {
+    revalidatePath("/", "layout");
+    redirect("/");
+  }
+
+  // 이메일 인증이 켜져 있으면 아직 로그인 전이므로 안내 문구를 보여줍니다.
+  back(
+    "message",
+    "확인 메일을 보냈어요. 메일의 링크를 눌러 가입을 완료해 주세요.",
+  );
+}
