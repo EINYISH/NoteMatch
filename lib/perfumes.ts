@@ -2,7 +2,7 @@
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import { pool } from "@/lib/db";
-import type { PerfumeCardItem } from "@/lib/types";
+import type { Perfume, PerfumeCardItem } from "@/lib/types";
 
 /** 메인 페이지에 보여 줄 개수 (와이어프레임: 한 줄에 4개) */
 const HOME_LIMIT = 4;
@@ -113,4 +113,23 @@ export async function getNoteOptions() {
       ARRAY(SELECT DISTINCT unnest(middle_notes) FROM perfumes ORDER BY 1) AS middle,
       ARRAY(SELECT DISTINCT unnest(base_notes)   FROM perfumes ORDER BY 1) AS base`);
   return rows[0];
+}
+
+export type PerfumeDetail = Perfume & { brand_name: string };
+
+export async function getPerfumeDetail(
+  id: number,
+): Promise<PerfumeDetail | null> {
+  "use cache";
+  cacheLife("hours");
+  cacheTag(PERFUMES_TAG, `perfume-${id}`);
+
+  const { rows } = await pool.query(
+    `SELECT p.*, b.name AS brand_name
+       FROM perfumes p JOIN brands b ON b.id = p.brand_id
+      WHERE p.id = $1 AND p.status <> 'HIDDEN'`,
+    [id],
+  );
+  const row = rows[0];
+  return row ? { ...row, price: Number(row.price) } : null;
 }
