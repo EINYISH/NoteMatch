@@ -1,35 +1,50 @@
-// 로그인, 관리자 가드
-// proxy.ts (프로젝트 루트)
+import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
-// 로그인해야 들어갈 수 있는 경로 (AUTH-05)
-const MEMBER_PATHS = ["/cart", "/order", "/mypage"];
+export async function proxy(request: NextRequest) {
+  let response = NextResponse.next({ request });
 
-export function proxy(request: NextRequest) {
+  const supabase = createServerClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
+    {
+      cookies: {
+        getAll: () => request.cookies.getAll(),
+        setAll: (list) => {
+          list.forEach(({ name, value }) => request.cookies.set(name, value));
+          response = NextResponse.next({ request });
+          list.forEach(({ name, value, options }) =>
+            response.cookies.set(name, value, options),
+          );
+        },
+      },
+    },
+  );
+
+  // 토큰 갱신 + 검증. getUser()를 사용
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  const PROTECTED = ["/mypage", "/cart", "/order", "/admin"];
   const { pathname } = request.nextUrl;
+  const isAdminLogin = pathname.startsWith("/admin/login");
+  const needsLogin =
+    !isAdminLogin &&
+    PROTECTED.some((p) => pathname === p || pathname.startsWith(`${p}/`));
 
-  // TODO: 로그인 방식이 정해지면 실제 로그인 정보로 바꾸기
-  const isLoggedIn = false;
-  const isAdmin = false;
-
-  // 비로그인 사용자가 회원 전용 페이지에 오면 로그인으로 (AUTH-05)
-  if (MEMBER_PATHS.some((p) => pathname.startsWith(p)) && !isLoggedIn) {
-    const url = new URL("/login", request.url);
-    url.searchParams.set("redirect", pathname);
+  if (!user && needsLogin) {
+    const url = request.nextUrl.clone();
+    url.pathname = pathname.startsWith("/admin") ? "/admin/login" : "/login";
+    url.searchParams.set("next", pathname);
     return NextResponse.redirect(url);
   }
 
-  // /admin 은 관리자만 (ADM-02, ADM-03)
-  if (pathname.startsWith("/admin") && pathname !== "/admin/login") {
-    if (!isLoggedIn)
-      return NextResponse.redirect(new URL("/admin/login", request.url));
-    if (!isAdmin) return NextResponse.redirect(new URL("/", request.url));
-  }
-
-  return NextResponse.next();
+  return response;
 }
 
-// 가드가 필요한 경로에서만 실행
 export const config = {
-  matcher: ["/cart/:path*", "/order/:path*", "/mypage/:path*", "/admin/:path*"],
+  matcher: [
+    "/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg)$).*)",
+  ],
 };
