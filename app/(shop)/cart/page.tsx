@@ -5,7 +5,7 @@ import { getCartItems } from "@/lib/cart";
 
 async function MemberCart() {
   const rows = await getCartItems();
-  if (rows === null) redirect("/login?redirect=/cart");
+  if (rows === null) redirect("/login?next=/cart");
   return <Cart rows={rows} />;
 }
 
