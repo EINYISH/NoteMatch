@@ -1,19 +1,5 @@
-export type UserRole = "user" | "admin";
 export type PerfumeStatus = "ON_SALE" | "SOLD_OUT" | "HIDDEN";
 export type OrderStatus = "PAID" | "SHIPPING" | "DELIVERED" | "CANCELLED";
-
-export type User = {
-  id: number;
-  email: string;
-  password: string; // 해시값 저장 컬럼
-  name: string;
-  phone: string | null;
-  address: string | null;
-  role: UserRole;
-  created_at: Date;
-  deleted_at: Date | null;
-};
-export type PublicUser = Omit<User, "password">;
 
 export type Brand = { id: number; name: string };
 
