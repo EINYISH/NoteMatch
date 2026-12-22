@@ -60,6 +60,8 @@ export type ListFilter = {
   base: string[];
   sort: "latest" | "price_asc" | "price_desc" | "popular";
   page: number;
+  /** 검색어: 향수명 · 브랜드 · 노트 부분 일치. 없으면 전체 */
+  q?: string;
 };
 export const PAGE_SIZE = 12;
 
@@ -89,9 +91,16 @@ export async function getPerfumeList(f: ListFilter) {
        AND ($1::text[] = '{}' OR p.top_notes    @> $1)
        AND ($2::text[] = '{}' OR p.middle_notes @> $2)
        AND ($3::text[] = '{}' OR p.base_notes   @> $3)
+       -- LIKE 대신 strpos: 검색어의 %, _ 를 글자 그대로 찾는다
+       AND ($6::text = ''
+            OR strpos(lower(p.name), lower($6)) > 0
+            OR strpos(lower(b.name), lower($6)) > 0
+            OR EXISTS (
+              SELECT 1 FROM unnest(p.top_notes || p.middle_notes || p.base_notes) AS n
+              WHERE strpos(lower(n), lower($6)) > 0))
      ORDER BY ${ORDER_BY[f.sort]}
      LIMIT $4 OFFSET $5`,
-    [f.top, f.middle, f.base, PAGE_SIZE, (f.page - 1) * PAGE_SIZE],
+    [f.top, f.middle, f.base, PAGE_SIZE, (f.page - 1) * PAGE_SIZE, f.q ?? ""],
   );
   return {
     perfumes: rows.map(toPerfumeCardItem),
