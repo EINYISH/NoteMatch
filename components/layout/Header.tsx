@@ -1,6 +1,7 @@
 // 6.1 공통 헤더: 로고 · 메뉴 · 검색 · 장바구니 · 로그인 상태별 버튼
 import Link from "next/link";
-import Form from "next/form";
+import { Suspense } from "react";
+import SearchBox, { SearchForm } from "./SearchBox";
 
 export type HeaderUser = {
   name: string;
@@ -51,23 +52,10 @@ export default function Header({
           ))}
         </nav>
 
-        {/* 검색: /search?q=키워드 로 이동 */}
-        <Form
-          action="/search"
-          role="search"
-          className="flex min-w-[260px] flex-1 gap-2"
-        >
-          <input
-            type="search"
-            name="q"
-            placeholder="향수 · 노트 · 브랜드 검색"
-            aria-label="검색어"
-            className="h-11 w-full rounded border border-gray-400 bg-white px-3 text-[15px] text-gray-800"
-          />
-          <button type="submit" className={buttonClass}>
-            검색
-          </button>
-        </Form>
+        {/* 검색: /search?q=키워드 로 이동. 주소의 검색어를 칸에 남긴다 */}
+        <Suspense fallback={<SearchForm />}>
+          <SearchBox />
+        </Suspense>
 
         {/* 장바구니 + 로그인 상태별 버튼 */}
         <div className="flex flex-wrap items-center gap-2">
