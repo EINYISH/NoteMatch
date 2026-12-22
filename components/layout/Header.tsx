@@ -5,6 +5,7 @@ import SearchBox, { SearchForm } from "./SearchBox";
 
 export type HeaderUser = {
   name: string;
+  isAdmin?: boolean;
 };
 
 type HeaderProps = {
@@ -73,6 +74,11 @@ export default function Header({
 
           {isLoggedIn ? (
             <>
+              {user.isAdmin && (
+                <Link href="/admin" className={buttonClass}>
+                  관리자 페이지
+                </Link>
+              )}
               <Link href="/mypage/myinfo" className={buttonClass}>
                 내 정보
               </Link>

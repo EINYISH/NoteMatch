@@ -28,14 +28,13 @@ export async function proxy(request: NextRequest) {
 
   const PROTECTED = ["/mypage", "/cart", "/order", "/admin"];
   const { pathname } = request.nextUrl;
-  const isAdminLogin = pathname.startsWith("/admin/login");
-  const needsLogin =
-    !isAdminLogin &&
-    PROTECTED.some((p) => pathname === p || pathname.startsWith(`${p}/`));
+  const needsLogin = PROTECTED.some(
+    (p) => pathname === p || pathname.startsWith(`${p}/`),
+  );
 
   if (!user && needsLogin) {
     const url = request.nextUrl.clone();
-    url.pathname = pathname.startsWith("/admin") ? "/admin/login" : "/login";
+    url.pathname = "/login";
     url.searchParams.set("next", pathname);
     return NextResponse.redirect(url);
   }

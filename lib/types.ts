@@ -1,7 +1,17 @@
 export type PerfumeStatus = "ON_SALE" | "SOLD_OUT" | "HIDDEN";
 export type OrderStatus = "PAID" | "SHIPPING" | "DELIVERED" | "CANCELLED";
-
+export type UserRole = "USER" | "ADMIN";
 export type Brand = { id: number; name: string };
+
+export type Profiles = {
+  email: string;
+  name: string;
+  phone: string;
+  address: string;
+  role: UserRole;
+  created_at: Date;
+  deleted_at: Date;
+};
 
 export type Perfume = {
   id: number;
