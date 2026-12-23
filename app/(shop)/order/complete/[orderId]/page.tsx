@@ -1,4 +1,3 @@
-// 4.3 주문 완료
 // 4.3 주문 완료 (/order/complete/:orderId · 회원만, 본인 주문만)
 import { Suspense } from "react";
 import Link from "next/link";

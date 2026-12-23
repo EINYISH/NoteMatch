@@ -27,7 +27,7 @@ export async function proxy(request: NextRequest) {
   } = await supabase.auth.getUser();
 
   const PROTECTED = ["/mypage", "/cart", "/order", "/admin"];
-  const { pathname } = request.nextUrl;
+  const { pathname, search } = request.nextUrl;
   const needsLogin = PROTECTED.some(
     (p) => pathname === p || pathname.startsWith(`${p}/`),
   );
@@ -35,7 +35,9 @@ export async function proxy(request: NextRequest) {
   if (!user && needsLogin) {
     const url = request.nextUrl.clone();
     url.pathname = "/login";
-    url.searchParams.set("next", pathname);
+    // 원래 주소의 쿼리(?page=2 등)는 /login 이 아니라 next 에 담는다
+    url.search = "";
+    url.searchParams.set("next", pathname + search);
     return NextResponse.redirect(url);
   }
 
