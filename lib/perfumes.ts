@@ -2,7 +2,7 @@
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import { pool } from "@/lib/db";
-import type { PerfumeCardItem } from "@/lib/types";
+import type { Perfume, PerfumeCardItem } from "@/lib/types";
 
 /** 메인 페이지에 보여 줄 개수 (와이어프레임: 한 줄에 4개) */
 const HOME_LIMIT = 4;
@@ -52,4 +52,93 @@ export async function getNewPerfumes(): Promise<PerfumeCardItem[]> {
     [HOME_LIMIT],
   );
   return rows.map(toPerfumeCardItem);
+}
+
+export type ListFilter = {
+  top: string[];
+  middle: string[];
+  base: string[];
+  sort: "latest" | "price_asc" | "price_desc" | "popular";
+  page: number;
+  /** 검색어: 향수명 · 브랜드 · 노트 부분 일치. 없으면 전체 */
+  q?: string;
+};
+export const PAGE_SIZE = 12;
+
+const ORDER_BY = {
+  latest: "p.created_at DESC, p.id DESC",
+  price_asc: "p.price ASC, p.id DESC",
+  price_desc: "p.price DESC, p.id DESC",
+  popular: "sold DESC, p.id DESC",
+} as const;
+
+export async function getPerfumeList(f: ListFilter) {
+  "use cache"; // 인자(f)가 캐시 키가 됨
+  cacheLife("hours");
+  cacheTag(PERFUMES_TAG);
+
+  const { rows } = await pool.query<Row & { total: string }>(
+    `SELECT p.id, p.name, p.price, p.image_url, p.status, b.name AS brand_name,
+            COALESCE(s.sold, 0) AS sold, COUNT(*) OVER() AS total
+     FROM perfumes p
+     JOIN brands b ON b.id = p.brand_id
+     LEFT JOIN (
+       SELECT oi.perfume_id, SUM(oi.quantity) AS sold
+       FROM order_items oi JOIN orders o ON o.id = oi.order_id
+       WHERE o.status <> 'CANCELLED' GROUP BY oi.perfume_id
+     ) s ON s.perfume_id = p.id
+     WHERE p.status <> 'HIDDEN'
+       AND ($1::text[] = '{}' OR p.top_notes    @> $1)
+       AND ($2::text[] = '{}' OR p.middle_notes @> $2)
+       AND ($3::text[] = '{}' OR p.base_notes   @> $3)
+       -- LIKE 대신 strpos: 검색어의 %, _ 를 글자 그대로 찾는다
+       AND ($6::text = ''
+            OR strpos(lower(p.name), lower($6)) > 0
+            OR strpos(lower(b.name), lower($6)) > 0
+            OR EXISTS (
+              SELECT 1 FROM unnest(p.top_notes || p.middle_notes || p.base_notes) AS n
+              WHERE strpos(lower(n), lower($6)) > 0))
+     ORDER BY ${ORDER_BY[f.sort]}
+     LIMIT $4 OFFSET $5`,
+    [f.top, f.middle, f.base, PAGE_SIZE, (f.page - 1) * PAGE_SIZE, f.q ?? ""],
+  );
+  return {
+    perfumes: rows.map(toPerfumeCardItem),
+    total: Number(rows[0]?.total ?? 0),
+  };
+}
+
+export async function getNoteOptions() {
+  "use cache";
+  cacheLife("hours");
+  cacheTag(PERFUMES_TAG);
+  const { rows } = await pool.query<{
+    top: string[];
+    middle: string[];
+    base: string[];
+  }>(`
+    SELECT
+      ARRAY(SELECT DISTINCT unnest(top_notes)    FROM perfumes ORDER BY 1) AS top,
+      ARRAY(SELECT DISTINCT unnest(middle_notes) FROM perfumes ORDER BY 1) AS middle,
+      ARRAY(SELECT DISTINCT unnest(base_notes)   FROM perfumes ORDER BY 1) AS base`);
+  return rows[0];
+}
+
+export type PerfumeDetail = Perfume & { brand_name: string };
+
+export async function getPerfumeDetail(
+  id: number,
+): Promise<PerfumeDetail | null> {
+  "use cache";
+  cacheLife("hours");
+  cacheTag(PERFUMES_TAG, `perfume-${id}`);
+
+  const { rows } = await pool.query(
+    `SELECT p.*, b.name AS brand_name
+       FROM perfumes p JOIN brands b ON b.id = p.brand_id
+      WHERE p.id = $1 AND p.status <> 'HIDDEN'`,
+    [id],
+  );
+  const row = rows[0];
+  return row ? { ...row, price: Number(row.price) } : null;
 }

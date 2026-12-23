@@ -13,7 +13,7 @@ export async function getCartItems(): Promise<CartLine[] | null> {
     `SELECT c.id, c.perfume_id, c.quantity, p.name, b.name AS brand_name,
             p.price, p.description, p.volume_ml, p.image_url, p.status, p.stock
        FROM cart_items c
-       JOIN users u ON u.id = c.user_id AND u.deleted_at IS NULL
+       JOIN profiles u ON u.id = c.user_id AND u.deleted_at IS NULL
        JOIN perfumes p ON p.id = c.perfume_id
        JOIN brands b ON b.id = p.brand_id
       WHERE c.user_id = $1

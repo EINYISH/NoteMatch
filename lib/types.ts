@@ -1,21 +1,17 @@
-export type UserRole = "user" | "admin";
 export type PerfumeStatus = "ON_SALE" | "SOLD_OUT" | "HIDDEN";
 export type OrderStatus = "PAID" | "SHIPPING" | "DELIVERED" | "CANCELLED";
+export type UserRole = "USER" | "ADMIN";
+export type Brand = { id: number; name: string };
 
-export type User = {
-  id: number;
+export type Profiles = {
   email: string;
-  password: string; // 해시값 저장 컬럼
   name: string;
-  phone: string | null;
-  address: string | null;
+  phone: string;
+  address: string;
   role: UserRole;
   created_at: Date;
-  deleted_at: Date | null;
+  deleted_at: Date;
 };
-export type PublicUser = Omit<User, "password">;
-
-export type Brand = { id: number; name: string };
 
 export type Perfume = {
   id: number;
@@ -43,7 +39,7 @@ export type PerfumeCardItem = Pick<
 
 export type CartItem = {
   id: number;
-  user_id: number;
+  user_id: string; // profiles.id (Supabase 계정 UUID)
   perfume_id: number;
   quantity: number;
   created_at: Date;
@@ -57,7 +53,7 @@ export type CartLine = Pick<CartItem, "id" | "perfume_id" | "quantity"> &
 export type Order = {
   id: number;
   order_number: string;
-  user_id: number;
+  user_id: string; // profiles.id (Supabase 계정 UUID)
   status: OrderStatus;
   total_price: number;
   recipient_name: string;

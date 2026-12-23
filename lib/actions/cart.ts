@@ -7,7 +7,8 @@ import { pool } from "@/lib/db";
 import type { CartItem, Perfume } from "@/lib/types";
 
 export type CartResult = { ok: true } | { ok: false; message: string };
-type Change = (db: PoolClient, userId: number) => Promise<void>;
+// userId는 Supabase 계정 id(UUID 문자열)다. profiles.id, cart_items.user_id와 같다.
+type Change = (db: PoolClient, userId: string) => Promise<void>;
 class CartError extends Error {}
 
 const stale = "장바구니가 변경됐습니다. 새로고침 후 다시 시도해 주세요.";
@@ -22,16 +23,15 @@ async function changeCart(change: Change): Promise<CartResult> {
   try {
     const userId = await getCartUserId();
     if (userId === null) throw new CartError("로그인이 필요합니다.");
-    positiveInt(userId);
 
     const db = await pool.connect();
     let discard = false;
     try {
       await db.query("BEGIN ISOLATION LEVEL READ COMMITTED");
-      // 빈 장바구니에도 회원 행은 있다. 모든 쓰기 경로가 이 잠금을 먼저 얻어야
+      // 빈 장바구니에도 회원(profiles) 행은 있다. 모든 쓰기 경로가 이 잠금을 먼저 얻어야
       // 대기한 요청의 다음 SELECT가 앞선 요청이 추가한 행을 볼 수 있다.
       const member = await db.query(
-        "SELECT id FROM users WHERE id = $1 AND deleted_at IS NULL FOR UPDATE",
+        "SELECT id FROM profiles WHERE id = $1 AND deleted_at IS NULL FOR UPDATE",
         [userId],
       );
       if (member.rowCount !== 1) throw new CartError("회원 상태를 확인해 주세요.");
@@ -73,7 +73,7 @@ async function checkStock(db: PoolClient, perfumeId: number, quantity: number) {
 
 async function setQuantity(
   db: PoolClient,
-  userId: number,
+  userId: string,
   itemId: number,
   previous: number,
   target: number,

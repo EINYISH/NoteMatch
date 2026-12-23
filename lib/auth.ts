@@ -5,7 +5,6 @@ import { createClient } from "@/lib/supabase/server";
 import { pool } from "@/lib/db";
 
 export async function getCurrentUser() {
-  // Supabase getUser()가 내부에서 Date.now()를 쓰므로, 요청 시점으로 미뤄서 prerender에서 제외한다.
   await io();
   const supabase = await createClient();
   const {
@@ -20,11 +19,16 @@ export async function requireUser() {
   return user;
 }
 
+export async function isAdmin(userId: string) {
+  const { rows } = await pool.query(
+    "SELECT role FROM profiles WHERE id = $1 AND deleted_at IS NULL",
+    [userId],
+  );
+  return rows[0]?.role === "admin";
+}
+
 export async function requireAdmin() {
   const user = await requireUser();
-  const { rows } = await pool.query("select role from profiles where email = $1", [
-    user.email,
-  ]);
-  if (rows[0]?.role !== "admin") redirect("/admin/403");
+  if (!(await isAdmin(user.id))) redirect("/admin/403");
   return user;
 }
