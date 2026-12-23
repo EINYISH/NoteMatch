@@ -2,19 +2,25 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { safeNext } from "@/lib/safe-next";
 import { createClient } from "../supabase/server";
 
 // 에러 메시지를 URL에 안전하게 담아 /login으로 돌려보냅니다.
-function backWithError(text: string): never {
-  redirect(`/login?error=${encodeURIComponent(text)}`);
+// next: 로그인하면 돌아갈 화면. 다시 시도할 때도 잊지 않도록 함께 넘깁니다.
+function backWithError(text: string, next: string): never {
+  const params = new URLSearchParams({ error: text });
+  if (next !== "/") params.set("next", next);
+  redirect(`/login?${params}`);
 }
 
 export async function login(formData: FormData) {
   const email = String(formData.get("email") ?? "").trim();
   const password = String(formData.get("password") ?? "");
+  const next = safeNext(String(formData.get("next") ?? ""));
 
   // 1) 서버에서도 한 번 더 검사합니다 (브라우저 검사는 우회될 수 있음)
-  if (!email || !password) backWithError("이메일과 비밀번호를 입력해 주세요.");
+  if (!email || !password)
+    backWithError("이메일과 비밀번호를 입력해 주세요.", next);
 
   const supabase = await createClient();
 
@@ -25,15 +31,15 @@ export async function login(formData: FormData) {
   if (error) {
     // 이메일 인증을 아직 안 한 경우
     if (error.code === "email_not_confirmed") {
-      backWithError("메일함에서 인증 링크를 먼저 눌러 주세요.");
+      backWithError("메일함에서 인증 링크를 먼저 눌러 주세요.", next);
     }
     // 계정이 없는지, 비밀번호가 틀렸는지는 일부러 구분하지 않습니다 (보안상)
-    backWithError("이메일 또는 비밀번호가 올바르지 않아요.");
+    backWithError("이메일 또는 비밀번호가 올바르지 않아요.", next);
   }
 
   // 3) 로그인 상태가 바뀌었으니 캐시된 화면을 새로 그리게 하고 이동합니다.
   revalidatePath("/", "layout");
-  redirect("/");
+  redirect(next);
 }
 
 // 로그아웃
