@@ -70,3 +70,14 @@ export type OrderItem = {
   unit_price: number;
   quantity: number;
 };
+
+export type Profile = {
+  id: string;
+  email: string;
+  name: string | null;
+  phone: string | null;
+  address: string | null;
+  role: UserRole;
+  created_at: Date;
+  deleted_at: Date | null;
+};
