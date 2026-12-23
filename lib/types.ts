@@ -22,6 +22,7 @@ export type Perfume = {
   top_notes: string[];
   middle_notes: string[];
   base_notes: string[];
+  scent_families: string[];
   seasons: string[];
   longevity: string;
   image_url: string | null;
