@@ -19,6 +19,13 @@ function previewStyles() {
     .flatMap((sheet) => Array.from(sheet.cssRules, (rule) => rule.cssText))
     .filter((rule) => classes.some((name) => rule.includes(name)));
   return rules.join("\n") + `
+    /* light()가 매번 교체하는 그라데이션은 그대로 보이고, 유지되는 부모에서 색을 전환한다. */
+    @property --a { syntax: "<color>"; inherits: true; initial-value: transparent }
+    @property --b { syntax: "<color>"; inherits: true; initial-value: transparent }
+    @property --c { syntax: "<color>"; inherits: true; initial-value: transparent }
+    @property --light { syntax: "<color>"; inherits: true; initial-value: transparent }
+    .atmosphere { transition: --a .45s, --b .45s, --c .45s, --light .45s }
+    .wash { animation: none }
     .still { container-type: size; min-width: 0 }
     .still:has(.blotter) > .object { display: none }
     .still > .blotter { flex: none; width: min(116cqw, 136cqh) }
