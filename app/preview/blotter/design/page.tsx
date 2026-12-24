@@ -1,0 +1,51 @@
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
+import { Suspense } from "react";
+import { notFound } from "next/navigation";
+import { connection } from "next/server";
+import { samples } from "../samples";
+import DesignPreview from "./DesignPreview";
+
+export const metadata = { title: "최종 시안 · 시향지 비교", robots: { index: false, follow: false } };
+
+// 시안의 사진 번호는 DB 상품 번호와 다르다. 시안에 표시된 영문명과 농도를 대조했다.
+const products: Record<string, number> = {
+  Philosykos: 22,
+  "English Pear & Freesia": 1,
+  "Miss Dior": 24,
+  "Myrrh & Tonka": 18,
+  "Lime Basil & Mandarin": 6,
+  Orphéon: 9,
+  "J’adore": 26,
+  "Wood Sage & Sea Salt": 3,
+  "Eau Rose": 23,
+  "Scarlet Poppy": 21,
+  "Eau Duelle": 13,
+  "Hypnotic Poison": 19,
+};
+
+async function Design() {
+  await connection();
+  let html, items;
+  try {
+    [html, items] = await Promise.all([
+      readFile(join(process.cwd(), "design", "NoteMatch.html"), "utf8"),
+      samples(Object.values(products)),
+    ]);
+  } catch {
+    return <p role="alert">최종 시안이나 향수 데이터를 불러오지 못했어요.</p>;
+  }
+  const entries = Object.entries(products).map(([name, id]) =>
+    [name, items.find((item) => item.id === id) ?? null] as const
+  );
+  return <DesignPreview html={html} catalog={Object.fromEntries(entries)} />;
+}
+
+export default function Page() {
+  if (process.env.NODE_ENV !== "development") notFound();
+  return (
+    <Suspense fallback={<p>최종 디자인 시안을 불러오는 중…</p>}>
+      <Design />
+    </Suspense>
+  );
+}
