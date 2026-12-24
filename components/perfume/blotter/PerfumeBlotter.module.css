@@ -5,6 +5,10 @@
   aspect-ratio: 600/440;
   border-radius: 12px;
 }
+.stage[data-background="transparent"] {
+  background: transparent;
+  border-radius: 0;
+}
 .stage canvas {
   width: 100%;
   display: block;

@@ -5,11 +5,12 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { measureBottle } from "../visual/bottle";
 import type { NoteStage, PerfumeVisualProps } from "../visual/PerfumeVisual";
 import { inkFor, placement, recipe, stages, type Ink } from "./mapping";
-import { createPainter } from "./paint";
+import { createPainter, type BlotterBackground } from "./paint";
 import styles from "./PerfumeBlotter.module.css";
 
 export type PerfumeBlotterProps = PerfumeVisualProps & {
   id: number;
+  background?: BlotterBackground;
   onNoteSelect?: (note: NoteStage | null) => void;
   onNoteHover?: (note: NoteStage | null) => void;
   /** 비교 화면에서만 재생 막대를 표시한다. */
@@ -35,6 +36,7 @@ function Scene({
   onNoteSelect,
   onNoteHover,
   controls = false,
+  background = "studio",
   className,
   sizes = "640px",
 }: PerfumeBlotterProps & { src: string }) {
@@ -65,7 +67,7 @@ function Scene({
   const box = photo?.box;
   const ready = !!box && !failed;
 
-  // 배경, 종이, 병, 향조별 선판은 고정하고 매 프레임 잉크만 다시 그린다.
+  // 배경을 전환해도 종이, 병, 향조별 선판을 재사용한다.
   useEffect(() => {
     if (!photo || !canvas.current) return;
     painter.current = createPainter(canvas.current, photo.image, id, photo.box, config);
@@ -78,10 +80,10 @@ function Scene({
     const { t, ink, fade } = clock.current;
     const pos = Math.min(t, duration);
     const a = Math.max(0, 1 - fade / fadeDuration);
-    painter.current?.(ink, t, a * a * (3 - 2 * a));
+    painter.current?.(ink, t, a * a * (3 - 2 * a), background);
     if (range.current) range.current.value = String(pos);
     if (output.current) output.current.value = pos.toFixed(2) + " / " + duration.toFixed(2) + " s";
-  }, [duration]);
+  }, [duration, background]);
 
   useEffect(() => {
     if (!ready || !canvas.current) return;
@@ -166,7 +168,11 @@ function Scene({
         if (e.key === "Escape") select(null);
       }}
     >
-      <div className={styles.stage} data-state={failed ? "error" : ready ? "ready" : "loading"}>
+      <div
+        className={styles.stage}
+        data-background={background}
+        data-state={failed ? "error" : ready ? "ready" : "loading"}
+      >
         <Image
           src={src}
           alt={alt}

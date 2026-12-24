@@ -67,11 +67,25 @@
 .toolbar {
   display: grid;
   gap: 12px;
-  grid-template-columns: 1fr 1.65fr auto;
+  grid-template-columns: 1fr 1.65fr auto auto;
   padding: 14px 0;
   border-block: 1px solid #dccfca;
 }
-.toolbar input,
+.background {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  cursor: pointer;
+  font-size: 14px;
+  color: #3b4b37;
+  accent-color: #3b4b37;
+  padding-inline: 8px;
+}
+.background input {
+  width: 16px;
+  height: 16px;
+}
+.toolbar input[type="search"],
 .toolbar select {
   min-width: 0;
   background: #fffcf9;
@@ -236,7 +250,12 @@
     width: 36px;
     height: 36px;
   }
-  .toolbar input,
+  .background {
+    grid-column: 1/-1;
+    justify-self: end;
+    min-height: 32px;
+  }
+  .toolbar input[type="search"],
   .toolbar select {
     font-size: 13px;
     padding: 0 8px;

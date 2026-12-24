@@ -22,6 +22,7 @@ export default function Preview({ items }: { items: Sample[] }) {
   const [query, setQuery] = useState("");
   const [id, setId] = useState<number | null>(null);
   const [fixed, pin] = useState<NoteStage | null>(null);
+  const [transparent, setTransparent] = useState(true);
   const all = items.filter((p) => p.src);
   const original = all.filter((p) => p.baseline);
   const known = new Set(original.map(combination));
@@ -106,6 +107,14 @@ export default function Preview({ items }: { items: Sample[] }) {
             →
           </button>
         </nav>
+        <label className={styles.background}>
+          <input
+            type="checkbox"
+            checked={transparent}
+            onChange={(e) => setTransparent(e.currentTarget.checked)}
+          />
+          투명 배경
+        </label>
       </div>
       {group === "control" && (
         <p className={styles.tip}>
@@ -118,6 +127,7 @@ export default function Preview({ items }: { items: Sample[] }) {
           item={current}
           src={group === "control" ? reference : current.src}
           fixed={fixed}
+          transparent={transparent}
           pin={pin}
         />
       ) : (
@@ -133,11 +143,13 @@ function SampleView({
   item,
   src,
   fixed,
+  transparent,
   pin,
 }: {
   item: Sample;
   src?: string | null;
   fixed: NoteStage | null;
+  transparent: boolean;
   pin: (k: NoteStage | null) => void;
 }) {
   const [hover, setHover] = useState<NoteStage | null>(null);
@@ -158,6 +170,7 @@ function SampleView({
         top={item.top}
         middle={item.middle}
         base={item.base}
+        background={transparent ? "transparent" : "studio"}
         controls
         activeNote={active}
         onNoteHover={setHover}

@@ -1,4 +1,5 @@
 import type { Ink, Recipe, Placement } from "./mapping";
+export type BlotterBackground = "studio" | "transparent";
 const D = 2,
   pi = Math.PI,
   { sin, cos, exp, pow, sqrt, abs, min, max, floor } = Math;
@@ -29,6 +30,7 @@ function rnd() {
   return seed / 4294967296;
 }
 const tex = Float32Array.from({ length: 65536 }, () => rnd() - 0.5);
+const studioSeed = seed;
 function noise(x: number, y: number) {
   const a = floor(x),
     b = floor(y),
@@ -60,8 +62,9 @@ function shadow(
   g.fillRect(-1, -1, 2, 2);
   g.restore();
 }
-// 같은 촬영면과 접지 그림자를 모든 제품에 공유한다.
+// 투명 모드에서 먼저 종이를 그렸어도 같은 촬영면을 생성한다.
 function studio() {
+  seed = studioSeed;
   const c = paper(600, 440),
     g = pen(c),
     p = g.createImageData(c.width, c.height),
@@ -90,8 +93,7 @@ function place(g: CanvasRenderingContext2D) {
   g.rotate(0.385);
   g.translate(-W / 2, -H / 2);
 }
-function studioShot(id: number, bottle: HTMLImageElement, box: Placement) {
-  backdrop ??= studio();
+function foreground(id: number, bottle: HTMLImageElement, box: Placement) {
   const still = paper(600, 440),
     sheet = paper(W, H);
   const g = pen(still),
@@ -137,7 +139,6 @@ function studioShot(id: number, bottle: HTMLImageElement, box: Placement) {
   s.letterSpacing = "1.35px";
   s.fillText("Nº " + String(id).padStart(3, "0"), W / 2, 225);
   s.fillRect(W / 2 - 10, 184, 20, 0.55);
-  g.drawImage(backdrop, 0, 0, 600, 440);
   g.save();
   place(g);
   g.shadowColor = "#50352636";
@@ -425,7 +426,7 @@ export function createPainter(
   box: Placement,
   s: Recipe,
 ) {
-  const still = studioShot(id, photo, box),
+  const still = foreground(id, photo, box),
     g = pen(canvas);
   const points = geometry(s);
   const wash = paper(W, 182),
@@ -435,7 +436,19 @@ export function createPainter(
   const pigment = wg.createImageData(wash.width, wash.height),
     detail = dg.createImageData(wash.width, wash.height);
   let current: Ink | null = null;
-  return function draw(ink: Ink | null, t: number, opacity = 1) {
+  return function draw(
+    ink: Ink | null,
+    t: number,
+    opacity = 1,
+    background: BlotterBackground = "studio",
+  ) {
+    if (background === "studio") {
+      backdrop ??= studio();
+      g.drawImage(backdrop, 0, 0, 600, 440);
+    } else {
+      // 반투명 그림자가 프레임마다 겹쳐서 진해지지 않도록 지운다.
+      g.clearRect(0, 0, 600, 440);
+    }
     g.drawImage(still, 0, 0, 600, 440);
     if (!ink || !opacity) return;
     if (current !== ink) {
