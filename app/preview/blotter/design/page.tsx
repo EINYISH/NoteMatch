@@ -40,6 +40,10 @@ async function Design({ searchParams }: Props) {
   } catch {
     return <p role="alert">최종 시안이나 향수 데이터를 불러오지 못했어요.</p>;
   }
+  // 018 원본 비교 링크는 그대로 둔다. 노트 변경 시에는 이 슬롯을 교체하지 않는다.
+  if (params.backdrop !== "original") {
+    html = html.replace("${foliage(p)}", '<div class="cast"></div>');
+  }
   if (all) {
     const available = items.filter((item) => item.src);
     if (!available.length) return <p>누끼가 있는 공개 상품이 없어요.</p>;

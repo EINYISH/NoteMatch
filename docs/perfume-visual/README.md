@@ -37,3 +37,11 @@
 - 018 적용 시점의 DB 116개 상품으로 기존 커밋의 사전 모드와 새 기본값을 대조했다. 향조별 그림 설정, 등록된 305개 단계의 잉크와 질감, 배경 팔레트가 일치했다. 210개 대표명의 질감도 일치했다. 수치 비교이며 전체 상품의 애니메이션을 육안으로 판정한 결과는 아니다.
 - [전체 상품 시안](http://localhost:3000/preview/blotter/design?scope=all&id=1)에 누끼가 있는 114개가 표시됐다. 1번 상품의 탑 기본색은 #E2BF60이다. [110번](http://localhost:3000/preview/blotter/design?scope=all&id=110)은 탑과 베이스가 비활성화되고 미들만 선택된다.
 - 재검증 명령은 `node --test tests/*.test.mjs`와 `npx --no-install tsc --noEmit`이다. 사전과 코드의 일관성은 해당 테스트에서 확인하며 DB 변경에 따른 통계 재집계와 화면 점검은 별도로 진행한다.
+
+## 019 · 향조별 배경 그림자 실험
+
+[디자인 미리보기](http://localhost:3000/preview/blotter/design?scope=all&id=1)에서 [기존 그림자](http://localhost:3000/preview/blotter/design?scope=all&id=1&backdrop=original)와 비교할 수 있다. 실제 상품 상세페이지와 원본 HTML은 그대로 둔다.
+
+- [향조 설정](../../components/perfume/visual/profile.ts)의 `shadow`가 [배경 SVG](../../components/perfume/visual/FamilyShadow.tsx)를 선택한다. 플로럴은 꽃송이, 우디는 침엽수, 프루티는 둥근 열매, 시트러스는 레몬 가지, 그린은 고사리, 구르망은 바닐라 꼬투리, 프레시·머스크는 얇은 천의 주름이다. 형태는 향조의 인상을 표현하기 위한 가정이다.
+- DB 배열 순서와 중복에 관계없이 `shadows` 순으로 최대 두 실루엣을 쓴다. 앞쪽은 상단, 다음은 왼쪽에 놓는다. 하나면 각도를 달리해 반복하고 미등록뿐이면 생략한다. 노트 선택과 독립적으로 유지해 배경의 흔들림이 초기화되지 않도록 했다.
+- 미리보기는 원본 HTML 사본에서 `foliage(p)` 위치에 그림자 영역을 만든다. 위치, 농도, 흐림과 움직임은 미리보기의 CSS가 담당한다. 모션 줄이기와 작은 화면에서 아래쪽 그림자를 숨기는 기존 규칙을 따른다.

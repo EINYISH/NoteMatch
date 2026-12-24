@@ -6,6 +6,7 @@ import PerfumeBlotter from "@/components/perfume/blotter/PerfumeBlotter";
 import styles from "@/components/perfume/blotter/PerfumeBlotter.module.css";
 import { stages, type NoteStage } from "@/components/perfume/visual/types";
 import type { Sample } from "../Preview";
+import FamilyShadow from "@/components/perfume/visual/FamilyShadow";
 import { notePalette } from "@/components/perfume/blotter/notePalette";
 
 type Catalog = Record<string, Sample | null>;
@@ -26,6 +27,16 @@ function previewStyles() {
     @property --light { syntax: "<color>"; inherits: true; initial-value: transparent }
     .atmosphere { transition: --a .45s, --b .45s, --c .45s, --light .45s }
     .wash { animation: none }
+    .cast { display: contents }
+    .cast .branch {
+      opacity: .26; filter: blur(clamp(5px, .53vw, 10px)); overflow: visible;
+      animation-duration: 16s;
+    }
+    .cast .branch[data-shadow="cedar"], .cast .branch[data-side="cedar"] { filter: blur(clamp(4px, .4vw, 8px)) }
+    .cast .branch.lower { opacity: .19; filter: blur(13px); bottom: -9% }
+    @media (max-width: 740px) {
+      .cast .branch { opacity: .22; filter: blur(4px) }
+    }
     .info:has(.palette) { position: relative }
     .palette {
       position: absolute; right: 0; top: -7px; display: flex; padding: 3px;
@@ -61,6 +72,7 @@ export default function DesignPreview({ html, catalog, compare, initialId }: Pro
   const [auto, setAuto] = useState(true);
   const [pinned, setPinned] = useState<NoteStage | null>(null);
   const info = target?.slot.parentElement?.querySelector(".info");
+  const cast = target?.slot.closest("#detail")?.querySelector(".cast");
 
   useEffect(() => {
     const iframe = frame.current!;
@@ -102,6 +114,10 @@ export default function DesignPreview({ html, catalog, compare, initialId }: Pro
         title="NoteMatch 최종 디자인 시안"
         style={{ width: "100%", height: "100dvh", border: 0 }}
       />
+      {target && cast && createPortal(
+        <FamilyShadow families={target.item.families} className="branch" lowerClassName="branch lower" />,
+        cast,
+      )}
       {compare && info && createPortal(
         <div className="palette" role="group" aria-label="배경색 비교">
           <button type="button" aria-pressed={!auto} onClick={() => setAuto(false)}>

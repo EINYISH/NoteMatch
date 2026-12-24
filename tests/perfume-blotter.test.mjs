@@ -173,3 +173,21 @@ test("미등록 노트, 등록된 별칭과 빈 단계가 다른 단계의 원�
   assert.ok(tones.every((value) => value.includes("rgb(216 198 101)")));
   assert.deepEqual(tones, palette.notePalette({ ...single, middle: ["배", "Pear"] }).tones);
 });
+
+test("배경은 DB 향조로 선택하고 중복, 순서, 미등록 표기에 영향을 받지 않는다", () => {
+  const { shadowPair, familyProfiles } = profile;
+  const pairs = new Set();
+  for (const [name, { shadow }] of familyProfiles) {
+    assert.deepEqual(shadowPair([name]), { main: shadow, side: shadow });
+    pairs.add(shadow);
+    for (const second of familyProfiles.keys()) {
+      assert.deepEqual(shadowPair([name, second]), shadowPair([second, name, name, "미등록"]));
+    }
+  }
+  assert.equal(pairs.size, 7);
+  assert.equal(shadowPair(["미등록"]), null);
+  assert.equal(shadowPair([]), null);
+  assert.deepEqual(shadowPair(["프루티", "플로럴"]), { main: "blossom", side: "berries" });
+  assert.deepEqual(shadowPair([" 그린 ", "우디"]), { main: "fern", side: "cedar" });
+  assert.deepEqual(shadowPair(["구르망", "우디"]), { main: "vanilla", side: "cedar" });
+});
