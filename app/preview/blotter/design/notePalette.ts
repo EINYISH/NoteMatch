@@ -8,9 +8,9 @@ const lightness = {
   base: "clamp(24, l * .8, 42)",
 };
 
-export function notePalette(notes: Pick<Sample, "top" | "middle" | "base">) {
+export function notePalette(notes: Pick<Sample, "top" | "middle" | "base">, useDictionary = false) {
   const inks = stages.map((key) => {
-    const ink = inkFor(notes[key]);
+    const ink = inkFor(notes[key], useDictionary);
     return ink && ink.a.map((v, i) => (v + ink.b[i]) / 2);
   });
   const present = inks.filter((rgb) => rgb !== null);

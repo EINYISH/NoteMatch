@@ -11,6 +11,7 @@ import styles from "./PerfumeBlotter.module.css";
 export type PerfumeBlotterProps = PerfumeVisualProps & {
   id: number;
   background?: BlotterBackground;
+  useDictionary?: boolean;
   onNoteSelect?: (note: NoteStage | null) => void;
   onNoteHover?: (note: NoteStage | null) => void;
   /** 비교 화면에서만 재생 막대를 표시한다. */
@@ -37,13 +38,18 @@ function Scene({
   onNoteHover,
   controls = false,
   background = "studio",
+  useDictionary = false,
   className,
   sizes = "640px",
 }: PerfumeBlotterProps & { src: string }) {
   const config = useMemo(() => recipe(families), [families]);
   const inks = useMemo(
-    () => ({ top: inkFor(top), middle: inkFor(middle), base: inkFor(base) }),
-    [top, middle, base],
+    () => ({
+      top: inkFor(top, useDictionary),
+      middle: inkFor(middle, useDictionary),
+      base: inkFor(base, useDictionary),
+    }),
+    [top, middle, base, useDictionary],
   );
   const [photo, setPhoto] = useState<{
     image: HTMLImageElement;

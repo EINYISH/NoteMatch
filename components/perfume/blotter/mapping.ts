@@ -1,4 +1,5 @@
 import { layerFor, motionFor } from "../visual/profile";
+import { resolveNote } from "@/lib/notes";
 
 export const stages = ["top", "middle", "base"] as const;
 const art = new Map([
@@ -66,10 +67,16 @@ function palette(notes: { rgb: number[] }[]): [number[], number[]] {
   return [mean(groups[0]), mean(groups[1])];
 }
 
-export function inkFor(notes: string[]) {
-  const layer = layerFor(notes);
+export function inkFor(notes: string[], useDictionary = false) {
+  // 같은 대표명이 두 표기로 들어와도 한 단계에서 한 번만 섞는다.
+  const names = useDictionary ? notes.map((name) => resolveNote(name)?.name ?? name) : notes;
+  const layer = layerFor(names);
   if (!layer) return null;
-  const tones = layer.names.map((name) => layerFor([name])!);
+  const tones = layer.names.map((name) => {
+    const note = useDictionary && resolveNote(name);
+    if (!note) return layerFor([name])!;
+    return { rgb: [1, 3, 5].map((i) => parseInt(note.color.slice(i, i + 2), 16)) };
+  });
   const [a, b] = palette(tones);
   return { names: layer.names, a, b, rough: layer.grain };
 }

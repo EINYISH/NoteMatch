@@ -49,9 +49,15 @@ function previewStyles() {
   `;
 }
 
-type Props = { html: string; catalog: Catalog; compare: boolean; initialId?: number };
+type Props = {
+  html: string;
+  catalog: Catalog;
+  compare: boolean;
+  initialId?: number;
+  useDictionary?: boolean;
+};
 
-export default function DesignPreview({ html, catalog, compare, initialId }: Props) {
+export default function DesignPreview({ html, catalog, compare, initialId, useDictionary }: Props) {
   const frame = useRef<HTMLIFrameElement>(null);
   const [target, setTarget] = useState<Target | null>(null);
   const [auto, setAuto] = useState(true);
@@ -110,7 +116,13 @@ export default function DesignPreview({ html, catalog, compare, initialId }: Pro
         info,
       )}
       {target && createPortal(
-        <Blotter {...target} auto={compare && auto} pinned={pinned} setPinned={setPinned} />,
+        <Blotter
+          {...target}
+          auto={compare && auto}
+          useDictionary={useDictionary}
+          pinned={pinned}
+          setPinned={setPinned}
+        />,
         target.slot,
       )}
     </>
@@ -119,11 +131,12 @@ export default function DesignPreview({ html, catalog, compare, initialId }: Pro
 
 type BlotterProps = Target & {
   auto: boolean;
+  useDictionary?: boolean;
   pinned: NoteStage | null;
   setPinned: React.Dispatch<React.SetStateAction<NoteStage | null>>;
 };
 
-function Blotter({ slot, item, auto, pinned, setPinned }: BlotterProps) {
+function Blotter({ slot, item, auto, pinned, setPinned, useDictionary }: BlotterProps) {
   const [hover, setHover] = useState<NoteStage | null>(null);
   const active = hover ?? (pinned && item[pinned].length ? pinned : null);
   const palette = useMemo(() => auto ? notePalette(item) : null, [auto, item]);
@@ -192,6 +205,7 @@ function Blotter({ slot, item, auto, pinned, setPinned }: BlotterProps) {
       middle={item.middle}
       base={item.base}
       background="transparent"
+      useDictionary={useDictionary}
       sizes="(max-width: 740px) 100vw, 55vw"
       activeNote={active}
       onNoteHover={setHover}

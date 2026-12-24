@@ -1,6 +1,7 @@
 import "server-only";
 import { getImageProps } from "next/image";
 import { stages } from "@/components/perfume/blotter/mapping";
+import { noteSearchTerms } from "@/lib/notes";
 import type { ProductSample } from "../samples";
 import { notePalette } from "./notePalette";
 
@@ -30,12 +31,12 @@ const styles = `
 `;
 
 // 원본은 유지하고 개발용 iframe 사본에서만 시안 전용 데이터와 표시 필드를 교체한다.
-export function catalogHtml(source: string, rows: ProductSample[]) {
+export function catalogHtml(source: string, rows: ProductSample[], useDictionary = false) {
   const brands = [...new Set(rows.map((row) => row.brand))];
   const makers = brands.map((brand) => [escapeHtml(brand), ""]);
   const families = ["전체", ...new Set(rows.flatMap((row) => row.families.map(escapeHtml)))];
   const items = rows.map((row, id) => {
-    const palette = notePalette(row);
+    const palette = notePalette(row, useDictionary);
     const groups = stages.map((stage) => row[stage].map((n) => n.trim()).filter(Boolean).map(escapeHtml));
     // id는 시안 내부의 배열 위치이며 상품 연결에는 항상 dbId를 쓴다.
     return {
@@ -43,6 +44,10 @@ export function catalogHtml(source: string, rows: ProductSample[]) {
       name: escapeHtml(row.name), ml: row.volume, price: row.price,
       tags: row.families.map(escapeHtml),
       notes: [...new Set(groups.flat())],
+      // 검색어만 확장한다. 상품 표기와 시안의 듀프 계산에는 원문만 전달한다.
+      searchTerms: useDictionary
+        ? [...new Set(stages.flatMap((key) => row[key].flatMap(noteSearchTerms)).map(escapeHtml))]
+        : [],
       labels: groups.map((group) => group.join(" · ")),
       tones: palette
         ? [...palette.tones, palette.deep, palette.light]
@@ -65,7 +70,7 @@ export function catalogHtml(source: string, rows: ProductSample[]) {
   replace(/<\/style>/, styles + "</style>");
   replace(/디자인 시안에 표시된 가격과 향 노트는 예시입니다\./, "누끼가 있는 공개 상품 · 시향지 테스트");
   replace(/향수, 브랜드, 노트 검색/g, "향수, 브랜드, 향조, 노트 검색");
-  replace(/p\.name,p\.en,p\.type,/, 'p.name,"#"+p.dbId,');
+  replace(/p\.name,p\.en,p\.type,/, 'p.name,"#"+p.dbId,...p.searchTerms,');
   replace(/const height=\(\{45:.+;/, "const height=68;");
   replace(/<img alt="" draggable=/, '<img loading="lazy" alt="" draggable=');
   replace(/class="product" data-open=/, 'class="product" data-product="${p.dbId}" data-open=');
