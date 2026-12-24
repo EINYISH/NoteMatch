@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import PerfumeBlotter from "@/components/perfume/blotter/PerfumeBlotter";
 import styles from "@/components/perfume/blotter/PerfumeBlotter.module.css";
 import { stages } from "@/components/perfume/blotter/mapping";
 import type { NoteStage } from "@/components/perfume/visual/PerfumeVisual";
 import type { Sample } from "../Preview";
+import { notePalette } from "./notePalette";
 
 type Catalog = Record<string, Sample | null>;
 type Target = { slot: HTMLElement; item: Sample };
@@ -26,6 +27,17 @@ function previewStyles() {
     @property --light { syntax: "<color>"; inherits: true; initial-value: transparent }
     .atmosphere { transition: --a .45s, --b .45s, --c .45s, --light .45s }
     .wash { animation: none }
+    .info:has(.palette) { position: relative }
+    .palette {
+      position: absolute; right: 0; top: -7px; display: flex; padding: 3px;
+      border-radius: 20px; background: #ffffff80; border: 1px solid #0001;
+    }
+    .palette button { border-radius: 16px; font-weight: 600; font-size: 12px; padding: 4px 12px }
+    .palette button[aria-pressed=true] { background: var(--deep); color: white }
+    @media (max-width: 740px) {
+      .palette { top: -5px }
+      .palette button { font-size: 11px; padding: 3px 9px }
+    }
     .still { container-type: size; min-width: 0 }
     .still:has(.blotter) > .object { display: none }
     .still > .blotter { flex: none; width: min(116cqw, 136cqh) }
@@ -37,9 +49,13 @@ function previewStyles() {
   `;
 }
 
-export default function DesignPreview({ html, catalog }: { html: string; catalog: Catalog }) {
+type Props = { html: string; catalog: Catalog; compare: boolean };
+
+export default function DesignPreview({ html, catalog, compare }: Props) {
   const frame = useRef<HTMLIFrameElement>(null);
   const [target, setTarget] = useState<Target | null>(null);
+  const [auto, setAuto] = useState(true);
+  const info = target?.slot.parentElement?.querySelector(".info");
 
   useEffect(() => {
     const iframe = frame.current!;
@@ -76,15 +92,27 @@ export default function DesignPreview({ html, catalog }: { html: string; catalog
         title="NoteMatch 최종 디자인 시안"
         style={{ width: "100%", height: "100dvh", border: 0 }}
       />
-      {target && createPortal(<Blotter {...target} />, target.slot)}
+      {compare && info && createPortal(
+        <div className="palette" role="group" aria-label="배경색 비교">
+          <button type="button" aria-pressed={!auto} onClick={() => setAuto(false)}>
+            시안 색
+          </button>
+          <button type="button" aria-pressed={auto} onClick={() => setAuto(true)}>
+            노트 색
+          </button>
+        </div>,
+        info,
+      )}
+      {target && createPortal(<Blotter {...target} auto={compare && auto} />, target.slot)}
     </>
   );
 }
 
-function Blotter({ slot, item }: Target) {
+function Blotter({ slot, item, auto }: Target & { auto: boolean }) {
   const [hover, setHover] = useState<NoteStage | null>(null);
   const [pinned, setPinned] = useState<NoteStage | null>(null);
   const active = hover ?? pinned;
+  const palette = useMemo(() => auto ? notePalette(item) : null, [auto, item]);
 
   useEffect(() => {
     const doc = slot.ownerDocument;
@@ -108,13 +136,35 @@ function Blotter({ slot, item }: Target) {
     return () => controller.abort();
   }, [slot]);
 
-  useEffect(() => {
-    // 시안 자체의 색 혼합, 배경 전환, 초기화 버튼을 그대로 사용한다.
+  useLayoutEffect(() => {
+    const detail = slot.closest<HTMLElement>("#detail");
+    if (!palette || !detail) return;
+    const buttons = detail.querySelectorAll<HTMLElement>(".note");
+    const original = Array.from(buttons, (button) => button.style.getPropertyValue("--tone"));
+    buttons.forEach((button, i) => button.style.setProperty("--tone", palette.tones[i]));
+    return () => buttons.forEach((button, i) => button.style.setProperty("--tone", original[i]));
+  }, [slot, palette]);
+
+  useLayoutEffect(() => {
+    // 시안의 선택 표시와 초기화 동작을 유지하고, 비교 모드에서만 같은 혼합 비율로 색을 대입한다.
     const view = slot.ownerDocument.defaultView;
+    const index = active ? stages.indexOf(active) : -1;
     if (view && "light" in view && typeof view.light === "function") {
-      view.light(active ? stages.indexOf(active) : -1);
+      view.light(index);
     }
-  }, [slot, active]);
+    const detail = slot.closest<HTMLElement>("#detail");
+    if (!palette || !detail) return;
+    const { tones, deep, light } = palette;
+    const tone = tones[index];
+    const mix = (other: string, percent: number) =>
+      `color-mix(in srgb, ${tone} ${percent}%, ${other})`;
+    const colors = active
+      ? [mix("white", 74), tone, mix(deep, 65), deep, mix("white", 15)]
+      : [...tones, deep, light];
+    ["a", "b", "c", "deep", "light"].forEach((key, i) =>
+      detail.style.setProperty("--" + key, colors[i]),
+    );
+  }, [slot, active, palette]);
 
   return (
     <PerfumeBlotter

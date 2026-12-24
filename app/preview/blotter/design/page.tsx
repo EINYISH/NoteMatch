@@ -24,8 +24,11 @@ const products: Record<string, number> = {
   "Hypnotic Poison": 19,
 };
 
-async function Design() {
+type Props = PageProps<"/preview/blotter/design">;
+
+async function Design({ searchParams }: Props) {
   await connection();
+  const compare = (await searchParams).palette === "notes";
   let html, items;
   try {
     [html, items] = await Promise.all([
@@ -38,14 +41,14 @@ async function Design() {
   const entries = Object.entries(products).map(([name, id]) =>
     [name, items.find((item) => item.id === id) ?? null] as const
   );
-  return <DesignPreview html={html} catalog={Object.fromEntries(entries)} />;
+  return <DesignPreview html={html} catalog={Object.fromEntries(entries)} compare={compare} />;
 }
 
-export default function Page() {
+export default function Page(props: Props) {
   if (process.env.NODE_ENV !== "development") notFound();
   return (
     <Suspense fallback={<p>최종 디자인 시안을 불러오는 중…</p>}>
-      <Design />
+      <Design {...props} />
     </Suspense>
   );
 }
