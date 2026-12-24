@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { samples } from "../samples";
 import DesignPreview from "./DesignPreview";
+import { catalogHtml } from "./catalogHtml";
 
 export const metadata = { title: "최종 시안 · 시향지 비교", robots: { index: false, follow: false } };
 
@@ -28,20 +29,34 @@ type Props = PageProps<"/preview/blotter/design">;
 
 async function Design({ searchParams }: Props) {
   await connection();
-  const compare = (await searchParams).palette === "notes";
+  const params = await searchParams;
+  const all = params.scope === "all";
   let html, items;
   try {
     [html, items] = await Promise.all([
       readFile(join(process.cwd(), "design", "NoteMatch.html"), "utf8"),
-      samples(Object.values(products)),
+      samples(all ? undefined : Object.values(products)),
     ]);
   } catch {
     return <p role="alert">최종 시안이나 향수 데이터를 불러오지 못했어요.</p>;
   }
+  if (all) {
+    const available = items.filter((item) => item.src);
+    if (!available.length) return <p>누끼가 있는 공개 상품이 없어요.</p>;
+    const catalog = Object.fromEntries(available.map((item) => [item.id, item]));
+    return (
+      <DesignPreview
+        html={catalogHtml(html, available)}
+        catalog={catalog}
+        compare={false}
+        initialId={Number(params.id) || 22}
+      />
+    );
+  }
   const entries = Object.entries(products).map(([name, id]) =>
     [name, items.find((item) => item.id === id) ?? null] as const
   );
-  return <DesignPreview html={html} catalog={Object.fromEntries(entries)} compare={compare} />;
+  return <DesignPreview html={html} catalog={Object.fromEntries(entries)} compare={params.palette === "notes"} />;
 }
 
 export default function Page(props: Props) {

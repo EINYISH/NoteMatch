@@ -49,12 +49,13 @@ function previewStyles() {
   `;
 }
 
-type Props = { html: string; catalog: Catalog; compare: boolean };
+type Props = { html: string; catalog: Catalog; compare: boolean; initialId?: number };
 
-export default function DesignPreview({ html, catalog, compare }: Props) {
+export default function DesignPreview({ html, catalog, compare, initialId }: Props) {
   const frame = useRef<HTMLIFrameElement>(null);
   const [target, setTarget] = useState<Target | null>(null);
   const [auto, setAuto] = useState(true);
+  const [pinned, setPinned] = useState<NoteStage | null>(null);
   const info = target?.slot.parentElement?.querySelector(".info");
 
   useEffect(() => {
@@ -71,11 +72,16 @@ export default function DesignPreview({ html, catalog, compare }: Props) {
       observer?.disconnect();
       observer = new MutationObserver(() => {
         const slot = detail.querySelector<HTMLElement>(".still");
-        const item = catalog[detail.querySelector("h1")?.textContent ?? ""];
+        const key = slot?.dataset.product ?? detail.querySelector("h1")?.textContent;
+        const item = key ? catalog[key] : null;
+        if (!initialId) setPinned(null);
         setTarget(slot && item?.src ? { slot, item } : null);
       });
       observer.observe(detail, { childList: true });
-      doc.querySelector<HTMLButtonElement>(".product")?.click();
+      const start = initialId && doc.querySelector<HTMLButtonElement>(
+        `.product[data-product="${initialId}"]`,
+      );
+      (start || doc.querySelector<HTMLButtonElement>(".product"))?.click();
     }
     iframe.addEventListener("load", mount);
     iframe.srcdoc = html;
@@ -83,7 +89,7 @@ export default function DesignPreview({ html, catalog, compare }: Props) {
       observer?.disconnect();
       iframe.removeEventListener("load", mount);
     };
-  }, [html, catalog]);
+  }, [html, catalog, initialId]);
 
   return (
     <>
@@ -103,15 +109,23 @@ export default function DesignPreview({ html, catalog, compare }: Props) {
         </div>,
         info,
       )}
-      {target && createPortal(<Blotter {...target} auto={compare && auto} />, target.slot)}
+      {target && createPortal(
+        <Blotter {...target} auto={compare && auto} pinned={pinned} setPinned={setPinned} />,
+        target.slot,
+      )}
     </>
   );
 }
 
-function Blotter({ slot, item, auto }: Target & { auto: boolean }) {
+type BlotterProps = Target & {
+  auto: boolean;
+  pinned: NoteStage | null;
+  setPinned: React.Dispatch<React.SetStateAction<NoteStage | null>>;
+};
+
+function Blotter({ slot, item, auto, pinned, setPinned }: BlotterProps) {
   const [hover, setHover] = useState<NoteStage | null>(null);
-  const [pinned, setPinned] = useState<NoteStage | null>(null);
-  const active = hover ?? pinned;
+  const active = hover ?? (pinned && item[pinned].length ? pinned : null);
   const palette = useMemo(() => auto ? notePalette(item) : null, [auto, item]);
 
   useEffect(() => {
@@ -120,6 +134,7 @@ function Blotter({ slot, item, auto }: Target & { auto: boolean }) {
     const options = { signal: controller.signal };
     doc.querySelectorAll<HTMLButtonElement>("#detail [data-note]").forEach((button) => {
       const note = stages[Number(button.dataset.note)] ?? null;
+      if (note && button.disabled) return;
       if (note) {
         button.addEventListener("pointerenter", (e) => {
           if (e.pointerType === "mouse") setHover(note);
@@ -134,7 +149,7 @@ function Blotter({ slot, item, auto }: Target & { auto: boolean }) {
       }, options);
     });
     return () => controller.abort();
-  }, [slot]);
+  }, [slot, setPinned]);
 
   useLayoutEffect(() => {
     const detail = slot.closest<HTMLElement>("#detail");

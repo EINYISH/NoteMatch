@@ -13,10 +13,37 @@ function load(path, imports = {}) {
   new Function("exports", "require", outputText)(result, (key) => imports[key]);
   return result;
 }
-const { recipe, inkFor, placement } = load("blotter/mapping.ts", {
+const mapping = load("blotter/mapping.ts", {
   "../visual/profile": load("visual/profile.ts"),
 });
+const { recipe, inkFor, placement } = mapping;
 const { blotterPhoto } = load("blotter/photo.ts");
+
+test("전체 시안에서 DB ID, 빈 단계, 원료 목록과 노트 색을 상품별로 유지한다", () => {
+  const preview = "../../app/preview/blotter/design/";
+  const imports = { "@/components/perfume/blotter/mapping": mapping };
+  const palette = load(preview + "notePalette.ts", imports);
+  const { catalogHtml } = load(preview + "catalogHtml.ts", {
+    ...imports,
+    "./notePalette": palette,
+    "next/image": { getImageProps: (props) => ({ props }) },
+  });
+  const source = readFileSync(new URL("../design/NoteMatch.html", import.meta.url), "utf8");
+  const row = {
+    id: 110, brand: "춘몽", name: "테스트 & 샘플", families: ["시트러스", "프레시·머스크"],
+    src: "/110.webp", top: [], middle: ["마린 노트", "시트러스"], base: [], price: 15000, volume: 15,
+  };
+  const html = catalogHtml(source, [row, { ...row, id: 116, src: "/116.webp" }]);
+  const { items, photos } = JSON.parse(html.match(/const \{makers,families,items,photos\}=(.+);/)[1]);
+  assert.deepEqual(items.map((p) => p.dbId), [110, 116]);
+  assert.deepEqual(photos, ["/110.webp", "/116.webp"]);
+  assert.deepEqual(items[0].tags, row.families);
+  assert.deepEqual(items[0].notes, row.middle);
+  assert.deepEqual(items[0].labels, ["", "마린 노트 · 시트러스", ""]);
+  assert.equal(items[0].name, "테스트 &amp; 샘플");
+  assert.deepEqual(items[0].tones.slice(0, 3), palette.notePalette(row).tones);
+  assert.doesNotMatch(html, /data:image\/webp;base64/);
+});
 
 test("누끼 주소가 있으면 상품 ID와 관계없이 사용하고 원본은 유지한다", () => {
   const url = "https://example.supabase.co/storage/v1/object/public/perfume-cutouts/083.webp";
