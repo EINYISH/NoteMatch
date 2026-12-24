@@ -7,17 +7,25 @@
 프로젝트 루트에서 기존 DB 환경 설정으로 `npm run dev`를 실행하고 [시향지 미리보기](http://localhost:3000/preview/blotter)를 연다. 개발 모드에서만 열리는 페이지다. 상품 상세페이지는 그대로 유지했다.
 
 - 병의 상단·중단·하단 또는 노트에 마우스를 올리면 번진다. 포인터가 떠나면 0.9초 동안 움직이며 사라진다. 클릭하면 단계가 고정되고 다음 상품에서도 같은 단계를 볼 수 있다. Esc 또는 시향지 초기화로 해제한다.
-- 전체 누끼에는 로컬 사진과 기존 DB의 투명 이미지가 포함된다. 새 누끼는 최초 19개를 제외한 상품이며 새 향조 조합은 그 19개에 없던 조합이다. 공통 병은 사진과 무관하게 비교할 수 있도록 필로시코스 병을 사용한다.
-- [서버 페이지](../../../app/preview/blotter/page.tsx)는 숨김 상품을 제외한 DB의 향조 및 노트를 읽는다. 새 사진은 [누끼 폴더](../../../public/perfume-cutouts)에 상품 ID를 세 자리 이상으로 맞춘 투명 WebP로 추가한다. 예를 들어 83번은 `083.webp`다. 새로고침하면 로컬 파일을 우선 사용한다. 57번은 뚜껑이 제거됐고 69번은 신형 용기다. 파일이 없는 82번과 115번은 공통 병 비교에서 확인할 수 있다.
+- 새 누끼는 최초 19개를 제외한 상품이며 새 향조 조합은 그 19개에 없던 조합이다. 공통 병은 사진과 무관하게 비교할 수 있도록 필로시코스 병을 사용한다.
+- [서버 페이지](../../../app/preview/blotter/page.tsx)는 공개 상품의 향조·노트와 이미지 주소를 읽는다. [사진 선택 함수](photo.ts)는 `perfumes.cutout_image_url`을 우선 사용하고, 별도 누끼가 없으면 원본이 투명한 것으로 확인한 13개만 `image_url`로 표시한다. 로컬 파일 목록은 조회하지 않는다.
+- 최초 등록한 Supabase Storage 사진은 101개다. 57번은 뚜껑이 제거됐고 69번은 신형 용기다. 파일이 없는 82번과 115번은 공통 병 비교에서 확인할 수 있다.
+
+## 누끼 추가
+
+[마이그레이션](../../../supabase/migrations/20261224090000_add_perfume_cutout_image_url.sql)은 nullable 텍스트 컬럼을 추가한다. 기존 상품 이미지와 관리자 폼은 계속 `image_url`을 쓴다.
+
+권한이 있는 관리자가 Supabase Storage의 공개 읽기용 `perfume-cutouts` 버킷에 512 KiB 이하의 투명 WebP를 새 경로로 업로드한다. 해당 상품의 `cutout_image_url`에 만료되지 않는 공개 URL을 저장하고 개발 화면을 새로고침한다. 기존 주소를 덮어쓰지 않도록 사진 교체 시에도 새 파일 경로를 사용한다.
 
 ## 독립적으로 사용하기
 
 ```tsx
 import PerfumeBlotter from "@/components/perfume/blotter/PerfumeBlotter";
+import { blotterPhoto } from "@/components/perfume/blotter/photo";
 
 <PerfumeBlotter
   id={perfume.id}
-  src={cutoutUrl}
+  src={blotterPhoto(perfume)}
   alt={perfume.name}
   families={perfume.scent_families}
   top={perfume.top_notes}

@@ -16,6 +16,24 @@ function load(path, imports = {}) {
 const { recipe, inkFor, placement } = load("blotter/mapping.ts", {
   "../visual/profile": load("visual/profile.ts"),
 });
+const { blotterPhoto } = load("blotter/photo.ts");
+
+test("누끼 주소가 있으면 상품 ID와 관계없이 사용하고 원본은 유지한다", () => {
+  const url = "https://example.supabase.co/storage/v1/object/public/perfume-cutouts/083.webp";
+  for (const id of [18, 83, 999]) {
+    const row = Object.freeze({ id, image_url: "original.jpg", cutout_image_url: url });
+    assert.equal(blotterPhoto(row), url);
+    assert.equal(row.image_url, "original.jpg");
+  }
+});
+
+test("별도 누끼가 없을 때 확인한 투명 원본만 표시한다", () => {
+  const photo = { image_url: "original.webp", cutout_image_url: null };
+  assert.equal(blotterPhoto({ ...photo, id: 18 }), photo.image_url);
+  assert.equal(blotterPhoto({ ...photo, id: 18, image_url: null }), null);
+  assert.equal(blotterPhoto({ ...photo, id: 82 }), null);
+  assert.equal(blotterPhoto({ ...photo, id: 115, cutout_image_url: " " }), null);
+});
 
 test("기준 향조 조합의 그림과 진행 시간", () => {
   for (const [families, outer, inside, end] of [

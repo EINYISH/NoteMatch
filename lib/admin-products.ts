@@ -4,7 +4,7 @@ import "server-only";
 import { pool } from "@/lib/db";
 import type { Brand, Perfume, PerfumeStatus } from "@/lib/types";
 
-export type EditablePerfume = Omit<Perfume, "created_at">;
+export type EditablePerfume = Omit<Perfume, "created_at" | "cutout_image_url">;
 
 /** 수정할 상품. 쇼핑몰 조회와 달리 숨긴 상품도 가져온다. */
 export async function getEditablePerfume(id: number): Promise<EditablePerfume | null> {
