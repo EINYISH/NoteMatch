@@ -38,4 +38,12 @@
   transform: translateY(-50%);
   pointer-events: none;
   filter: blur(.85px) saturate(.8);
+  transition-property: opacity;
+  transition-timing-function: ease-in-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .effect {
+    transition: none;
+  }
 }

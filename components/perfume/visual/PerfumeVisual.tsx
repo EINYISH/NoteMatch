@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { measureBottle, type Bottle } from "./bottle";
-import { layerFor, motionFor } from "./profile";
+import { layerFor, motionFor, type Layer } from "./profile";
 import { animateLayer } from "./render";
 import styles from "./PerfumeVisual.module.css";
 
@@ -33,7 +33,6 @@ function BottleImage({
   src, alt, families, top, middle, base, activeNote = null, className,
   sizes = "(min-width: 768px) 50vw, 100vw",
 }: PerfumeVisualProps & { src: string }) {
-  const canvas = useRef<HTMLCanvasElement>(null);
   const [photo, setPhoto] = useState<{ ratio: number; bottle: Bottle } | null>(null);
   const [hover, setHover] = useState<NoteStage | null>(null);
   const motion = useMemo(() => motionFor(families), [families]);
@@ -43,14 +42,7 @@ function BottleImage({
 
   // 병에서 손을 떼면 부모가 선택한 노트로 돌아간다.
   const active = hover ?? activeNote;
-  const layer = active && layers[active];
   const bottle = photo?.bottle;
-
-  useEffect(() => {
-    if (canvas.current && bottle && layer) {
-      return animateLayer(canvas.current, motion, layer, bottle.light);
-    }
-  }, [bottle, motion, layer]);
 
   return (
     <div className={[styles.visual, className].filter(Boolean).join(" ")}>
@@ -92,23 +84,63 @@ function BottleImage({
                   }}
                 />
               ))}
-              {active && layer && (
-                <canvas
-                  ref={canvas}
-                  width={184}
-                  height={146}
-                  className={styles.effect}
-                  style={{
-                    top: ((stages.indexOf(active) + 0.5) / 3) * 100 + "%",
-                    mixBlendMode: bottle.light ? "multiply" : "screen",
-                    opacity: bottle.light ? 0.41 : 0.37,
-                  }}
+              {stages.map((stage, index) => layers[stage] && (
+                <NoteEffect
+                  key={stage}
+                  index={index}
+                  active={active === stage}
+                  motion={motion}
+                  layer={layers[stage]}
+                  light={bottle.light}
                 />
-              )}
+              ))}
             </div>
           </div>
         </div>
       )}
     </div>
+  );
+}
+
+const fadeMs = 900;
+
+function NoteEffect({ index, active, motion, layer, light }: {
+  index: number;
+  active: boolean;
+  motion: number[];
+  layer: Layer;
+  light: boolean;
+}) {
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const [mounted, setMounted] = useState(active);
+  if (active && !mounted) setMounted(true);
+
+  // 퇴장 중에도 같은 흐름을 그린다. 도중에 돌아오면 제거 예약만 취소한다.
+  useEffect(() => {
+    if (!mounted || active) return;
+    const timeout = window.setTimeout(() => setMounted(false), fadeMs);
+    return () => window.clearTimeout(timeout);
+  }, [active, mounted]);
+
+  useEffect(() => {
+    if (mounted && canvas.current) {
+      return animateLayer(canvas.current, motion, layer, light);
+    }
+  }, [mounted, motion, layer, light]);
+
+  if (!mounted) return null;
+  return (
+    <canvas
+      ref={canvas}
+      width={184}
+      height={146}
+      className={styles.effect}
+      style={{
+        top: ((index + 0.5) / 3) * 100 + "%",
+        mixBlendMode: light ? "multiply" : "screen",
+        opacity: active ? (light ? 0.41 : 0.37) : 0,
+        transitionDuration: active ? "200ms" : fadeMs + "ms",
+      }}
+    />
   );
 }
