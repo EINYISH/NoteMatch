@@ -41,14 +41,12 @@ async function Design({ searchParams }: Props) {
     return <p role="alert">최종 시안이나 향수 데이터를 불러오지 못했어요.</p>;
   }
   if (all) {
-    const useDictionary = params.palette === "dictionary";
     const available = items.filter((item) => item.src);
     if (!available.length) return <p>누끼가 있는 공개 상품이 없어요.</p>;
     const catalog = Object.fromEntries(available.map((item) => [item.id, item]));
     return (
       <DesignPreview
-        html={catalogHtml(html, available, useDictionary)}
-        useDictionary={useDictionary}
+        html={catalogHtml(html, available)}
         catalog={catalog}
         compare={false}
         initialId={Number(params.id) || 22}
@@ -58,7 +56,7 @@ async function Design({ searchParams }: Props) {
   const entries = Object.entries(products).map(([name, id]) =>
     [name, items.find((item) => item.id === id) ?? null] as const
   );
-  return <DesignPreview html={html} catalog={Object.fromEntries(entries)} compare={params.palette === "notes"} />;
+  return <DesignPreview html={html} catalog={Object.fromEntries(entries)} compare />;
 }
 
 export default function Page(props: Props) {

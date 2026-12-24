@@ -1,22 +1,11 @@
 // node --test tests/perfume-visual.test.mjs
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import ts from "typescript";
+import { load, profile } from "./perfume-fixtures.mjs";
 
-function load(filename) {
-  const source = readFileSync(new URL("../components/perfume/visual/" + filename, import.meta.url), "utf8");
-  const { outputText } = ts.transpileModule(source, {
-    compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS },
-  });
-  const result = {};
-  new Function("exports", outputText)(result);
-  return result;
-}
-
-const { motionFor, layerFor } = load("profile.ts");
-const { findBottle } = load("bottle.ts");
-const { drawLayer } = load("render.ts");
+const { motionFor, layerFor } = profile;
+const { findBottle, bottleBody } = load("visual/bottle.ts");
+const { drawLayer } = load("visual/render.ts");
 
 test("우디 단일값, 머르 앤 통카 단순 평균과 향조 순서", () => {
   assert.deepEqual(motionFor(["우디"]), [40, 30, 90, 60, 20, 50]);
@@ -90,8 +79,14 @@ test("동일 조건의 재현성, 일곱 향조의 차이, 확산 후에도 계�
     assert.ok(image.data.some((v, i) => i % 4 === 3 && v > 0));
     return Buffer.from(image.data).toString("base64");
   }
-  const families = ["플로럴", "우디", "프레시·머스크", "구르망", "시트러스", "프루티", "그린"];
-  assert.equal(new Set(families.map((name) => frame(name, 2))).size, 7);
+  const families = [...profile.familyProfiles.keys()];
+  assert.equal(new Set(families.map((name) => frame(name, 2))).size, families.length);
   assert.equal(frame("우디", 2), frame("우디", 2));
   assert.notEqual(frame("우디", 2), frame("우디", 3));
+});
+
+test("병 몸통 위아래의 여백을 같은 비율로 제외한다", () => {
+  assert.deepEqual(bottleBody({ x: 0.2, y: 0, width: 0.5, height: 0.5 }), {
+    left: "20%", top: "12%", width: "50%", height: "37%",
+  });
 });

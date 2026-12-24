@@ -2,8 +2,9 @@
 
 import { useState } from "react";
 import PerfumeBlotter from "@/components/perfume/blotter/PerfumeBlotter";
-import { inkFor, recipe, stages } from "@/components/perfume/blotter/mapping";
-import type { NoteStage } from "@/components/perfume/visual/PerfumeVisual";
+import { inkFor, recipe } from "@/components/perfume/blotter/mapping";
+import { stages, type NoteStage } from "@/components/perfume/visual/types";
+import { noteSearchTerms } from "@/lib/notes";
 import styles from "./Preview.module.css";
 
 export type Sample = Record<NoteStage, string[]> & {
@@ -38,7 +39,8 @@ export default function Preview({ items }: { items: Sample[] }) {
   const rows = groups.find((g) => g.key === group)?.rows ?? all;
   const matches = rows.filter((p) =>
     normalize(
-      [p.brand, p.name, p.id, ...p.families, ...p.top, ...p.middle, ...p.base].join(" "),
+      [p.brand, p.name, p.id, ...p.families,
+        ...stages.flatMap((key) => p[key].flatMap(noteSearchTerms))].join(" "),
     ).includes(normalize(query)),
   );
   const index = Math.max(
@@ -189,7 +191,7 @@ function SampleView({
         </div>
         <div className={styles.motifs}>
           <span>
-            {config.first} · {config.outer}
+            {config.first && config.first + " · "}{config.outer}
           </span>
           {config.inside && (
             <>
@@ -227,7 +229,7 @@ function SampleView({
             >
               <i style={{ background }} />
               <small>{k.toUpperCase()}</small>
-              <span>{ink?.names.join(" · ") ?? "등록된 노트 없음"}</span>
+              <span>{ink ? item[k].map((name) => name.trim()).filter(Boolean).join(" · ") : "등록된 노트 없음"}</span>
             </button>
           );
         })}

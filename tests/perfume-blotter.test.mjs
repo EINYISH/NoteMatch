@@ -1,24 +1,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import ts from "typescript";
+import { catalog, dictionary, load, profile } from "./perfume-fixtures.mjs";
 
-// 프로젝트와 같은 TS 소스를 Node 테스트에서 직접 실행한다.
-function load(path, imports = {}) {
-  const source = readFileSync(new URL("../components/perfume/" + path, import.meta.url), "utf8");
-  const { outputText } = ts.transpileModule(source, {
-    compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS },
-  });
-  const result = {};
-  new Function("exports", "require", outputText)(result, (key) => imports[key]);
-  return result;
-}
-const catalog = JSON.parse(readFileSync(new URL("../lib/notes/catalog.json", import.meta.url)));
-const dictionary = load("../../lib/notes/index.ts", { "./catalog.json": { default: catalog } });
-const mapping = load("blotter/mapping.ts", {
-  "@/lib/notes": dictionary,
-  "../visual/profile": load("visual/profile.ts"),
-});
+const types = load("visual/types.ts");
+const mapping = load("blotter/mapping.ts", { "../visual/profile": profile });
+const palette = load("blotter/notePalette.ts", { "./mapping": mapping, "../visual/types": types });
 const { recipe, inkFor, placement } = mapping;
 const { blotterPhoto } = load("blotter/photo.ts");
 
@@ -40,7 +27,10 @@ test("사전의 계층, 대표명, 별칭, 색상과 관련 노트 참조가 일
           assert.equal(entry.id, note.id);
           assert.equal(entry.groupId, group.id);
           assert.equal(entry.sectionId, section.id);
-          assert.deepEqual(inkFor([name], true).a, rgb);
+          assert.deepEqual(inkFor([name]).a, rgb);
+          assert.deepEqual(profile.layerFor([name]).rgb, rgb);
+          assert.ok(note.grain >= 0 && note.grain <= 1);
+          assert.equal(inkFor([name]).rough, note.grain);
         }
       }
     }
@@ -53,27 +43,26 @@ test("사전의 계층, 대표명, 별칭, 색상과 관련 노트 참조가 일
 
 test("별칭은 한 번만 섞고 세부 표기와 부위는 보존한다", () => {
   const { resolveNote, noteSearchTerms } = dictionary;
-  assert.deepEqual(inkFor(["배", "페어", " PEAR "], true), inkFor(["배"], true));
+  assert.deepEqual(inkFor(["배", "페어", " PEAR "]), inkFor(["배"]));
   assert.notEqual(resolveNote("킹윌리엄페어").id, resolveNote("윌리엄 페어").id);
   assert.ok(noteSearchTerms("킹 윌리엄 페어").includes("배"));
   assert.ok(noteSearchTerms("윌리엄페어").includes("페어"));
   assert.notEqual(resolveNote("무화과").groupId, resolveNote("무화과 잎").groupId);
   assert.notEqual(resolveNote("바닐라").groupId, resolveNote("코코넛").groupId);
   assert.equal(resolveNote("미등록 배"), undefined);
-  assert.equal(inkFor([], true), null);
-  assert.deepEqual(inkFor(["미등록"], true).a, [172, 145, 124]);
-  assert.deepEqual(inkFor(["킹 윌리엄 페어"]).a, inkFor(["배"]).a);
-  assert.notDeepEqual(inkFor(["킹 윌리엄 페어"], true).a, inkFor(["배"], true).a);
+  assert.equal(inkFor([]), null);
+  assert.deepEqual(inkFor(["미등록"]).a, [172, 145, 124]);
+  assert.deepEqual(inkFor(["킹 윌리엄 페어"]).a, [226, 191, 96]);
+  assert.notDeepEqual(inkFor(["킹 윌리엄 페어"]).a, inkFor(["배"]).a);
 });
 
 test("전체 시안에서 DB ID, 빈 단계, 원료 목록과 노트 색을 상품별로 유지한다", () => {
   const preview = "../../app/preview/blotter/design/";
-  const imports = { "@/components/perfume/blotter/mapping": mapping };
-  const palette = load(preview + "notePalette.ts", imports);
   const { catalogHtml } = load(preview + "catalogHtml.ts", {
-    ...imports,
+    "server-only": {},
+    "@/components/perfume/visual/types": types,
     "@/lib/notes": dictionary,
-    "./notePalette": palette,
+    "@/components/perfume/blotter/notePalette": palette,
     "next/image": { getImageProps: (props) => ({ props }) },
   });
   const source = readFileSync(new URL("../design/NoteMatch.html", import.meta.url), "utf8");
@@ -92,13 +81,13 @@ test("전체 시안에서 DB ID, 빈 단계, 원료 목록과 노트 색을 상�
   assert.deepEqual(items[0].tones.slice(0, 3), palette.notePalette(row).tones);
   assert.doesNotMatch(html, /data:image\/webp;base64/);
   const pear = { ...row, top: ["킹 윌리엄 페어"] };
-  const sample = catalogHtml(source, [pear], true);
+  const sample = catalogHtml(source, [pear]);
   const [result] = JSON.parse(sample.match(/const \{makers,families,items,photos\}=(.+);/)[1]).items;
   assert.ok(result.searchTerms.includes("배"));
   assert.ok(!result.notes.includes("배"));
   assert.equal(result.labels[0], "킹 윌리엄 페어");
-  assert.deepEqual(result.tones.slice(0, 3), palette.notePalette(pear, true).tones);
-  assert.notEqual(result.tones[0], palette.notePalette(pear).tones[0]);
+  assert.deepEqual(result.tones.slice(0, 3), palette.notePalette(pear).tones);
+  assert.match(result.tones[0], /rgb\(226 191 96\)/);
 });
 
 test("누끼 주소가 있으면 상품 ID와 관계없이 사용하고 원본은 유지한다", () => {
@@ -136,6 +125,9 @@ test("단일 향조와 모든 두 향조의 순서, 중복, 미등록 입력", (
   for (const a of names) {
     const single = recipe([a]);
     assert.equal(single.first, a);
+    assert.deepEqual(recipe([" " + a + " ", "신규 향조"]), single);
+    assert.ok(single.inside && single.outer !== "번짐");
+    assert.ok(profile.familyProfiles.get(a).motion.every((n) => n >= 0 && n <= 100));
     assert.equal(single.last, a);
     for (const b of names) {
       assert.deepEqual(recipe([a, b]), recipe([b, a, b, "새 향조"]));
@@ -167,4 +159,17 @@ test("투명 여백에 상관없이 시향지 그림 왼쪽에 병을 둔다", (
     assert.equal(b.y + b.h, 373);
     assert.ok(b.x >= 67 && b.y >= 58);
   }
+});
+
+test("미등록 노트, 등록된 별칭과 빈 단계가 다른 단계의 원료색과 질감을 바꾸지 않는다", () => {
+  const mixed = inkFor(["페어", "미등록", "배"]);
+  assert.deepEqual(mixed.names, ["배", "미등록"]);
+  assert.deepEqual(mixed.a, inkFor(["배"]).a);
+  assert.deepEqual(mixed.b, mixed.a);
+  assert.equal(mixed.rough, 0.12);
+  assert.equal(palette.notePalette({ top: [], middle: [" "], base: [] }), null);
+  const single = { top: [], middle: ["페어"], base: [] };
+  const tones = palette.notePalette(single).tones;
+  assert.ok(tones.every((value) => value.includes("rgb(216 198 101)")));
+  assert.deepEqual(tones, palette.notePalette({ ...single, middle: ["배", "Pear"] }).tones);
 });

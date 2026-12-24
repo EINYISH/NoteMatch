@@ -1,9 +1,9 @@
 import "server-only";
 import { getImageProps } from "next/image";
-import { stages } from "@/components/perfume/blotter/mapping";
+import { stages } from "@/components/perfume/visual/types";
 import { noteSearchTerms } from "@/lib/notes";
 import type { ProductSample } from "../samples";
-import { notePalette } from "./notePalette";
+import { notePalette } from "@/components/perfume/blotter/notePalette";
 
 // 시안이 innerHTML의 본문과 속성에 사용하는 DB 텍스트를 먼저 이스케이프한다.
 function escapeHtml(value: string) {
@@ -31,12 +31,12 @@ const styles = `
 `;
 
 // 원본은 유지하고 개발용 iframe 사본에서만 시안 전용 데이터와 표시 필드를 교체한다.
-export function catalogHtml(source: string, rows: ProductSample[], useDictionary = false) {
+export function catalogHtml(source: string, rows: ProductSample[]) {
   const brands = [...new Set(rows.map((row) => row.brand))];
   const makers = brands.map((brand) => [escapeHtml(brand), ""]);
   const families = ["전체", ...new Set(rows.flatMap((row) => row.families.map(escapeHtml)))];
   const items = rows.map((row, id) => {
-    const palette = notePalette(row, useDictionary);
+    const palette = notePalette(row);
     const groups = stages.map((stage) => row[stage].map((n) => n.trim()).filter(Boolean).map(escapeHtml));
     // id는 시안 내부의 배열 위치이며 상품 연결에는 항상 dbId를 쓴다.
     return {
@@ -45,9 +45,7 @@ export function catalogHtml(source: string, rows: ProductSample[], useDictionary
       tags: row.families.map(escapeHtml),
       notes: [...new Set(groups.flat())],
       // 검색어만 확장한다. 상품 표기와 시안의 듀프 계산에는 원문만 전달한다.
-      searchTerms: useDictionary
-        ? [...new Set(stages.flatMap((key) => row[key].flatMap(noteSearchTerms)).map(escapeHtml))]
-        : [],
+      searchTerms: [...new Set(stages.flatMap((key) => row[key].flatMap(noteSearchTerms)).map(escapeHtml))],
       labels: groups.map((group) => group.join(" · ")),
       tones: palette
         ? [...palette.tones, palette.deep, palette.light]

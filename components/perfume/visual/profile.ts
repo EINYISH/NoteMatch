@@ -1,90 +1,74 @@
-// 색과 결은 디자인 설정값이며 원료의 함량이나 실제 발향 강도를 나타내지 않는다.
+import { resolveNote } from "@/lib/notes";
+
 type Motion = readonly [size: number, roundness: number, alignment: number,
   sharpness: number, speed: number, lag: number];
 
-const families = new Map<string, Motion>([
-  ["플로럴", [60, 90, 40, 30, 40, 60]],
-  ["우디", [40, 30, 90, 60, 20, 50]],
-  ["프레시·머스크", [20, 80, 10, 10, 30, 40]],
-  ["구르망", [90, 90, 20, 50, 20, 90]],
-  ["시트러스", [10, 20, 20, 90, 90, 10]],
-  ["프루티", [50, 90, 20, 80, 60, 30]],
-  ["그린", [30, 20, 80, 70, 60, 40]],
+type FamilyProfile = {
+  outer: "꽃잎" | "목편" | "잎" | "열매" | "감귤 단면" | "방울" | "베일";
+  inside: "꽃맥" | "나뭇결" | "잎맥" | "과육" | "방사형 과육" | "리본" | "겹주름";
+  motion: Motion;
+};
+
+// DB 향조 → 기존 Canvas 도형과 움직임. 노트 및 상품 ID로 향조를 추론하지 않는다.
+export const familyProfiles = new Map<string, FamilyProfile>([
+  ["플로럴", { outer: "꽃잎", inside: "꽃맥", motion: [60, 90, 40, 30, 40, 60] }],
+  ["우디", { outer: "목편", inside: "나뭇결", motion: [40, 30, 90, 60, 20, 50] }],
+  ["프레시·머스크", { outer: "베일", inside: "겹주름", motion: [20, 80, 10, 10, 30, 40] }],
+  ["구르망", { outer: "방울", inside: "리본", motion: [90, 90, 20, 50, 20, 90] }],
+  ["시트러스", { outer: "감귤 단면", inside: "방사형 과육", motion: [10, 20, 20, 90, 90, 10] }],
+  ["프루티", { outer: "열매", inside: "과육", motion: [50, 90, 20, 80, 60, 30] }],
+  ["그린", { outer: "잎", inside: "잎맥", motion: [30, 20, 80, 70, 60, 40] }],
 ]);
 
-// 007의 단순 평균. 새 향조는 설정이 생길 때까지 기존 향조의 비중에 영향을 주지 않는다.
-export function motionFor(names: string[]): number[] {
-  const profiles = [...new Set(names)].flatMap((name) => {
-    const profile = families.get(name);
-    return profile ? [profile] : [];
+export function knownFamilies(names: string[]) {
+  return [...new Set(names.map((name) => name.trim()))].flatMap((name) => {
+    const profile = familyProfiles.get(name);
+    return profile ? [{ name, ...profile }] : [];
   });
+}
+
+// 007의 단순 평균. 미등록 향조가 기존 향조의 비중을 바꾸지 않는다.
+export function averageMotion(profiles: FamilyProfile[]): number[] {
   if (!profiles.length) return [50, 50, 50, 50, 50, 50];
-  return profiles[0].map((_, i) =>
-    profiles.reduce((sum, profile) => sum + profile[i], 0) / profiles.length
+  return profiles[0].motion.map((_, i) =>
+    profiles.reduce((sum, profile) => sum + profile.motion[i], 0) / profiles.length
   );
 }
 
-// 같은 계열의 원료는 색상과 표면의 거칠기를 공유한다.
-const palette: [string, number, string][] = [
-  ["#ab94d0", 0.08, "라벤더"],
-  ["#b16d50", 0.31, "오뭄비리 머르|몰약|머르"],
-  ["#4b2233", 0.13, "통카 빈|통카빈"],
-  ["#be8155", 0.28, "헤이즐넛|밤|넛맥|아몬드|비터 아몬드"],
-  ["#93623e", 0.38, "시더우드|우디 노트|오크|과이악우드|아키갈라우드"],
-  ["#603624", 0.46, "로스티드 오크|오드|토바코|토바코 잎|레더|시벳|트러플"],
-  ["#c29d78", 0.17, "마이소르 샌달우드|샌달우드|캐시미어 우드|오리스우드|스웨이드|자작나무|파피루스"],
-  ["#985747", 0.28, "로즈우드|앰버우드|시나몬|향신료|클로브"],
-  ["#855c49", 0.34, "인센스|올리바넘|스티락스|랍다넘|벤조인|오리엔탈 노트|페루 발삼|오포포낙스|블랙 티"],
-  ["#cd8b46", 0.20, "앰버|엘레미|코냑|럼|캐러멜|프랄린|말린 과일|샤프란"],
-  ["#653b31", 0.32, "초콜릿|커피|카카오|감초"],
-  ["#e3b455", 0.12, "꿀|아카시아 허니|벌집|사포딜라"],
-  ["#e4bf83", 0.10, "바닐라|버번 바닐라|바닐라 꽃|설탕|마시멜로|코코넛"],
-  ["#bcae9a", 0.14, "화이트 머스크|머스크|앰브록산|앰버그리스|이소 이 슈퍼|암브레트|암브레트 시드|아밀 살리실레이트"],
-  ["#c8b8ae", 0.13, "코튼|리넨|파우더리 노트|알데하이드|헤디온"],
-  ["#91b8cd", 0.18, "마린 노트|씨 솔트|메탈릭 노트"],
-  ["#716879", 0.45, "블랙 페퍼|플린트"],
-  ["#d96553", 0.31, "핑크 페퍼|쓰촨 페퍼|피멘토"],
-  ["#e3a16a", 0.28, "당근|당근 씨앗|진저|카다멈|코리앤더"],
-  ["#b44256", 0.14, "다마스크 로즈|터키쉬 로즈|불가리안 로즈|레드 로즈 어코드|제라늄|스칼렛 포피"],
-  ["#e58593", 0.12, "로즈|그라스 로즈|센티폴리아 로즈|피오니|페탈리아|튤립|스윗 피|랑군 크리퍼"],
-  ["#d8a7ad", 0.15, "플로럴 노트|매그놀리아|로터스|시클라멘|토바코 꽃"],
-  ["#ece1c5", 0.09, "가드니아|자스민|재스민|자스민 그랜디플로럼|자스민 삼박|스타 자스민|화이트 플로럴|카사블랑카 릴리|튜베로즈|은방울꽃|피토스포룸"],
-  ["#e5c579", 0.16, "일랑일랑|미모사|프리지아|아프리칸 마리골드|허니서클|카모마일"],
-  ["#9982b2", 0.15, "아이리스|바이올렛|오키드|헬리오트로프|화이트 라일락|히아신스|블루벨"],
-  ["#f3bd85", 0.12, "귤 꽃|오렌지 블라썸|튀니지산 오렌지 블라썸|네롤리"],
-  ["#edab41", 0.13, "레몬|시트론|시트러스|파인애플|유자"],
-  ["#e78e43", 0.16, "만다린|이탈리안 만다린|오렌지|비터 오렌지|파파야|감"],
-  ["#ed8b6a", 0.13, "블러드 오렌지|그레이프프루트|살구|복숭아|프루티 노트|리치"],
-  ["#b4ba61", 0.18, "베르가못|버베나|퀸스|사과|그린 망고|라임"],
-  ["#d8c665", 0.12, "배|윌리엄 페어|킹 윌리엄 페어"],
-  ["#713951", 0.17, "블랙 체리|체리 리큐어|블랙베리|블랙커런트|카시스|자두"],
-  ["#cd5468", 0.16, "빨간 사과|산딸기|석류|와일드 스트로베리|사워 체리|체리|루바브|토마토"],
-  ["#66ad70", 0.18, "무화과"],
-  ["#9fba5b", 0.25, "무화과 잎|그린 노트|그린 티|티|만다린 잎|바이올렛 잎|카시스 잎|페티그레인|바질"],
-  ["#739876", 0.28, "타임|세이지|클라리 세이지|푸제르|아로마틱 노트|안젤리카|렌티스크|머틀|월계수 잎|부쿠|로즈마리"],
-  ["#497563", 0.32, "사이프러스|솔잎|갈바넘|전나무 레진|주니퍼|주니퍼 베리|무화과 나무"],
-  ["#808343", 0.4, "파출리|모스|오크모스|베티버|부들|건초"],
-];
+export function motionFor(names: string[]) {
+  return averageMotion(knownFamilies(names));
+}
 
 type Tone = { rgb: number[]; grain: number };
 export type Layer = Tone & { names: string[] };
-const tones = new Map<string, Tone>();
-for (const [hex, grain, names] of palette) {
-  const rgb = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
-  for (const name of names.split("|")) tones.set(name, { rgb, grain });
+
+// 등록된 별칭은 같은 단계에서 한 번만 섞는다. 원문 라벨과 검색 처리는 호출자가 담당한다.
+export function tonesFor(notes: string[]) {
+  const names = new Set<string>();
+  const tones: Tone[] = [];
+  for (const raw of notes) {
+    const note = resolveNote(raw);
+    const name = note?.name ?? raw.trim();
+    if (!name || names.has(name)) continue;
+    names.add(name);
+    if (note) {
+      const rgb = [1, 3, 5].map((i) => parseInt(note.color.slice(i, i + 2), 16));
+      tones.push({ rgb, grain: note.grain });
+    }
+  }
+  if (!names.size) return null;
+  // 미등록 이름은 표시하되 등록색을 흐리지 않는다. 전부 미등록일 때만 중립값을 쓴다.
+  if (!tones.length) tones.push({ rgb: [172, 145, 124], grain: 0.2 });
+  const grain = tones.reduce((sum, tone) => sum + tone.grain, 0) / tones.length;
+  return { names: [...names], tones, grain };
 }
 
 export function layerFor(notes: string[]): Layer | null {
-  const names = [...new Set(notes.map((s) => s.trim()).filter(Boolean))];
-  if (!names.length) return null;
-  const known = names.flatMap((name) => tones.get(name) ?? []);
-  if (!known.length) return { names, rgb: [172, 145, 124], grain: 0.2 };
-  // 원료 순서가 바뀌어도 동일하게 표현한다. 미등록 원료도 이름은 모두 표시한다.
-  return {
-    names,
-    rgb: [0, 1, 2].map((i) =>
-      Math.round(known.reduce((total, note) => total + note.rgb[i], 0) / known.length)
-    ),
-    grain: known.reduce((total, note) => total + note.grain, 0) / known.length,
-  };
+  const layer = tonesFor(notes);
+  if (!layer) return null;
+  const { names, tones, grain } = layer;
+  const rgb = [0, 1, 2].map((i) =>
+    Math.round(tones.reduce((total, note) => total + note.rgb[i], 0) / tones.length)
+  );
+  return { names, rgb, grain };
 }

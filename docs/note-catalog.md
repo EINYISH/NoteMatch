@@ -1,6 +1,8 @@
 # NoteMatch 노트 분류와 색상 기준
 
-2026-12-24 초안 · [분류와 색상 원본](../lib/notes/catalog.json) · [이름 조회](../lib/notes/index.ts) · [테스트 화면](http://localhost:3000/preview/blotter/design?scope=all&palette=dictionary&id=1)
+2026-12-24 시각화 기준 · [분류와 색상 원본](../lib/notes/catalog.json) · [이름 조회](../lib/notes/index.ts) · [테스트 화면](http://localhost:3000/preview/blotter/design?scope=all&id=1)
+
+[018 매칭표와 분석 보관본](perfume-visual/README.md) · [향조와 노트 연관성](perfume-visual/2026-12-24/family-note-associations.md)
 
 **배와 페어는 같은 대표 ID를 쓴다. 윌리엄 페어와 킹 윌리엄 페어는 배로 함께 찾되 각자의 ID와 색을 유지한다.** 이렇게 하면 상품에 적힌 구체적인 이름을 보존하면서 일반적인 이름으로도 찾을 수 있다.
 
@@ -23,7 +25,7 @@
 | 세부 이름 `variants` | 배, 윌리엄 페어, 킹 윌리엄 페어 | 각자 유지 | 그룹 이름으로 함께 찾는다. 그룹과 같은 대표명이 있으면 그 별칭으로도 찾는다. |
 | 탐색용 묶음 `browse` | 베리류에 속한 블랙베리, 산딸기 | 각자 유지 | 그룹 이름과 다른 구성원의 별칭을 자동으로 붙이지 않는다. |
 | 관련 표기 `related` | 무화과, 무화과 잎, 무화과 나무 | 각자 유지 | 함께 검토할 때 참고한다. 검색어를 서로 복사하지 않는다. |
-| 미등록 | 처음 들어온 표기 | 조회 결과 `undefined` | 원문을 남기고 기존 시향지의 색 처리로 넘긴다. |
+| 미등록 | 처음 들어온 표기 | 조회 결과 `undefined` | 원문을 남긴다. 같은 단계에 등록된 노트가 있으면 그 색만 섞고 전부 미등록이면 중립색을 쓴다. |
 
 `resolveNote(raw)`에서 돌려주는 `id`가 대표 노트의 식별자다. `groupId`와 `sectionId`는 소속이며 서로 다른 필드다. 예를 들어 배의 대표 ID와 그룹 ID는 둘 다 `pear`이고, 킹 윌리엄 페어는 그룹 ID만 `pear`다. 이름을 다듬을 때도 기존 ID를 유지한다.
 
@@ -34,7 +36,7 @@
 - 기존 시안의 색을 출발점으로 삼고, 과일·꽃·잎처럼 바로 떠올릴 대상이 있으면 그 대상을 우선한다. 특정 색을 알기 어려운 이름에는 그룹의 색감과 어울리는 임시색을 준다.
 - 하나의 그룹에서 수식어만 다른 경우에는 가까운 색상에서 명도와 채도를 조절한다. 부위가 다르면 잎의 연두, 목재의 짙은 녹색처럼 표시한 부위에 맞춰 색을 따로 고른다. 색만으로 구분할 필요가 없도록 이름을 함께 보여준다.
 - 기본색은 사람이 고른 디자인 초안이다. 실제 향이나 원료의 물성을 측정한 값이 아니다. 탑·미들·베이스마다 대표색을 따로 저장하지 않는다.
-- 018 시안에서는 [시향지](../components/perfume/blotter/mapping.ts)가 단계별 색을 섞고 [상세 배경](../app/preview/blotter/design/notePalette.ts)이 채도와 명도를 조정한다. 탑은 밝게, 베이스는 짙게 보인다. 색상표의 HEX와 화면 픽셀은 다를 수 있다.
+- 018 기준을 기본값으로 사용한다. [시향지](../components/perfume/blotter/mapping.ts)가 단계별 색을 섞고 [상세 배경](../components/perfume/blotter/notePalette.ts)이 채도와 명도를 조정한다. 탑은 밝게, 베이스는 짙게 보인다. 색상표의 HEX와 화면 픽셀은 다를 수 있다.
 
 | 대분류 / 그룹 | 대표명 | 대표 ID | 기본색 | 판단 근거 |
 | --- | --- | --- | --- | --- |
@@ -72,6 +74,6 @@
 ## 추가·수정 절차
 
 1. 새 표기를 `resolveNote`로 조회하고 상품 원문과 부위, 수식어를 비교한다. 기존 이름의 다른 표기라는 근거가 있으면 별칭만 추가한다.
-2. 별도 대표명은 [사전](../lib/notes/catalog.json)의 적절한 그룹에 고유한 `id`, `name`, `color`로 추가한다. 기존 그룹이 맞지 않을 때만 새 그룹을 만들고 용도와 분류 근거를 적는다. 관련 ID와 검토 사유는 필요한 경우에만 추가한다.
+2. 별도 대표명은 [사전](../lib/notes/catalog.json)의 적절한 그룹에 고유한 `id`, `name`, `color`, `grain`으로 추가한다. `color`는 #RRGGBB, `grain`은 0~1의 시각적 거칠기다. 기존 그룹이 맞지 않을 때만 새 그룹을 만들고 용도와 분류 근거를 적는다. 관련 ID와 검토 사유는 필요한 경우에만 추가한다.
 3. 표기 통합을 재검토할 때는 상품 출처와 판단 이유를 남기고 기존 ID 사용처부터 확인한다. 원본 DB 변경은 별도 작업이다.
-4. `node --test tests/perfume-blotter.test.mjs`로 중복, 별칭 조회, 색상 형식과 참조를 점검한다. `npm run dev` 실행 후 [기존 시안](http://localhost:3000/preview/blotter/design?scope=all&id=1)과 [018 시안](http://localhost:3000/preview/blotter/design?scope=all&palette=dictionary&id=1)에서 동일 상품과 단계를 비교한다. 대상 상품이나 분류가 바뀌면 위의 집계도 다시 확인한다.
+4. `node --test tests/perfume-blotter.test.mjs`로 중복, 별칭 조회, 색상 형식과 참조를 점검한다. `npm run dev` 실행 후 [시향지 화면](http://localhost:3000/preview/blotter)과 [전체 상품 시안](http://localhost:3000/preview/blotter/design?scope=all&id=1)에서 원료색과 단계별 보정을 확인한다. 대상 상품이나 분류가 바뀌면 위의 집계도 다시 확인한다.

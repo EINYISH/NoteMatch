@@ -4,10 +4,9 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import PerfumeBlotter from "@/components/perfume/blotter/PerfumeBlotter";
 import styles from "@/components/perfume/blotter/PerfumeBlotter.module.css";
-import { stages } from "@/components/perfume/blotter/mapping";
-import type { NoteStage } from "@/components/perfume/visual/PerfumeVisual";
+import { stages, type NoteStage } from "@/components/perfume/visual/types";
 import type { Sample } from "../Preview";
-import { notePalette } from "./notePalette";
+import { notePalette } from "@/components/perfume/blotter/notePalette";
 
 type Catalog = Record<string, Sample | null>;
 type Target = { slot: HTMLElement; item: Sample };
@@ -54,10 +53,9 @@ type Props = {
   catalog: Catalog;
   compare: boolean;
   initialId?: number;
-  useDictionary?: boolean;
 };
 
-export default function DesignPreview({ html, catalog, compare, initialId, useDictionary }: Props) {
+export default function DesignPreview({ html, catalog, compare, initialId }: Props) {
   const frame = useRef<HTMLIFrameElement>(null);
   const [target, setTarget] = useState<Target | null>(null);
   const [auto, setAuto] = useState(true);
@@ -119,7 +117,6 @@ export default function DesignPreview({ html, catalog, compare, initialId, useDi
         <Blotter
           {...target}
           auto={compare && auto}
-          useDictionary={useDictionary}
           pinned={pinned}
           setPinned={setPinned}
         />,
@@ -131,12 +128,11 @@ export default function DesignPreview({ html, catalog, compare, initialId, useDi
 
 type BlotterProps = Target & {
   auto: boolean;
-  useDictionary?: boolean;
   pinned: NoteStage | null;
   setPinned: React.Dispatch<React.SetStateAction<NoteStage | null>>;
 };
 
-function Blotter({ slot, item, auto, pinned, setPinned, useDictionary }: BlotterProps) {
+function Blotter({ slot, item, auto, pinned, setPinned }: BlotterProps) {
   const [hover, setHover] = useState<NoteStage | null>(null);
   const active = hover ?? (pinned && item[pinned].length ? pinned : null);
   const palette = useMemo(() => auto ? notePalette(item) : null, [auto, item]);
@@ -205,7 +201,6 @@ function Blotter({ slot, item, auto, pinned, setPinned, useDictionary }: Blotter
       middle={item.middle}
       base={item.base}
       background="transparent"
-      useDictionary={useDictionary}
       sizes="(max-width: 740px) 100vw, 55vw"
       activeNote={active}
       onNoteHover={setHover}

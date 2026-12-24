@@ -2,26 +2,14 @@
 
 import Image from "next/image";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { measureBottle, type Bottle } from "./bottle";
+import { bottleBody, measureBottle, type Bottle } from "./bottle";
 import { layerFor, motionFor, type Layer } from "./profile";
 import { animateLayer } from "./render";
 import styles from "./PerfumeVisual.module.css";
+import { stages, type NoteStage, type VisualProps } from "./types";
 
-const stages = ["top", "middle", "base"] as const;
-export type NoteStage = (typeof stages)[number];
-
-export type PerfumeVisualProps = {
-  src: string | null;
-  alt: string;
-  families: string[];
-  top: string[];
-  middle: string[];
-  base: string[];
-  /** 외부 노트 버튼의 선택 또는 미리보기 상태 */
-  activeNote?: NoteStage | null;
-  className?: string;
-  sizes?: string;
-};
+export type { NoteStage };
+export type PerfumeVisualProps = VisualProps;
 
 export default function PerfumeVisual({ src, ...props }: PerfumeVisualProps) {
   if (!src) return null;
@@ -66,12 +54,7 @@ function BottleImage({
             width: `min(100cqw, ${100 * photo.ratio}cqh)`,
             aspectRatio: photo.ratio,
           }}>
-            <div className={styles.body} style={{
-              left: bottle.x * 100 + "%",
-              top: (bottle.y + bottle.height * 0.24) * 100 + "%",
-              width: bottle.width * 100 + "%",
-              height: bottle.height * 74 + "%",
-            }}>
+            <div className={styles.body} style={bottleBody(bottle)}>
               {stages.map((stage) => (
                 <div
                   key={stage}
@@ -136,7 +119,7 @@ function NoteEffect({ index, active, motion, layer, light }: {
       height={146}
       className={styles.effect}
       style={{
-        top: ((index + 0.5) / 3) * 100 + "%",
+        top: ((index + 0.5) / stages.length) * 100 + "%",
         mixBlendMode: light ? "multiply" : "screen",
         opacity: active ? (light ? 0.41 : 0.37) : 0,
         transitionDuration: active ? "200ms" : fadeMs + "ms",

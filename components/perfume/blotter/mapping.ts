@@ -1,36 +1,20 @@
-import { layerFor, motionFor } from "../visual/profile";
-import { resolveNote } from "@/lib/notes";
-
-export const stages = ["top", "middle", "base"] as const;
-const art = new Map([
-  ["플로럴", ["꽃잎", "꽃맥"]],
-  ["우디", ["목편", "나뭇결"]],
-  ["그린", ["잎", "잎맥"]],
-  ["프루티", ["열매", "과육"]],
-  ["시트러스", ["감귤 단면", "방사형 과육"]],
-  ["구르망", ["방울", "리본"]],
-  ["프레시·머스크", ["베일", "겹주름"]],
-]);
+import { averageMotion, knownFamilies, tonesFor } from "../visual/profile";
 
 export function recipe(families: string[]) {
-  const known = [...new Set(families)].filter((f) => art.has(f));
-  known.sort((a, b) => {
-    const x = motionFor([a]),
-      y = motionFor([b]);
-    return x[2] - y[2] || y[1] - x[1] || a.localeCompare(b, "ko");
-  });
-  const first = known[0],
-    last = known.at(-1);
-  const [size, round, align, sharp, speed, lag] = motionFor(known);
-  const outer = (first && art.get(first)?.[0]) ?? "번짐",
-    inside = (last && art.get(last)?.[1]) ?? "";
+  const known = knownFamilies(families);
+  known.sort((a, b) =>
+    a.motion[2] - b.motion[2] || b.motion[1] - a.motion[1] || a.name.localeCompare(b.name, "ko")
+  );
+  const first = known[0], last = known.at(-1);
+  const [size, round, align, sharp, speed, lag] = averageMotion(known);
+  const outer = first?.outer ?? "번짐", inside = last?.inside ?? "";
   const time = 4 - 0.03 * speed,
     delay = 0.01 * lag;
   return {
     outer,
     inside,
-    first,
-    last,
+    first: first?.name,
+    last: last?.name,
     size,
     round,
     align,
@@ -67,17 +51,10 @@ function palette(notes: { rgb: number[] }[]): [number[], number[]] {
   return [mean(groups[0]), mean(groups[1])];
 }
 
-export function inkFor(notes: string[], useDictionary = false) {
-  // 같은 대표명이 두 표기로 들어와도 한 단계에서 한 번만 섞는다.
-  const names = useDictionary ? notes.map((name) => resolveNote(name)?.name ?? name) : notes;
-  const layer = layerFor(names);
+export function inkFor(notes: string[]) {
+  const layer = tonesFor(notes);
   if (!layer) return null;
-  const tones = layer.names.map((name) => {
-    const note = useDictionary && resolveNote(name);
-    if (!note) return layerFor([name])!;
-    return { rgb: [1, 3, 5].map((i) => parseInt(note.color.slice(i, i + 2), 16)) };
-  });
-  const [a, b] = palette(tones);
+  const [a, b] = palette(layer.tones);
   return { names: layer.names, a, b, rough: layer.grain };
 }
 

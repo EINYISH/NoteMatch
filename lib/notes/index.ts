@@ -4,6 +4,7 @@ export type Note = {
   id: string;
   name: string;
   color: string;
+  grain: number;
   aliases?: string[];
   review?: string;
   sectionId: string;

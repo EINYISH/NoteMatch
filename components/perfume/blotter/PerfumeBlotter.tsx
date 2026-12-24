@@ -2,16 +2,15 @@
 
 import Image from "next/image";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { measureBottle } from "../visual/bottle";
-import type { NoteStage, PerfumeVisualProps } from "../visual/PerfumeVisual";
-import { inkFor, placement, recipe, stages, type Ink } from "./mapping";
-import { createPainter, type BlotterBackground } from "./paint";
+import { bottleBody, measureBottle } from "../visual/bottle";
+import { stages, type NoteStage, type VisualProps } from "../visual/types";
+import { inkFor, placement, recipe, type Ink } from "./mapping";
+import { createPainter, scene, type BlotterBackground } from "./paint";
 import styles from "./PerfumeBlotter.module.css";
 
-export type PerfumeBlotterProps = PerfumeVisualProps & {
+export type PerfumeBlotterProps = VisualProps & {
   id: number;
   background?: BlotterBackground;
-  useDictionary?: boolean;
   onNoteSelect?: (note: NoteStage | null) => void;
   onNoteHover?: (note: NoteStage | null) => void;
   /** 비교 화면에서만 재생 막대를 표시한다. */
@@ -38,18 +37,17 @@ function Scene({
   onNoteHover,
   controls = false,
   background = "studio",
-  useDictionary = false,
   className,
   sizes = "640px",
 }: PerfumeBlotterProps & { src: string }) {
   const config = useMemo(() => recipe(families), [families]);
   const inks = useMemo(
     () => ({
-      top: inkFor(top, useDictionary),
-      middle: inkFor(middle, useDictionary),
-      base: inkFor(base, useDictionary),
+      top: inkFor(top),
+      middle: inkFor(middle),
+      base: inkFor(base),
     }),
-    [top, middle, base, useDictionary],
+    [top, middle, base],
   );
   const [photo, setPhoto] = useState<{
     image: HTMLImageElement;
@@ -176,6 +174,7 @@ function Scene({
     >
       <div
         className={styles.stage}
+        style={{ aspectRatio: scene.width / scene.height }}
         data-background={background}
         data-state={failed ? "error" : ready ? "ready" : "loading"}
       >
@@ -197,7 +196,7 @@ function Scene({
             setPhoto({ image, box: placement(bounds, image.naturalWidth, image.naturalHeight) });
           }}
         />
-        <canvas ref={canvas} width={1200} height={880} aria-hidden="true" />
+        <canvas ref={canvas} width={scene.width * scene.scale} height={scene.height * scene.scale} aria-hidden="true" />
         {failed ? (
           <p role="alert">향수 사진을 표시할 수 없어요.</p>
         ) : !box ? (
@@ -205,12 +204,12 @@ function Scene({
         ) : (
           <div
             className={styles.zones}
-            style={{
-              left: box.x / 6 + "%",
-              width: box.w / 6 + "%",
-              top: (box.y + 0.24 * box.h) / 4.4 + "%",
-              height: (0.74 * box.h) / 4.4 + "%",
-            }}
+            style={bottleBody({
+              x: box.x / scene.width,
+              y: box.y / scene.height,
+              width: box.w / scene.width,
+              height: box.h / scene.height,
+            })}
           >
             {stages.map((k) => (
               <button

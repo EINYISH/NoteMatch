@@ -44,6 +44,8 @@ import { blotterPhoto } from "@/components/perfume/blotter/photo";
 
 ## 표현과 검증
 
-- [mapping.ts](mapping.ts)는 [기존 색과 질감 설정](../visual/profile.ts)을 공유한다. 향조별 수치를 단순 평균하고 정렬도가 낮은 향조가 외곽, 높은 향조가 내부 선을 맡는다. 같은 향조의 단계별 차이는 원료색과 잔결에서 나온다. 같은 설정을 쓰는 구찌 블룸의 자스민과 튜베로즈는 동일하게 표현된다.
+- [향조 설정](../visual/profile.ts)에서 외곽과 무늬, 움직임 여섯 값을 함께 정한다. [mapping.ts](mapping.ts)는 중복을 제외하고 움직임 값을 단순 평균한다. 정렬도가 낮은 향조의 외곽과 높은 향조의 내부 선을 사용한다. 미등록 향조만 있으면 기본 번짐을 사용한다.
+- [노트 사전](../../../lib/notes/catalog.json)의 `color`와 `grain`을 사용한다. 등록된 별칭은 한 단계에서 한 번만 반영한다. [notePalette.ts](notePalette.ts)의 `notePalette({ top, middle, base })`를 쓰면 동일한 잉크에서 단계별 배경색과 밝은 색, 어두운 색을 얻는다. 노트가 전부 비어 있으면 null을 반환한다.
+- [전체 상품 화면](http://localhost:3000/preview/blotter/design?scope=all&id=1)은 018 사전을 기본으로 쓴다. 기존 `palette=dictionary` 링크도 열 수 있다. 과거 38색은 커밋 `28ea0c7`의 기본 모드에서 확인할 수 있다. [검토 기록과 변경 기준](../../../docs/perfume-visual/README.md)을 참고한다.
 - [paint.ts](paint.ts)는 종이와 병을 한 번 그리고 향조별 선과 원료색이 번지는 부분을 갱신한다. [병 위치 측정](../visual/bottle.ts)이 가능한 단독 투명 사진을 사용한다. 빈 노트는 선택할 수 없다.
 - `node --test tests/perfume-blotter.test.mjs tests/perfume-visual.test.mjs`로 조합, 잉크, 위치 계산과 공유 설정을 확인한다. 애니메이션과 병 이미지의 조화는 미리보기에서 직접 확인한다.

@@ -2,7 +2,6 @@
   position: relative;
   overflow: hidden;
   background: #ede9e3;
-  aspect-ratio: 600/440;
   border-radius: 12px;
 }
 .stage[data-background="transparent"] {

@@ -7,6 +7,16 @@ export type Bottle = {
   light: boolean;
 };
 
+// 두 표현 모두 병의 상대 좌표에서 뚜껑과 바닥을 뺀 24~98%를 세 단계로 나눈다.
+export function bottleBody({ x, y, width, height }: Omit<Bottle, "light">) {
+  return {
+    left: x * 100 + "%",
+    top: (y + height * 0.24) * 100 + "%",
+    width: width * 100 + "%",
+    height: height * 74 + "%",
+  };
+}
+
 // 투명 배경 또는 밝은 단색 배경을 가정한다. 병 옆에 별도 사진이 있는 경우
 // 세로로 가장 길게 이어진 물체를 우선하고, 영역이 모호하면 효과를 생략한다.
 export function findBottle(photo: ImageData): Bottle | null {

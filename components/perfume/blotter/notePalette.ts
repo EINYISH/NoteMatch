@@ -1,5 +1,5 @@
-import { inkFor, stages } from "@/components/perfume/blotter/mapping";
-import type { Sample } from "../Preview";
+import { stages, type NoteStage } from "../visual/types";
+import { inkFor } from "./mapping";
 
 // 016 시안용 보정값. 같은 원료라도 탑은 밝게, 베이스는 짙게 표시한다.
 const lightness = {
@@ -8,9 +8,9 @@ const lightness = {
   base: "clamp(24, l * .8, 42)",
 };
 
-export function notePalette(notes: Pick<Sample, "top" | "middle" | "base">, useDictionary = false) {
+export function notePalette(notes: Record<NoteStage, string[]>) {
   const inks = stages.map((key) => {
-    const ink = inkFor(notes[key], useDictionary);
+    const ink = inkFor(notes[key]);
     return ink && ink.a.map((v, i) => (v + ink.b[i]) / 2);
   });
   const present = inks.filter((rgb) => rgb !== null);

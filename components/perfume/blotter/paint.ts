@@ -1,6 +1,7 @@
 import type { Ink, Recipe, Placement } from "./mapping";
 export type BlotterBackground = "studio" | "transparent";
-const D = 2,
+export const scene = { width: 600, height: 440, scale: 2 } as const;
+const D = scene.scale,
   pi = Math.PI,
   { sin, cos, exp, pow, sqrt, abs, min, max, floor } = Math;
 const clamp = (x: number) => max(0, min(1, x)),
@@ -65,7 +66,7 @@ function shadow(
 // 투명 모드에서 먼저 종이를 그렸어도 같은 촬영면을 생성한다.
 function studio() {
   seed = studioSeed;
-  const c = paper(600, 440),
+  const c = paper(scene.width, scene.height),
     g = pen(c),
     p = g.createImageData(c.width, c.height),
     a = p.data;
@@ -76,7 +77,7 @@ function studio() {
       light = 26 * exp(-((s - 83) ** 2) / 42000) + 8 * exp(-((s - 356) ** 2) / 17000);
     const matte =
       8 * exp(-((y - 323) ** 2) / 7100) + 3 * (rnd() - 0.5) + noise(x * 0.02, y * 0.02) * 1.8;
-    const v = light + matte - (8 * y) / 440;
+    const v = light + matte - (8 * y) / scene.height;
     a[i] = 227 + v;
     a[i + 1] = 220 + v;
     a[i + 2] = 211 + v;
@@ -94,7 +95,7 @@ function place(g: CanvasRenderingContext2D) {
   g.translate(-W / 2, -H / 2);
 }
 function foreground(id: number, bottle: HTMLImageElement, box: Placement) {
-  const still = paper(600, 440),
+  const still = paper(scene.width, scene.height),
     sheet = paper(W, H);
   const g = pen(still),
     s = pen(sheet);
@@ -283,7 +284,7 @@ function petals() {
 }
 
 // 외곽과 내부 선은 서로 독립적이다. 같은 선판을 다른 외곽에서도 쓴다.
-function linework(kind: string) {
+function linework(kind: Recipe["inside"]) {
   if (kind === "나뭇결") return woodcut();
   if (kind === "꽃맥") return petals();
   const c = paper(W, 182),
@@ -444,12 +445,12 @@ export function createPainter(
   ) {
     if (background === "studio") {
       backdrop ??= studio();
-      g.drawImage(backdrop, 0, 0, 600, 440);
+      g.drawImage(backdrop, 0, 0, scene.width, scene.height);
     } else {
       // 반투명 그림자가 프레임마다 겹쳐서 진해지지 않도록 지운다.
-      g.clearRect(0, 0, 600, 440);
+      g.clearRect(0, 0, scene.width, scene.height);
     }
-    g.drawImage(still, 0, 0, 600, 440);
+    g.drawImage(still, 0, 0, scene.width, scene.height);
     if (!ink || !opacity) return;
     if (current !== ink) {
       current = ink;
