@@ -1,0 +1,37 @@
+# PerfumeBlotter
+
+향수 누끼와 시향지를 한 장의 Canvas에 표시한다. 컴포넌트에는 사진 주소와 향조, 노트만 전달한다. 상품 ID는 시향지에 인쇄하는 번호로 쓰인다. DB 조회와 사진 선택은 부모가 담당한다.
+
+## 개발 화면
+
+프로젝트 루트에서 기존 DB 환경 설정으로 `npm run dev`를 실행하고 [시향지 미리보기](http://localhost:3000/preview/blotter)를 연다. 개발 모드에서만 열리는 페이지다. 상품 상세페이지는 그대로 유지했다.
+
+- 병의 상단·중단·하단 또는 노트에 마우스를 올리면 번진다. 포인터가 떠나면 0.9초 동안 움직이며 사라진다. 클릭하면 단계가 고정되고 다음 상품에서도 같은 단계를 볼 수 있다. Esc 또는 시향지 초기화로 해제한다.
+- 전체 누끼에는 로컬 사진과 기존 DB의 투명 이미지가 포함된다. 새 누끼는 최초 19개를 제외한 상품이며 새 향조 조합은 그 19개에 없던 조합이다. 공통 병은 사진과 무관하게 비교할 수 있도록 필로시코스 병을 사용한다.
+- [서버 페이지](../../../app/preview/blotter/page.tsx)는 숨김 상품을 제외한 DB의 향조 및 노트를 읽는다. 새 사진은 [누끼 폴더](../../../public/perfume-cutouts)에 상품 ID를 세 자리 이상으로 맞춘 투명 WebP로 추가한다. 예를 들어 83번은 `083.webp`다. 새로고침하면 로컬 파일을 우선 사용한다. 57번은 뚜껑이 제거됐고 69번은 신형 용기다. 파일이 없는 82번과 115번은 공통 병 비교에서 확인할 수 있다.
+
+## 독립적으로 사용하기
+
+```tsx
+import PerfumeBlotter from "@/components/perfume/blotter/PerfumeBlotter";
+
+<PerfumeBlotter
+  id={perfume.id}
+  src={cutoutUrl}
+  alt={perfume.name}
+  families={perfume.scent_families}
+  top={perfume.top_notes}
+  middle={perfume.middle_notes}
+  base={perfume.base_notes}
+/>
+```
+
+가로폭에 맞춰 600 × 440 비율로 표시한다. 기본값은 마른 시향지이며 재생 막대는 `controls`로 켠다. 모션 줄이기 설정에서는 완료된 그림을 바로 보여준다.
+
+외부 버튼이 선택을 관리할 때는 `activeNote`에 `"top" | "middle" | "base" | null`을 전달하고 `onNoteSelect`에서 선택 상태를 갱신한다. 병 호버를 외부 UI에 표시하려면 `onNoteHover`를 사용한다. [미리보기 예제](../../../app/preview/blotter/Preview.tsx)를 참고한다.
+
+## 표현과 검증
+
+- [mapping.ts](mapping.ts)는 [기존 색과 질감 설정](../visual/profile.ts)을 공유한다. 향조별 수치를 단순 평균하고 정렬도가 낮은 향조가 외곽, 높은 향조가 내부 선을 맡는다. 같은 향조의 단계별 차이는 원료색과 잔결에서 나온다. 같은 설정을 쓰는 구찌 블룸의 자스민과 튜베로즈는 동일하게 표현된다.
+- [paint.ts](paint.ts)는 종이와 병을 한 번 그리고 향조별 선과 원료색이 번지는 부분을 갱신한다. [병 위치 측정](../visual/bottle.ts)이 가능한 단독 투명 사진을 사용한다. 빈 노트는 선택할 수 없다.
+- `node --test tests/perfume-blotter.test.mjs tests/perfume-visual.test.mjs`로 조합, 잉크, 위치 계산과 공유 설정을 확인한다. 애니메이션과 병 이미지의 조화는 미리보기에서 직접 확인한다.

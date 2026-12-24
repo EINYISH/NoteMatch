@@ -1,0 +1,288 @@
+.lab {
+  min-height: 100svh;
+  background: #faf9f6;
+  color: #332e29;
+  padding: 0 max(32px, calc((100% - 1112px) / 2)) 42px;
+  font:
+    15px/1.6 "Malgun Gothic",
+    sans-serif;
+  word-break: keep-all;
+}
+.lab header,
+.lab nav,
+.heading,
+.note,
+.families,
+.groups {
+  display: flex;
+  align-items: center;
+}
+.lab header {
+  min-height: 78px;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 14px 0;
+}
+.lab header strong {
+  font:
+    bold 26px Georgia,
+    serif;
+  letter-spacing: -0.04em;
+}
+.lab header span {
+  border-left: 1px solid #d5c5c0;
+  padding-left: 16px;
+  color: #6a5452;
+  font-size: 14px;
+}
+.lab button,
+.lab select {
+  cursor: pointer;
+}
+.lab button:disabled,
+.lab select:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+.lab :focus-visible {
+  outline: 2px solid #844a5a;
+  outline-offset: 2px;
+}
+.groups {
+  margin-left: auto;
+  gap: 2px;
+  flex-wrap: wrap;
+}
+.groups button {
+  border-radius: 22px;
+  padding: 7px 12px;
+  white-space: nowrap;
+  color: #46533d;
+  font-size: 13px;
+}
+.groups button[aria-pressed="true"] {
+  background: #3b4b37;
+  color: white;
+}
+.toolbar {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: 1fr 1.65fr auto;
+  padding: 14px 0;
+  border-block: 1px solid #dccfca;
+}
+.toolbar input,
+.toolbar select {
+  min-width: 0;
+  background: #fffcf9;
+  border: 1px solid #d5c5c0;
+  border-radius: 7px;
+  padding: 0 14px;
+  font-size: 14px;
+  height: 44px;
+}
+.lab nav {
+  gap: 12px;
+  justify-content: center;
+  font: 13px monospace;
+  margin-left: 16px;
+}
+.lab nav button {
+  font-size: 22px;
+  border-radius: 50%;
+  width: 44px;
+  height: 44px;
+  border: 1px solid #d5c5c0;
+}
+.lab article {
+  display: grid;
+  grid-template-columns: 56% minmax(0, 1fr);
+  align-items: center;
+  gap: 5%;
+  margin-top: 32px;
+}
+.brand {
+  color: #755a58;
+  font-size: 14px;
+}
+.brand span {
+  color: #907a78;
+  font: 12px monospace;
+  margin-left: 8px;
+}
+.lab h1 {
+  margin: 5px 0 14px;
+  font-weight: bold;
+  line-height: 1.35;
+  font-size: clamp(23px, 2.25vw, 34px);
+  letter-spacing: -0.05em;
+  overflow-wrap: anywhere;
+}
+.families {
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.families span {
+  border-radius: 30px;
+  background: #ebeae1;
+  color: #3e4a35;
+  padding: 4px 14px;
+  font-size: 13px;
+}
+.motifs {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  color: #726557;
+  font-size: 13px;
+  margin: 8px 0 24px;
+}
+.motifs i {
+  font-style: normal;
+  color: #968879;
+}
+.heading {
+  justify-content: space-between;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #c7b5b0;
+}
+.heading button {
+  font-size: 13px;
+  padding: 5px;
+}
+.note {
+  width: 100%;
+  min-height: 65px;
+  padding: 10px 8px;
+  gap: 13px;
+  text-align: left;
+  border-bottom: 1px solid #ded1cc;
+}
+.note[data-active="true"],
+.note:not(:disabled):hover,
+.toolbar button:not(:disabled):hover {
+  background: #f0ede6;
+}
+.note i {
+  display: block;
+  flex: 0 0 28px;
+  height: 28px;
+  border: 1px solid #49302817;
+  border-radius: 50%;
+}
+.note[aria-pressed="true"] i {
+  outline: 1px solid;
+  outline-offset: 3px;
+}
+.note small {
+  flex: 0 0 54px;
+  letter-spacing: 1px;
+  color: #745858;
+  font:
+    11px Arial,
+    sans-serif;
+}
+.note span {
+  overflow-wrap: anywhere;
+}
+.tip {
+  color: #765d5a;
+  line-height: 1.8;
+  font-size: 13px;
+  margin: 16px 0 0;
+}
+.empty {
+  padding: 70px 0;
+  text-align: center;
+}
+.empty button {
+  text-decoration: underline;
+}
+@media (max-width: 800px) {
+  .lab {
+    padding-inline: max(14px, calc((100% - 582px) / 2));
+  }
+  .lab header {
+    gap: 8px;
+    padding: 10px 0;
+  }
+  .lab header strong {
+    font-size: 22px;
+  }
+  .lab header span {
+    padding-left: 10px;
+    font-size: 12px;
+  }
+  .groups {
+    width: 100%;
+    margin: 0;
+  }
+  .groups button {
+    padding: 5px 8px;
+    font-size: 12px;
+  }
+  .toolbar {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px;
+    padding: 9px 0;
+  }
+  .lab nav {
+    margin: 0;
+    gap: 6px;
+    font-size: 11px;
+  }
+  .lab nav button {
+    width: 36px;
+    height: 36px;
+  }
+  .toolbar input,
+  .toolbar select {
+    font-size: 13px;
+    padding: 0 8px;
+    height: 40px;
+  }
+  .toolbar select {
+    grid-column: 1/-1;
+    grid-row: 2;
+    width: 100%;
+  }
+  .lab article {
+    display: block;
+    margin-top: 12px;
+  }
+  .lab aside {
+    padding-top: 14px;
+  }
+  .lab h1 {
+    margin: 2px 0 8px;
+    font-size: 21px;
+  }
+  .families {
+    display: inline-flex;
+    margin: 0 8px 8px 0;
+    gap: 4px;
+  }
+  .families span {
+    font-size: 12px;
+    padding: 3px 10px;
+  }
+  .motifs {
+    display: inline-flex;
+    margin: 0 0 13px;
+    font-size: 12px;
+    gap: 5px;
+  }
+  .note {
+    min-height: 54px;
+    gap: 9px;
+    font-size: 13px;
+  }
+  .note i {
+    flex-basis: 23px;
+    height: 23px;
+  }
+  .heading {
+    padding-bottom: 4px;
+  }
+}

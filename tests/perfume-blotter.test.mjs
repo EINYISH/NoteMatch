@@ -1,0 +1,69 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import ts from "typescript";
+
+// 프로젝트와 같은 TS 소스를 Node 테스트에서 직접 실행한다.
+function load(path, imports = {}) {
+  const source = readFileSync(new URL("../components/perfume/" + path, import.meta.url), "utf8");
+  const { outputText } = ts.transpileModule(source, {
+    compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS },
+  });
+  const result = {};
+  new Function("exports", "require", outputText)(result, (key) => imports[key]);
+  return result;
+}
+const { recipe, inkFor, placement } = load("blotter/mapping.ts", {
+  "../visual/profile": load("visual/profile.ts"),
+});
+
+test("기준 향조 조합의 그림과 진행 시간", () => {
+  for (const [families, outer, inside, end] of [
+    [["구르망", "우디"], "방울", "나뭇결", 4.1],
+    [["그린", "우디"], "잎", "나뭇결", 3.25],
+    [["플로럴", "프루티"], "열매", "꽃맥", 2.95],
+  ]) {
+    const result = recipe(families);
+    assert.equal(result.outer, outer);
+    assert.equal(result.inside, inside);
+    assert.ok(Math.abs(result.duration - end) < 1e-6);
+  }
+});
+
+test("단일 향조와 모든 두 향조의 순서, 중복, 미등록 입력", () => {
+  const names = ["플로럴", "우디", "프루티", "프레시·머스크", "그린", "시트러스", "구르망"];
+  for (const a of names) {
+    const single = recipe([a]);
+    assert.equal(single.first, a);
+    assert.equal(single.last, a);
+    for (const b of names) {
+      assert.deepEqual(recipe([a, b]), recipe([b, a, b, "새 향조"]));
+    }
+  }
+  assert.equal(recipe(["새 향조"]).outer, "번짐");
+});
+
+test("한 색, 두 색, 세 색, 빈 단계와 미등록 원료", () => {
+  assert.equal(inkFor([]), null);
+  const tonka = inkFor(["통카 빈", "통카 빈"]);
+  assert.deepEqual(tonka.a, [75, 34, 51]);
+  assert.deepEqual(tonka.a, tonka.b);
+  const duo = inkFor(["그린 노트", "코코넛"]);
+  assert.notDeepEqual(duo.a, duo.b);
+  const names = ["카모마일", "센티폴리아 로즈", "다마스크 로즈"];
+  const triple = inkFor(names),
+    reverse = inkFor([...names].reverse());
+  assert.deepEqual(triple.a, reverse.a);
+  assert.deepEqual(triple.b, reverse.b);
+  assert.equal(triple.names.length, 3);
+  assert.deepEqual(inkFor(["미등록"]).a, [172, 145, 124]);
+});
+
+test("투명 여백에 상관없이 시향지 그림 왼쪽에 병을 둔다", () => {
+  for (const width of [0.1, 0.3, 0.8, 1]) {
+    const b = placement({ width, height: 0.74, x: 0.1, y: 0.15 }, 1000, 1000);
+    assert.equal(b.x + b.w, 300);
+    assert.equal(b.y + b.h, 373);
+    assert.ok(b.x >= 67 && b.y >= 58);
+  }
+});
