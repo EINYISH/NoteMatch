@@ -91,6 +91,18 @@ export default function Home() {
             </LinkButton>
           </div>
         </section>
+        <section className="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-gray-300 p-6">
+          <div>
+            <h2 className="text-lg font-bold">어떤 향을 좋아하세요?</h2>
+            <p className="mt-1 text-sm text-gray-600">
+              나의 취향에 맞는 향수를 찾아보세요.
+            </p>
+          </div>
+
+          <LinkButton href="/quiz" variant="secondary">
+            취향 테스트
+          </LinkButton>
+        </section>
 
         {/* DB를 읽는 구역은 Suspense 로 감싸서 따로 불러온다 (Cache Components) */}
         <Suspense fallback={<p className="text-gray-600">불러오는 중...</p>}>
