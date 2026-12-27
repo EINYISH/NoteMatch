@@ -1,7 +1,9 @@
 // 2.2 목록 + 노트 필터
 
-import NoteFilter from "@/components/perfume/NoteFilter";
-import PerfumeGrid from "@/components/perfume/PerfumeGrid";
+import CatalogFilter from "@/components/perfume/catalog/CatalogFilter";
+import CatalogGrid from "@/components/perfume/catalog/CatalogGrid";
+import styles from "@/components/perfume/catalog/Catalog.module.css";
+import EmptyState from "@/components/ui/EmptyState";
 import Pagination from "@/components/ui/Pagination";
 import { getNoteOptions, getPerfumeList, PAGE_SIZE } from "@/lib/perfumes";
 import { Suspense } from "react";
@@ -12,8 +14,7 @@ const arr = (v: SP[string]) =>
 
 export default function Page({ searchParams }: { searchParams: Promise<SP> }) {
   return (
-    <div className="mx-auto max-w-[1200px] px-10 py-10">
-      <h1 className="mb-6 text-2xl font-bold">향수 목록</h1>
+    <div className={styles.catalog}>
       <Suspense fallback={<p className="text-gray-600">불러오는 중...</p>}>
         <ProductList searchParams={searchParams} />
       </Suspense>
@@ -40,18 +41,29 @@ async function ProductList({ searchParams }: { searchParams: Promise<SP> }) {
   ]);
 
   return (
-    <div className="flex flex-col gap-8 md:flex-row">
-      <NoteFilter notes={notes} selected={filter} />
-      <div className="flex-1 flex flex-col gap-6">
-        <p className="text-sm text-gray-600">총 {total}개</p>
-        <PerfumeGrid perfumes={perfumes} />
-        <Pagination
-          currentPage={filter.page}
-          totalPages={Math.ceil(total / PAGE_SIZE)}
-          basePath="/products"
-          searchParams={sp}
-        />
+    <>
+      <div className={styles.head}>
+        <div className={styles.headline}>
+          <h1>전체 향수</h1>
+          <span>{total}</span>
+        </div>
+        {/* key: 주소가 바뀌면 이전 체크 상태를 버린다 */}
+        <CatalogFilter key={JSON.stringify(filter)} notes={notes} selected={filter} />
       </div>
-    </div>
+      {perfumes.length > 0 ? (
+        <CatalogGrid perfumes={perfumes} />
+      ) : (
+        <EmptyState
+          title="조건에 맞는 향수가 없어요"
+          action={{ href: "/products", label: "전체 향수 보기" }}
+        />
+      )}
+      <Pagination
+        currentPage={filter.page}
+        totalPages={Math.ceil(total / PAGE_SIZE)}
+        basePath="/products"
+        searchParams={sp}
+      />
+    </>
   );
 }

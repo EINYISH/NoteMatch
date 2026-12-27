@@ -1,0 +1,203 @@
+/* 디자인 시안(design/NoteMatch.html)의 상세 화면 */
+
+/* 그라데이션은 그대로 두고 색만 부드럽게 바꾼다 */
+@property --wash-a { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --wash-b { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --wash-c { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --wash-light { syntax: "<color>"; inherits: true; initial-value: transparent; }
+
+.detail {
+  --pad: 5.55vw;
+  --line: color-mix(in srgb, currentColor 21%, transparent);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  color: var(--deep);
+  font-family: Arial, "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
+  letter-spacing: -.035em;
+  word-break: keep-all;
+  transition: --wash-a .45s, --wash-b .45s, --wash-c .45s, --wash-light .45s;
+}
+.atmosphere, .wash, .shade { position: absolute; inset: 0; pointer-events: none; }
+.atmosphere { z-index: -1; background: var(--wash-light); }
+.wash {
+  background:
+    radial-gradient(ellipse 40% 63% at 30% 41%, #fffceb99, transparent 73%),
+    radial-gradient(ellipse 64% 76% at 96% 35%, var(--wash-light) 10%, transparent 94%),
+    radial-gradient(ellipse 55% 65% at 10% 8%, var(--wash-a), transparent 86%),
+    radial-gradient(ellipse 65% 70% at 4% 100%, var(--wash-c), transparent 94%),
+    linear-gradient(120deg, var(--wash-b) 18%, color-mix(in srgb, var(--wash-b) 42%, var(--wash-light)) 58%, var(--wash-light) 95%);
+}
+.shade {
+  background: linear-gradient(125deg, transparent 8%, #fff8 22%, transparent 33%, #fff4 40%, transparent 51%);
+  mix-blend-mode: soft-light;
+}
+.branch {
+  position: absolute;
+  top: -6%;
+  left: -6%;
+  width: 44%;
+  overflow: visible;
+  color: var(--deep);
+  opacity: .26;
+  filter: blur(clamp(5px, .53vw, 10px));
+  mix-blend-mode: multiply;
+  transform-origin: 0 0;
+  animation: breeze 16s ease-in-out infinite alternate;
+}
+.branch.lower {
+  top: auto;
+  bottom: -9%;
+  left: -11%;
+  width: 31%;
+  opacity: .19;
+  filter: blur(13px);
+  transform: rotate(-76deg);
+  transform-origin: center;
+  animation: none;
+}
+
+.stage {
+  position: relative;
+  width: min(calc(100% - var(--pad) * 2), 1440px);
+  min-height: max(640px, calc(100svh - 80px));
+  margin: auto;
+  padding: 84px 0;
+  display: grid;
+  align-items: center;
+  grid-template-columns: 54% 46%;
+}
+.back {
+  position: absolute;
+  top: 30px;
+  left: 0;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+.back svg { transition: .25s; }
+.back:hover svg { transform: translateX(-4px); }
+
+.still {
+  position: relative;
+  container-type: size;
+  min-width: 0;
+  height: clamp(470px, 65svh, 770px);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+.blotter { flex: none; width: min(116cqw, 136cqh); }
+.photo { width: min(80cqw, 88cqh); aspect-ratio: 1; border: 0; border-radius: 14px; }
+.soldOut {
+  position: absolute;
+  top: 8%;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 6px 16px;
+  border-radius: 24px;
+  background: var(--deep);
+  color: white;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.info { width: min(100%, 510px); justify-self: center; }
+.maker { font-size: 13px; font-weight: 600; letter-spacing: .1em; }
+.info h1 {
+  margin: 14px 0;
+  font-size: clamp(33px, 3vw, 52px);
+  font-weight: 600;
+  line-height: 1.22;
+  letter-spacing: -.055em;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+.subtitle { margin-bottom: 24px; font-size: 17px; font-weight: 500; }
+.subtitle span { font-size: 15px; opacity: .75; }
+.desc { margin-bottom: 26px; font-size: 15px; line-height: 1.8; white-space: pre-line; }
+.profile { padding: 19px 0 22px; border-block: 1px solid var(--line); }
+.row { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+.row h2 { font-size: 16px; font-weight: 600; }
+.blend { font-size: 13px; cursor: pointer; }
+.blend:disabled { opacity: .75; cursor: default; }
+.swatches { display: flex; align-items: flex-start; gap: 6px; margin: 16px -5px 0; }
+.note {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 7px 5px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+  cursor: pointer;
+  transition: background .24s;
+}
+.note i {
+  width: 44px;
+  height: 44px;
+  margin-bottom: 8px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 30% 24%, #fff8, transparent 48%),
+    linear-gradient(150deg, var(--tone), color-mix(in srgb, var(--tone) 80%, var(--deep)));
+  box-shadow: inset 0 1px 2px #fff7, inset -4px -4px 10px #0001, 0 4px 10px #0001;
+  transition: transform .3s;
+}
+.note small { font: 11px Arial, sans-serif; letter-spacing: .09em; opacity: .78; }
+.note:hover { background: #ffffff42; }
+.note:hover i { transform: scale(1.08); }
+.note[aria-pressed="true"] i { outline: 1px solid currentColor; outline-offset: 4px; }
+.note:disabled { opacity: .58; background: none; cursor: default; }
+.note:disabled i { background: none; border: 1px dashed currentColor; box-shadow: none; transform: none; }
+.cost { margin: 24px 0 12px; font-size: 24px; font-weight: 600; letter-spacing: -.03em; }
+.cost small { font-size: 18px; }
+.cost span { margin-left: 12px; font-size: 14px; font-weight: 400; opacity: .8; }
+
+.detail :focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+
+@keyframes breeze { to { transform: rotate(3deg) scale(1.04); } }
+
+@media (max-width: 1100px) {
+  .detail { --pad: 4vw; }
+  .stage { grid-template-columns: 50% 50%; }
+  .still { height: 480px; }
+}
+@media (max-width: 740px) {
+  .detail { --pad: 5vw; }
+  .stage { display: flex; flex-direction: column; min-height: 0; padding: 0 0 42px; }
+  .back { top: 14px; font-size: 13px; gap: 7px; }
+  .still { width: 100%; height: clamp(280px, 42svh, 410px); margin-top: 48px; }
+  .blotter { width: min(112cqw, 136cqh); }
+  .soldOut { top: 0; }
+  .branch { width: 76%; top: -2%; opacity: .22; filter: blur(4px); }
+  .branch.lower { display: none; }
+  .wash {
+    background:
+      radial-gradient(ellipse 53% 25% at 59% 20%, #fff9, transparent),
+      radial-gradient(ellipse 90% 33% at 12% 2%, var(--wash-a), transparent),
+      radial-gradient(ellipse 90% 32% at 100% 23%, var(--wash-c), transparent),
+      linear-gradient(var(--wash-b) 12%, var(--wash-light) 53%);
+  }
+  .info h1 { margin: 10px 0; font-size: clamp(26px, 7.4vw, 36px); }
+  .subtitle { margin-bottom: 16px; font-size: 15px; }
+  .subtitle span { font-size: 14px; }
+  .desc { margin-bottom: 18px; font-size: 14px; line-height: 1.6; }
+  .profile { padding: 15px 0; }
+  .swatches { margin-top: 9px; }
+  .note { padding-inline: 2px; font-size: 12px; }
+  .note i { width: 35px; height: 35px; }
+  .cost { margin: 16px 0 10px; font-size: 22px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .detail, .branch, .note, .note i, .back svg { transition: none; animation: none; }
+}

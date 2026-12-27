@@ -2,7 +2,7 @@
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import { pool } from "@/lib/db";
-import type { Perfume, PerfumeCardItem } from "@/lib/types";
+import type { Perfume, PerfumeListItem } from "@/lib/types";
 
 /** 메인 페이지에 보여 줄 개수 (와이어프레임: 한 줄에 4개) */
 const HOME_LIMIT = 4;
@@ -10,22 +10,23 @@ const HOME_LIMIT = 4;
 /** 관리자가 향수를 바꾸면 revalidateTag(PERFUMES_TAG) 로 캐시를 새로 고친다 */
 export const PERFUMES_TAG = "perfumes";
 
-type Row = Omit<PerfumeCardItem, "price"> & { price: string | number };
+type Row = Omit<PerfumeListItem, "price"> & { price: string | number };
 
-function toPerfumeCardItem(row: Row): PerfumeCardItem {
+function toListItem(row: Row): PerfumeListItem {
   // pg 는 numeric 컬럼을 문자열로 주기도 해서 숫자로 맞춘다
   return { ...row, price: Number(row.price) };
 }
 
 // 숨김(HIDDEN)은 빼고 판매 중 · 품절만 보여 준다
 const SELECT_HOME = `
-  SELECT p.id, p.name, p.price, p.image_url, p.status, b.name AS brand_name
+  SELECT p.id, p.name, p.price, p.image_url, p.status, b.name AS brand_name,
+         p.cutout_image_url, p.scent_families, p.top_notes, p.middle_notes, p.base_notes
   FROM perfumes p
   JOIN brands b ON b.id = p.brand_id
   WHERE p.status <> 'HIDDEN'`;
 
 /** 추천 향수: 관리자가 추천(is_recommended)으로 고른 향수 */
-export async function getRecommendedPerfumes(): Promise<PerfumeCardItem[]> {
+export async function getRecommendedPerfumes(): Promise<PerfumeListItem[]> {
   "use cache";
   cacheLife("hours");
   cacheTag(PERFUMES_TAG);
@@ -36,11 +37,11 @@ export async function getRecommendedPerfumes(): Promise<PerfumeCardItem[]> {
      LIMIT $1`,
     [HOME_LIMIT],
   );
-  return rows.map(toPerfumeCardItem);
+  return rows.map(toListItem);
 }
 
 /** 신상품: 등록일(created_at) 최신순 */
-export async function getNewPerfumes(): Promise<PerfumeCardItem[]> {
+export async function getNewPerfumes(): Promise<PerfumeListItem[]> {
   "use cache";
   cacheLife("hours");
   cacheTag(PERFUMES_TAG);
@@ -51,7 +52,7 @@ export async function getNewPerfumes(): Promise<PerfumeCardItem[]> {
      LIMIT $1`,
     [HOME_LIMIT],
   );
-  return rows.map(toPerfumeCardItem);
+  return rows.map(toListItem);
 }
 
 export type ListFilter = {
@@ -79,6 +80,7 @@ export async function getPerfumeList(f: ListFilter) {
 
   const { rows } = await pool.query<Row & { total: string }>(
     `SELECT p.id, p.name, p.price, p.image_url, p.status, b.name AS brand_name,
+            p.cutout_image_url, p.scent_families, p.top_notes, p.middle_notes, p.base_notes,
             COALESCE(s.sold, 0) AS sold, COUNT(*) OVER() AS total
      FROM perfumes p
      JOIN brands b ON b.id = p.brand_id
@@ -103,7 +105,7 @@ export async function getPerfumeList(f: ListFilter) {
     [f.top, f.middle, f.base, PAGE_SIZE, (f.page - 1) * PAGE_SIZE, f.q ?? ""],
   );
   return {
-    perfumes: rows.map(toPerfumeCardItem),
+    perfumes: rows.map(toListItem),
     total: Number(rows[0]?.total ?? 0),
   };
 }

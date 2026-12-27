@@ -39,6 +39,13 @@ export type PerfumeCardItem = Pick<
   "id" | "name" | "price" | "image_url" | "status"
 > & { brand_name: string };
 
+/** 메인, 목록, 검색 결과 카드: 누끼 사진과 노트까지 보여 준다 */
+export type PerfumeListItem = PerfumeCardItem &
+  Pick<
+    Perfume,
+    "cutout_image_url" | "scent_families" | "top_notes" | "middle_notes" | "base_notes"
+  >;
+
 export type CartItem = {
   id: number;
   user_id: string; // profiles.id (Supabase 계정 UUID)

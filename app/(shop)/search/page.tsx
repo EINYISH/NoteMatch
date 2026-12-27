@@ -1,6 +1,7 @@
 // 2.3 검색 결과: /search?q=키워드
-import NoteFilter from "@/components/perfume/NoteFilter";
-import PerfumeGrid from "@/components/perfume/PerfumeGrid";
+import CatalogFilter from "@/components/perfume/catalog/CatalogFilter";
+import CatalogGrid from "@/components/perfume/catalog/CatalogGrid";
+import styles from "@/components/perfume/catalog/Catalog.module.css";
 import EmptyState from "@/components/ui/EmptyState";
 import Pagination from "@/components/ui/Pagination";
 import { getNoteOptions, getPerfumeList, PAGE_SIZE } from "@/lib/perfumes";
@@ -12,7 +13,7 @@ const arr = (v: SP[string]) =>
 
 export default function Page({ searchParams }: { searchParams: Promise<SP> }) {
   return (
-    <div className="mx-auto max-w-[1200px] px-10 py-10">
+    <div className={styles.catalog}>
       <Suspense fallback={<p className="text-gray-600">불러오는 중...</p>}>
         <SearchResult searchParams={searchParams} />
       </Suspense>
@@ -51,37 +52,30 @@ async function SearchResult({ searchParams }: { searchParams: Promise<SP> }) {
   );
 
   return (
-    <div className="flex flex-col gap-6">
-      <div className="flex flex-wrap items-baseline gap-3">
-        <h1 className="text-2xl font-bold">
-          {q ? `‘${q}’ 검색 결과` : "전체 향수"}
-        </h1>
-        <p className="text-sm text-gray-600">{total}개</p>
-      </div>
-
-      {/* 검색어만으로 0건이면 필터 없이 안내만. 필터 때문이면 필터를 남겨 풀 수 있게 한다 */}
-      {total === 0 && !filtered ? (
-        empty
-      ) : (
-        <div className="flex flex-col gap-8 md:flex-row">
-          {/* key: 주소가 바뀌면 이전 체크 상태를 버린다 */}
-          <NoteFilter
+    <>
+      <div className={styles.head}>
+        <div className={styles.headline}>
+          <h1>{q ? `‘${q}’ 검색 결과` : "전체 향수"}</h1>
+          <span>{total}</span>
+        </div>
+        {/* 검색어만으로 0건이면 필터 없이 안내만. 필터 때문이면 필터를 남겨 풀 수 있게 한다 */}
+        {(total > 0 || filtered) && (
+          // key: 주소가 바뀌면 이전 체크 상태를 버린다
+          <CatalogFilter
             key={JSON.stringify(filter)}
             notes={notes}
             selected={filter}
             keyword={q}
           />
-          <div className="flex flex-1 flex-col gap-6">
-            {total === 0 ? empty : <PerfumeGrid perfumes={perfumes} />}
-            <Pagination
-              currentPage={filter.page}
-              totalPages={Math.ceil(total / PAGE_SIZE)}
-              basePath="/search"
-              searchParams={sp}
-            />
-          </div>
-        </div>
-      )}
-    </div>
+        )}
+      </div>
+      {total === 0 ? empty : <CatalogGrid perfumes={perfumes} />}
+      <Pagination
+        currentPage={filter.page}
+        totalPages={Math.ceil(total / PAGE_SIZE)}
+        basePath="/search"
+        searchParams={sp}
+      />
+    </>
   );
 }

@@ -91,3 +91,40 @@ test("목록 화면의 필터는 그대로다", () => {
   assert.equal(hiddenQ(tree).length, 0);
   assert.equal(resetHref(tree), "/products");
 });
+
+// 메인 목록과 검색 화면이 쓰는 필터. 훅은 첫 렌더 값만 있으면 된다.
+function renderCatalogFilter(keyword, selected = {}) {
+  const { default: CatalogFilter } = load("components/perfume/catalog/CatalogFilter.tsx", {
+    react: { useRef: () => ({ current: null }) },
+    "react/jsx-runtime": jsx,
+    "next/form": { default: "Form" },
+    "next/link": { default: "Link" },
+    "./Catalog.module.css": { default: {} },
+  });
+  return CatalogFilter({
+    notes: { top: [], middle: [], base: [] },
+    selected: { top: [], middle: [], base: [], sort: "latest", ...selected },
+    keyword,
+  });
+}
+const links = (tree) => findAll(tree, (n) => n.type === "Link").map((props) => props.href);
+const action = (tree) => findAll(tree, (n) => n.type === "Form")[0].action;
+
+test("새 필터는 검색 화면에서 초기화하거나 노트를 빼도 검색어를 유지한다", () => {
+  const tree = renderCatalogFilter("로즈 & 머스크", { top: ["배"], base: ["배"], sort: "popular" });
+  const q = "q=%EB%A1%9C%EC%A6%88+%26+%EB%A8%B8%EC%8A%A4%ED%81%AC";
+  assert.equal(action(tree), "/search");
+  assert.equal(hiddenQ(tree)[0].value, "로즈 & 머스크");
+  assert.deepEqual(links(tree), [
+    `/search?${q}`,
+    `/search?${q}&base=%EB%B0%B0&sort=popular`,
+    `/search?${q}&top=%EB%B0%B0&sort=popular`,
+  ]);
+});
+
+test("새 필터는 목록 화면에서 검색어 없이 동작한다", () => {
+  const tree = renderCatalogFilter(undefined, { middle: ["장미"] });
+  assert.equal(action(tree), "/products");
+  assert.equal(hiddenQ(tree).length, 0);
+  assert.deepEqual(links(tree), ["/products", "/products"]);
+});

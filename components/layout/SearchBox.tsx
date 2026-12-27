@@ -3,30 +3,31 @@
 
 import Form from "next/form";
 import { useSearchParams, usePathname } from "next/navigation";
+import styles from "./Header.module.css";
 
 export function SearchForm({ defaultValue = "" }: { defaultValue?: string }) {
   return (
     <Form
       action="/search"
       role="search"
-      className="flex min-w-[260px] flex-1 gap-2"
+      className={styles.search}
     >
+      <button type="submit" aria-label="검색">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <circle cx="10.6" cy="10.6" r="7.6" />
+          <path d="m16.5 16.5 5 5" />
+        </svg>
+      </button>
       <input
         // 주소의 검색어가 바뀌면 칸을 새 값으로 다시 만든다
         key={defaultValue}
         type="search"
         name="q"
         defaultValue={defaultValue}
-        placeholder="향수 · 노트 · 브랜드 검색"
+        placeholder="향수, 브랜드, 노트 검색"
         aria-label="검색어"
-        className="h-11 w-full rounded border border-gray-400 bg-white px-3 text-[15px] text-gray-800"
       />
-      <button
-        type="submit"
-        className="inline-flex min-h-11 items-center justify-center whitespace-nowrap rounded border border-gray-400 bg-white px-4 text-[15px] text-gray-800 hover:bg-gray-100"
-      >
-        검색
-      </button>
     </Form>
   );
 }

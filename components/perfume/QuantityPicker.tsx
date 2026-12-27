@@ -67,6 +67,7 @@ export default function QuantityPicker({
         </Button>
         <Button
           variant="primary"
+          data-primary
           size="lg"
           fullWidth
           onClick={buy}

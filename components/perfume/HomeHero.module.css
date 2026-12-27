@@ -1,0 +1,61 @@
+/* 상품 상세와 같은 노트 색 배경을 메인 첫 화면에 쓴다 */
+.hero {
+  --hero-a: #d9d4cc;
+  --hero-b: #ddd6cc;
+  --hero-c: #b5aa9d;
+  --hero-light: #f6f4ef;
+  --deep: #342d28;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  color: var(--deep);
+  font-family: Arial, "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
+  letter-spacing: -.035em;
+  word-break: keep-all;
+  background:
+    radial-gradient(ellipse 45% 70% at 72% 45%, #fffceb99, transparent 73%),
+    radial-gradient(ellipse 55% 75% at 98% 5%, var(--hero-a), transparent 86%),
+    radial-gradient(ellipse 55% 70% at 100% 100%, var(--hero-c), transparent 90%),
+    linear-gradient(260deg, var(--hero-b) 10%, color-mix(in srgb, var(--hero-b) 42%, var(--hero-light)) 50%, var(--hero-light) 85%);
+}
+.shadow { position: absolute; inset: 0; z-index: -1; pointer-events: none; transform: scaleX(-1); }
+.branch {
+  position: absolute;
+  top: -12%;
+  left: -5%;
+  width: 38%;
+  overflow: visible;
+  opacity: .22;
+  filter: blur(clamp(5px, .53vw, 10px));
+  mix-blend-mode: multiply;
+}
+.lower { display: none; }
+.inner {
+  display: grid;
+  grid-template-columns: 45% 55%;
+  align-items: center;
+  width: min(calc(100% - 11.1vw), 1440px);
+  min-height: clamp(440px, 58svh, 640px);
+  margin: auto;
+  padding: 40px 0;
+}
+.copy h1 { font-size: clamp(38px, 4.6vw, 72px); font-weight: 700; line-height: 1.18; letter-spacing: -.06em; }
+.copy p { margin: 20px 0 30px; font-size: 17px; }
+.cta { display: inline-flex; align-items: center; height: 54px; padding: 0 30px; border-radius: 7px; background: var(--deep); color: #fff; font-weight: 600; }
+.cta:hover { opacity: .89; }
+.visual { display: flex; flex-direction: column; align-items: center; }
+.visual > :first-child { width: min(100%, 680px); }
+.caption { padding: 6px; font-size: 14px; font-weight: 500; }
+.caption:hover { text-decoration: underline; text-underline-offset: 4px; }
+.hero :focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+
+@media (max-width: 1100px) {
+  .inner { width: 92%; }
+}
+@media (max-width: 740px) {
+  .inner { display: flex; flex-direction: column; align-items: stretch; width: 90%; min-height: 0; padding: 40px 0 28px; gap: 12px; }
+  .copy h1 { font-size: 36px; }
+  .copy p { margin: 12px 0 20px; font-size: 15px; }
+  .cta { height: 48px; padding: 0 24px; }
+  .branch { width: 70%; }
+}
