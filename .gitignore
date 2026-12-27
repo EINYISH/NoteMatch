@@ -20,6 +20,9 @@
 # production
 /build
 
+# Local cutout originals are stored in Supabase Storage
+/public/perfume-cutouts/
+
 # misc
 .DS_Store
 *.pem

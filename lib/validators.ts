@@ -33,7 +33,7 @@ export const RECOMMENDED_MAX = 4;
 const INT_MAX = 2_147_483_647;
 const NOTE_MAX = 30;
 
-export type ProductInput = Omit<Perfume, "id" | "created_at" | "brand_id"> & {
+export type ProductInput = Omit<Perfume, "id" | "created_at" | "brand_id" | "cutout_image_url"> & {
   /** 기존 브랜드를 고르면 번호, 새 브랜드를 적으면 null */
   brand_id: number | null;
   new_brand: string;

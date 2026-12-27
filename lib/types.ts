@@ -26,6 +26,7 @@ export type Perfume = {
   seasons: string[];
   longevity: string;
   image_url: string | null;
+  cutout_image_url: string | null;
   price: number;
   stock: number;
   status: PerfumeStatus;

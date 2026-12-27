@@ -1,5 +1,7 @@
 import type { NextConfig } from "next";
 
+const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+
 const nextConfig: NextConfig = {
   /* config options here */
   experimental: {
@@ -17,6 +19,9 @@ const nextConfig: NextConfig = {
   },
   images: {
     remotePatterns: [
+      ...(supabaseUrl
+        ? [new URL("/storage/v1/object/public/perfume-cutouts/**", supabaseUrl)]
+        : []),
       { protocol: "https", hostname: "www.dior.com" },
       { protocol: "https", hostname: "www.jomalone.co.kr" },
       { protocol: "https", hostname: "diptyqueparis.com" },
