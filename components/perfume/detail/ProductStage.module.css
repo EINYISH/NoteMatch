@@ -16,7 +16,7 @@
   font-family: Arial, "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
   letter-spacing: -.035em;
   word-break: keep-all;
-  transition: --wash-a .45s, --wash-b .45s, --wash-c .45s, --wash-light .45s;
+  transition: --wash-a .25s, --wash-b .25s, --wash-c .25s, --wash-light .25s;
 }
 .atmosphere, .wash, .shade { position: absolute; inset: 0; pointer-events: none; }
 .atmosphere { z-index: -1; background: var(--wash-light); }
@@ -120,6 +120,10 @@
 .subtitle { margin-bottom: 24px; font-size: 17px; font-weight: 500; }
 .subtitle span { font-size: 15px; opacity: .75; }
 .desc { margin-bottom: 26px; font-size: 15px; line-height: 1.8; white-space: pre-line; }
+.guide { margin-bottom: 24px; font-size: 15px; line-height: 1.5; word-break: keep-all; }
+.guide > div { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 12px; padding: 5px 0; }
+.guide dt { opacity: .8; }
+.guide dd { font-weight: 600; }
 .profile { padding: 19px 0 22px; border-block: 1px solid var(--line); }
 .row { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
 .row h2 { font-size: 16px; font-weight: 600; }
@@ -140,7 +144,7 @@
   overflow-wrap: anywhere;
   text-wrap: balance;
   cursor: pointer;
-  transition: background .24s;
+  transition: background .15s;
 }
 .note i {
   width: 44px;
@@ -151,7 +155,7 @@
     radial-gradient(circle at 30% 24%, #fff8, transparent 48%),
     linear-gradient(150deg, var(--tone), color-mix(in srgb, var(--tone) 80%, var(--deep)));
   box-shadow: inset 0 1px 2px #fff7, inset -4px -4px 10px #0001, 0 4px 10px #0001;
-  transition: transform .3s;
+  transition: transform .2s;
 }
 .note small { font: 11px Arial, sans-serif; letter-spacing: .09em; opacity: .78; }
 .note:hover { background: #ffffff42; }
@@ -159,9 +163,6 @@
 .note[aria-pressed="true"] i { outline: 1px solid currentColor; outline-offset: 4px; }
 .note:disabled { opacity: .58; background: none; cursor: default; }
 .note:disabled i { background: none; border: 1px dashed currentColor; box-shadow: none; transform: none; }
-.cost { margin: 24px 0 12px; font-size: 24px; font-weight: 600; letter-spacing: -.03em; }
-.cost small { font-size: 18px; }
-.cost span { margin-left: 12px; font-size: 14px; font-weight: 400; opacity: .8; }
 
 .detail :focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
 
@@ -192,11 +193,12 @@
   .subtitle { margin-bottom: 16px; font-size: 15px; }
   .subtitle span { font-size: 14px; }
   .desc { margin-bottom: 18px; font-size: 14px; line-height: 1.6; }
+  .guide { margin-bottom: 18px; font-size: 14px; }
+  .guide > div { grid-template-columns: 92px minmax(0, 1fr); padding: 4px 0; }
   .profile { padding: 15px 0; }
   .swatches { margin-top: 9px; }
   .note { padding-inline: 2px; font-size: 12px; }
   .note i { width: 35px; height: 35px; }
-  .cost { margin: 16px 0 10px; font-size: 22px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .detail, .branch, .note, .note i, .back svg { transition: none; animation: none; }

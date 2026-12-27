@@ -1,6 +1,9 @@
-// 6.1 공통 헤더: 로고 · 메뉴 · 검색 · 장바구니 · 로그인 상태별 버튼
+// 6.1 공통 헤더: 이름 · 브랜드 메뉴 · 메뉴 · 검색 · 장바구니 · 로그인 상태별 버튼
 import Link from "next/link";
 import { Suspense } from "react";
+import { groupBrands } from "@/lib/brand-groups";
+import { getBrands } from "@/lib/perfumes";
+import BrandMenu from "./BrandMenu";
 import NavLinks, { NavList } from "./NavLinks";
 import SearchBox, { SearchForm } from "./SearchBox";
 import styles from "./Header.module.css";
@@ -19,6 +22,12 @@ type HeaderProps = {
   logoutAction?: () => Promise<void>;
 };
 
+async function BrandMenuWithData() {
+  // 브랜드를 못 읽어도 헤더와 화면은 그대로 보여 준다
+  const brands = await getBrands().catch(() => []);
+  return <BrandMenu groups={groupBrands(brands)} />;
+}
+
 export default function Header({
   user = null,
   cartCount = 0,
@@ -29,14 +38,15 @@ export default function Header({
   return (
     <header className={styles.header}>
       <div className={styles.bar}>
-        {/* 로고 */}
+        {/* 홈으로 가는 이름 */}
         <Link href="/" className={styles.brandmark} aria-label="NoteMatch 홈">
-          <svg viewBox="0 0 36 36" fill="none" stroke="currentColor" strokeWidth="2.35" aria-hidden="true">
-            <ellipse cx="13" cy="18" rx="8.15" ry="15" transform="rotate(28 13 18)" />
-            <ellipse cx="23" cy="18" rx="8.15" ry="15" transform="rotate(28 23 18)" />
-          </svg>
           NoteMatch
         </Link>
+
+        {/* 메뉴 버튼: 브랜드 목록을 연다 */}
+        <Suspense fallback={<BrandMenu />}>
+          <BrandMenuWithData />
+        </Suspense>
 
         {/* 메뉴: 지금 보는 화면에 밑줄을 긋는다 */}
         <Suspense fallback={<NavList />}>

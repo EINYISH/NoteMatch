@@ -34,10 +34,11 @@ async function Compare({ params }: { params: Params }) {
       <Link href={`/products/${origin.id}/dupes`} className={styles.back}>← 듀프 목록</Link>
       <div className={catalog.head}>
         <div className={catalog.headline}>
-          <h1>노트 유사도 {Math.round(comparePerfumes(origin, dupe, all))}%</h1>
+          <h1>노트 유사도 {Math.round(comparePerfumes(origin, dupe))}%</h1>
         </div>
         <p className={styles.guide}>
-          색을 채운 노트가 서로 겹쳐요. 블랙 체리와 체리처럼 비슷한 노트도 같은 노트로 봐요.
+          두 향수의 전체 노트 중 겹치는 노트의 비율이에요. 색을 채운 노트가 서로 겹치고, 블랙 체리와
+          체리처럼 비슷한 노트도 같은 노트로 봐요.
         </p>
       </div>
       <CompareTable origin={origin} dupe={dupe} />

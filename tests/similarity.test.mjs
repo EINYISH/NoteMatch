@@ -7,7 +7,7 @@ import { dictionary, load } from "./perfume-fixtures.mjs";
 const baseNotes = JSON.parse(
   readFileSync(new URL("../lib/notes/base-notes.json", import.meta.url), "utf8"),
 );
-const { DUPE_PRICE_LIMIT, comparePerfumes, findDupes, isDupe, sharedNotes, unitPrice } = load("../../lib/similarity.ts", {
+const { DUPE_PRICE_LIMIT, comparePerfumes, findDupes, findOriginals, isDupe, sharedNotes, unitPrice } = load("../../lib/similarity.ts", {
   "@/lib/notes": dictionary,
   "@/lib/notes/base-notes.json": { default: baseNotes },
 });
@@ -18,7 +18,6 @@ const perfume = (top, middle, base, price = DUPE_PRICE_LIMIT, volume_ml = 50) =>
 });
 const dupe = (top, middle, base, price = 10000, volume_ml = 50) =>
   perfume(top, middle, base, price, volume_ml);
-const near = (actual, expected) => assert.ok(Math.abs(actual - expected) < 1e-9, `${actual} ≠ ${expected}`);
 
 test("대표 노트 묶음은 사전에 있는 이름만 쓰고 한 노트를 두 번 묶지 않는다", () => {
   const members = Object.values(baseNotes).flat();
@@ -31,42 +30,33 @@ test("대표 노트 묶음은 사전에 있는 이름만 쓰고 한 노트를 �
 
 test("노트 구성이 같으면 100, 겹치는 노트가 없으면 0이다", () => {
   const a = perfume(["레몬"], ["로즈"], ["바닐라"]);
-  const same = perfume(["레몬"], ["로즈"], ["바닐라"]);
-  const other = perfume(["사과"], ["자스민"], ["머스크"]);
-  const all = [a, same, other];
-  near(comparePerfumes(a, same, all), 100);
-  near(comparePerfumes(a, other, all), 0);
+  assert.equal(comparePerfumes(a, perfume(["레몬"], ["로즈"], ["바닐라"])), 100);
+  assert.equal(comparePerfumes(a, perfume(["사과"], ["자스민"], ["머스크"])), 0);
 });
 
-test("블랙 체리와 사워 체리처럼 같은 대표 노트는 같은 노트로 본다", () => {
-  const a = perfume(["블랙 체리"], [], []);
-  const b = perfume(["사워 체리"], [], []);
-  near(comparePerfumes(a, b, [a, b, perfume(["레몬"], [], [])]), 100);
-});
-
-test("사전 별칭은 대표명과 같은 노트로 본다", () => {
-  const a = perfume(["페어"], [], []);
-  const b = perfume(["킹 윌리엄 페어"], [], []);
-  near(comparePerfumes(a, b, [a, b, perfume(["레몬"], [], [])]), 100);
-});
-
-test("단계 비중을 노트 수로 나누고 희귀도를 곱해 코사인으로 비교한다", () => {
+test("유사도는 겹치는 노트 수를 두 향수의 전체 노트 수로 나눈 비율이다", () => {
   const a = perfume(["레몬"], ["로즈", "자스민"], ["머스크"]);
-  const b = perfume([], ["로즈"], ["머스크"]);
-  const c = perfume([], [], ["머스크"]);
-  const d = perfume(["사과"], [], []);
-  // 향수 4개 중 레몬 1, 로즈 2, 자스민 1, 머스크 3개
-  const [lemon, rose, jasmine, musk] = [25 * Math.log(4), 17.5 * Math.log(2), 17.5 * Math.log(4), 40 * Math.log(4 / 3)];
-  const roseB = 35 * Math.log(2);
-  const expected = (100 * (rose * roseB + musk * musk)) /
-    (Math.hypot(lemon, rose, jasmine, musk) * Math.hypot(roseB, musk));
-  near(comparePerfumes(a, b, [a, b, c, d]), expected);
+  const b = perfume(["사과"], ["로즈"], ["머스크"]);
+  // 전체 5개(레몬, 로즈, 자스민, 머스크, 사과) 중 로즈와 머스크 2개
+  assert.equal(comparePerfumes(a, b), 40);
+  assert.equal(comparePerfumes(b, a), 40);
+});
+
+test("노트가 다른 단계에 적혀 있어도 겹친 것으로 보고, 한 향수에 두 번 나와도 하나로 센다", () => {
+  const a = perfume(["레몬"], ["로즈"], ["로즈"]);
+  const onlyMiddle = perfume([], ["레몬", "로즈"], []);
+  assert.equal(comparePerfumes(a, onlyMiddle), 100);
+});
+
+test("블랙 체리와 사워 체리처럼 같은 대표 노트와 사전 별칭은 같은 노트로 본다", () => {
+  assert.equal(comparePerfumes(perfume(["블랙 체리"], [], []), perfume(["사워 체리"], [], [])), 100);
+  assert.equal(comparePerfumes(perfume(["페어"], [], []), perfume(["킹 윌리엄 페어"], [], [])), 100);
 });
 
 test("비교할 노트가 없으면 NaN 대신 0이다", () => {
   const empty = perfume([], [], []);
-  const a = perfume(["레몬"], [], []);
-  assert.equal(comparePerfumes(empty, a, [empty, a, perfume(["사과"], [], [])]), 0);
+  assert.equal(comparePerfumes(empty, perfume(["레몬"], [], [])), 0);
+  assert.equal(comparePerfumes(empty, empty), 0);
 });
 
 test("판매가가 기준 금액보다 낮으면 듀프, 기준 금액부터는 듀프가 아니다", () => {
@@ -92,26 +82,50 @@ test("듀프인 향수에는 더 저렴한 듀프가 있어도 듀프를 찾지 
   assert.deepEqual(findDupes(target, all), []);
 });
 
-test("듀프는 유사도 15% 이상만 높은 순으로 4개까지 고른다", () => {
+test("듀프는 유사도 10% 이상만 높은 순으로 4개까지 고른다", () => {
   const target = perfume(["레몬"], ["로즈"], ["바닐라"]);
   const full = Array.from({ length: 3 }, () => dupe(["레몬"], ["로즈"], ["바닐라"]));
-  const partial = dupe(["레몬"], ["로즈"], ["머스크"]);
-  const dropped = dupe(["레몬"], ["자스민"], ["머스크"]);
+  const half = dupe(["레몬"], ["로즈"], ["머스크"]);
+  const fifth = dupe(["레몬"], ["자스민"], ["머스크"]);
   const unrelated = dupe(["사과"], ["아이리스"], ["머스크"]);
-  const all = [target, unrelated, dropped, partial, ...full];
-  const result = findDupes(target, all);
-  assert.deepEqual(result.map((d) => d.perfume.id), [...full.map((p) => p.id), partial.id]);
-  assert.ok(result[3].score < result[2].score);
+  const result = findDupes(target, [target, unrelated, fifth, half, ...full]);
+  assert.deepEqual(result.map((d) => d.perfume.id), [...full.map((p) => p.id), half.id]);
+  assert.deepEqual(result.map((d) => d.score), [100, 100, 100, 50]);
   assert.deepEqual(findDupes(target, [target, unrelated]), []);
 });
 
-test("겹치는 노트가 있어도 유사도가 15% 미만이면 듀프가 아니다", () => {
-  const target = perfume(["레몬"], ["로즈"], ["머스크"]);
-  const weak = dupe(["사과"], ["아이리스"], ["머스크"]);
-  const all = [target, weak, perfume(["배"], [], ["머스크"]), perfume(["체리"], [], [])];
-  const score = comparePerfumes(target, weak, all);
-  assert.ok(score > 0 && score < 15, String(score));
-  assert.deepEqual(findDupes(target, all), []);
+test("전체 노트 10개 중 1개가 겹치면 듀프로 보고, 11개 중 1개면 보지 않는다", () => {
+  const target = perfume(["레몬"], ["로즈", "자스민"], ["바닐라", "머스크"]);
+  const tenth = dupe(["레몬", "사과"], ["아이리스", "커피"], ["시더우드", "파출리"]);
+  const eleventh = dupe(["레몬", "사과"], ["아이리스", "커피"], ["시더우드", "파출리", "베티버"]);
+  assert.equal(comparePerfumes(target, tenth), 10);
+  assert.deepEqual(findDupes(target, [target, tenth, eleventh]).map((d) => d.perfume.id), [tenth.id]);
+});
+
+test("유사도가 같으면 1ml당 가격이 낮은 향수를 먼저 보여 준다", () => {
+  const notes = [["레몬"], ["로즈"], ["바닐라"]];
+  const target = perfume(...notes, 200000);
+  const pricier = dupe(...notes, 30000);
+  const cheaper = dupe(...notes, 10000);
+  assert.deepEqual(findDupes(target, [target, pricier, cheaper]).map((d) => d.perfume.id), [cheaper.id, pricier.id]);
+});
+
+test("듀프에서는 1ml당 가격이 더 높은 오리지널만 유사도 순으로 3개까지 찾는다", () => {
+  const notes = [["레몬"], ["로즈"], ["바닐라"]];
+  const target = dupe(...notes, 60000, 50);
+  const originals = Array.from({ length: 4 }, () => perfume(...notes, 200000, 50));
+  const partial = perfume(["레몬"], ["로즈"], ["머스크"], 200000, 50);
+  const lowerUnit = perfume(...notes, 100000, 200);
+  const otherDupe = dupe(...notes, 65000, 10);
+  const unrelated = perfume(["사과"], [], [], 200000, 50);
+  const find = (...rest) => {
+    const all = [target, unrelated, otherDupe, lowerUnit, ...rest];
+    return findOriginals(target, all).map((d) => d.perfume.id);
+  };
+  assert.deepEqual(find(partial, originals[0]), [originals[0].id, partial.id]);
+  assert.deepEqual(find(...originals), originals.slice(0, 3).map((p) => p.id));
+  assert.deepEqual(find(), []);
+  assert.deepEqual(findOriginals(originals[0], [target, ...originals, unrelated]), []);
 });
 
 test("겹치는 노트는 단계가 달라도 찾고 상품에 적힌 이름을 모두 돌려준다", () => {

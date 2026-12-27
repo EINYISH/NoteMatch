@@ -39,6 +39,9 @@
 .table tbody th { padding: 18px 0; font-size: 14px; color: #666; }
 .table tbody td { padding: 18px 12px; vertical-align: top; }
 .more { margin-top: 6px; font-size: 13px; }
+.flow { display: flex; flex-wrap: wrap; row-gap: 8px; font-size: 13px; color: #666; text-align: center; }
+.flow > span { flex: 1; }
+.flow > .band { flex: 0 0 100%; height: 72px; border-radius: 12px; }
 .notes { display: flex; flex-wrap: wrap; gap: 7px; }
 .notes li { padding: 5px 12px; border: 1px solid #ddd; border-radius: 20px; font-size: 13px; color: #4f4f4f; }
 .notes .shared { border-color: #191919; background: #191919; color: #fff; }
@@ -55,6 +58,8 @@
   .table thead th { padding: 0 5px 18px; }
   .table tbody th { padding: 14px 0; font-size: 12px; }
   .table tbody td { padding: 14px 5px; }
+  .flow { font-size: 12px; }
+  .flow > .band { height: 56px; border-radius: 10px; }
   .notes { gap: 5px; }
   .notes li { padding: 4px 9px; font-size: 12px; }
 }

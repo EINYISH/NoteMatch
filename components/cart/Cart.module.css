@@ -1,0 +1,41 @@
+.bar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+.removed { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; padding: 12px 18px; border-radius: 9px; background: #f4f4f3; font-size: 14px; }
+.message { margin-bottom: 14px; }
+.empty { display: flex; flex-direction: column; align-items: center; gap: 22px; padding: 80px 20px; border-radius: 12px; background: linear-gradient(125deg, #f7f7f6, #f3f3f2); text-align: center; }
+.layout { display: grid; grid-template-columns: minmax(0, 1fr) 340px; align-items: start; gap: clamp(28px, 4vw, 64px); }
+.items { border-top: 1px solid var(--ink); }
+
+.item { display: flex; gap: 24px; padding: 24px 0; border-bottom: 1px solid var(--line); }
+.photo { position: relative; flex: none; align-self: flex-start; width: 132px; aspect-ratio: 1; border-radius: 9px; overflow: hidden; background: #f5f5f4; }
+/* 배경이 흰 사진도 회색 칸과 이어져 보이게 한다 */
+.photo img { padding: 12px; object-fit: contain; mix-blend-mode: multiply; }
+.info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px; }
+.brand { font-size: 13px; font-weight: 500; color: #717171; }
+.nameRow { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.nameRow h2 { font-size: 17px; font-weight: 600; line-height: 1.48; letter-spacing: -.045em; }
+.remove { flex: none; padding: 4px 0; font-size: 13px; color: #666; cursor: pointer; }
+.remove:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
+.remove:disabled { opacity: .5; }
+.desc { font-size: 13px; line-height: 1.6; color: #737373; }
+.unit { font-size: 13px; color: #737373; }
+.bottom { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-top: 8px; }
+.bottom strong { font-size: 18px; font-weight: 600; letter-spacing: -.025em; }
+.quantity { display: flex; align-items: center; gap: 14px; }
+.quantity .step { min-width: 38px; min-height: 38px; padding: 0 12px; }
+
+.summary { position: sticky; top: 24px; display: flex; flex-direction: column; gap: 18px; }
+.amounts { display: flex; flex-direction: column; gap: 13px; }
+.amounts > div { display: flex; justify-content: space-between; }
+.amounts .total { padding-top: 16px; border-top: 1px solid #dcdcda; font-size: 18px; font-weight: 700; }
+
+@media (max-width: 1000px) {
+  .layout { grid-template-columns: minmax(0, 1fr); }
+  .summary { position: static; }
+}
+@media (max-width: 740px) {
+  .item { gap: 14px; padding: 18px 0; }
+  .photo { width: 88px; border-radius: 7px; }
+  .nameRow h2 { font-size: 15px; }
+  .bottom strong { font-size: 16px; }
+  .quantity { gap: 10px; }
+}

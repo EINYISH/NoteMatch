@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { blotterPhoto } from "@/components/perfume/blotter/photo";
 import PerfumeImage from "@/components/perfume/PerfumeImage";
+import { isDupe } from "@/lib/similarity";
 import type { PerfumeListItem } from "@/lib/types";
 import styles from "./Catalog.module.css";
 
@@ -18,8 +19,11 @@ export default function CatalogGrid({ perfumes }: { perfumes: PerfumeListItem[] 
   );
 }
 
-/** 카드 사진 칸. 듀프 화면도 함께 쓴다 */
-export function PerfumeTile({ perfume }: { perfume: PerfumeListItem }) {
+/** 카드 사진 칸. 듀프 화면도 함께 쓰는데, 거기서는 모두 듀프라 배지를 달지 않는다 */
+export function PerfumeTile({ perfume, dupeBadge = false }: {
+  perfume: PerfumeListItem;
+  dupeBadge?: boolean;
+}) {
   const { name, brand_name, image_url, status } = perfume;
   const alt = `${brand_name} ${name}`;
   const cutout = blotterPhoto(perfume);
@@ -38,12 +42,15 @@ export function PerfumeTile({ perfume }: { perfume: PerfumeListItem }) {
           className={styles.photo}
         />
       )}
-      {status === "SOLD_OUT" && <span className={styles.soldOut}>품절</span>}
+      <span className={styles.badges}>
+        {dupeBadge && <span className={styles.dupe}>듀프</span>}
+        {status === "SOLD_OUT" && <span className={styles.soldOut}>품절</span>}
+      </span>
     </span>
   );
 }
 
-function Card({ perfume }: { perfume: PerfumeListItem }) {
+export function Card({ perfume }: { perfume: PerfumeListItem }) {
   const { id, name, brand_name, price } = perfume;
   // 단계마다 대표 노트 하나씩
   const notes = new Set(
@@ -52,7 +59,7 @@ function Card({ perfume }: { perfume: PerfumeListItem }) {
 
   return (
     <Link href={`/products/${id}`} className={styles.product}>
-      <PerfumeTile perfume={perfume} />
+      <PerfumeTile perfume={perfume} dupeBadge={isDupe(perfume)} />
       <span className={styles.brand}>{brand_name}</span>
       <span className={styles.name}>{name}</span>
       {notes.size > 0 && <span className={styles.notes}>{[...notes].join(" · ")}</span>}

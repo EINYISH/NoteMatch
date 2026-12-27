@@ -6,18 +6,19 @@ import styles from "./Header.module.css";
 
 const NAV_ITEMS = [
   { href: "/products", label: "향수 목록" },
-  { href: "/products", label: "듀프 찾기" },
+  { href: "/dupes", label: "듀프 찾기" },
+  { href: "/quiz", label: "취향 테스트" },
 ];
 
 export function NavList({ pathname }: { pathname?: string }) {
-  // 두 메뉴의 주소가 아직 같아서 듀프 화면인지로 나눈다
-  const current = pathname?.startsWith("/products")
-    ? pathname.includes("/dupes") ? "듀프 찾기" : "향수 목록"
-    : null;
+  // 듀프 목록과 비교 화면(/products/1/dupes)도 듀프 찾기로 본다
+  const current = pathname?.includes("/dupes") ? "/dupes"
+    : pathname?.startsWith("/products") ? "/products"
+    : pathname?.startsWith("/quiz") ? "/quiz" : null;
   return (
     <nav aria-label="주요 메뉴" className={styles.nav}>
       {NAV_ITEMS.map(({ href, label }) => (
-        <Link key={label} href={href} aria-current={label === current ? "page" : undefined}>
+        <Link key={href} href={href} aria-current={href === current ? "page" : undefined}>
           {label}
         </Link>
       ))}

@@ -25,19 +25,6 @@
   place-items: center;
   color: #615349;
 }
-.zones {
-  position: absolute;
-  display: grid;
-  grid-template-rows: repeat(3, 1fr);
-}
-.zones button {
-  border: 0;
-  padding: 0;
-  min-height: 0;
-  background: none;
-  cursor: crosshair;
-  touch-action: pan-y;
-}
 .timebar {
   margin-top: 18px;
   display: flex;
@@ -87,10 +74,6 @@
     font-size: 11px;
   }
 }
-.zones button:disabled {
-  cursor: default;
-}
-.stage button:focus-visible,
 .timebar :focus-visible {
   outline: 2px solid #844a5a;
   outline-offset: 2px;

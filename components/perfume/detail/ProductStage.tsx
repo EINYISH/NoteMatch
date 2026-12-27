@@ -8,6 +8,7 @@ import PerfumeBlotter from "@/components/perfume/blotter/PerfumeBlotter";
 import { notePalette } from "@/components/perfume/blotter/notePalette";
 import PerfumeImage from "@/components/perfume/PerfumeImage";
 import FamilyShadow from "@/components/perfume/visual/FamilyShadow";
+import type { PerfumeDetail } from "@/lib/perfumes";
 import { stages, type NoteStage } from "@/components/perfume/visual/types";
 import styles from "./ProductStage.module.css";
 
@@ -18,17 +19,16 @@ type ProductStageProps = {
     brand_name: string;
     description: string | null;
     volume_ml: number;
-    price: number;
     image_url: string | null;
     scent_families: string[];
     top_notes: string[];
     middle_notes: string[];
     base_notes: string[];
-  };
+  } & Pick<PerfumeDetail, "suits" | "moods" | "occasions" | "seasons" | "longevity">;
   /** 투명 배경 사진. 없으면 기존 상품 사진을 보여 준다 */
   cutout: string | null;
   soldOut: boolean;
-  /** 가격 아래에 들어갈 재고 안내, 구매 버튼, 듀프 링크 */
+  /** 노트 아래에 들어갈 가격, 구매 버튼, 듀프 링크 */
   children: ReactNode;
 };
 
@@ -47,6 +47,14 @@ export default function ProductStage({ perfume, cutout, soldOut, children }: Pro
   const [hover, setHover] = useState<NoteStage | null>(null);
   const active = hover ?? pinned;
   const alt = `${perfume.brand_name} ${perfume.name}`;
+  // 값이 없는 줄은 보여 주지 않는다
+  const guide = [
+    ["어울리는 사람", perfume.suits],
+    ["분위기", perfume.moods.join(" · ")],
+    ["계절", perfume.seasons.join(" · ")],
+    ["장소·상황", perfume.occasions.join(" · ")],
+    ["지속력", perfume.longevity],
+  ].filter(([, value]) => value);
 
   return (
     <section className={styles.detail} style={colors(palette, active)} aria-label={alt}>
@@ -80,8 +88,6 @@ export default function ProductStage({ perfume, cutout, soldOut, children }: Pro
               background="transparent"
               sizes="(max-width: 740px) 100vw, 55vw"
               activeNote={active}
-              onNoteHover={setHover}
-              onNoteSelect={setPinned}
             />
           ) : (
             <PerfumeImage
@@ -106,6 +112,14 @@ export default function ProductStage({ perfume, cutout, soldOut, children }: Pro
             </span>
           </p>
           {perfume.description && <p className={styles.desc}>{perfume.description}</p>}
+          <dl className={styles.guide}>
+            {guide.map(([label, value]) => (
+              <div key={label}>
+                <dt>{label}</dt>
+                <dd>{value}</dd>
+              </div>
+            ))}
+          </dl>
 
           <div className={styles.profile}>
             <div className={styles.row}>
@@ -145,13 +159,6 @@ export default function ProductStage({ perfume, cutout, soldOut, children }: Pro
             </div>
           </div>
 
-          <p className={styles.cost}>
-            {perfume.price.toLocaleString("ko-KR")}
-            <small>원</small>
-            <span>
-              10ml당 {Math.round((perfume.price / perfume.volume_ml) * 10).toLocaleString("ko-KR")}원
-            </span>
-          </p>
           {children}
         </div>
       </div>

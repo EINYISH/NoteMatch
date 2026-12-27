@@ -11,55 +11,39 @@
 }
 .head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 16px; margin-bottom: 26px; }
 .headline { display: flex; align-items: baseline; gap: 12px; }
+/* 제목 옆에 오리지널/듀프 구분을 두고 향조는 다음 줄로 보낸다. 듀프 화면의 제목에는 영향을 주지 않는다 */
+.headline:has(+ .kinds) { flex: 1 0 calc(100% - 260px); }
 .headline h1 { font-size: 34px; font-weight: 700; line-height: 1.24; letter-spacing: -.06em; }
 .headline span { font-size: 19px; color: #767676; }
 
-.sort { display: flex; align-items: center; gap: 19px; font-size: 14px; white-space: nowrap; }
-.sort > button { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; cursor: pointer; }
-.sort > i { height: 14px; border-left: 1px solid #ddd; }
+.kinds { display: flex; padding: 4px; border-radius: 24px; background: #f4f4f3; }
+.kinds a { display: inline-flex; align-items: center; min-height: 34px; padding: 0 17px; border-radius: 20px; color: #5c5c5c; font-size: 14px; font-weight: 500; white-space: nowrap; transition: .2s; }
+.kinds a:hover { color: var(--ink); }
+.kinds a[aria-current] { background: #fff; color: var(--ink); font-weight: 600; box-shadow: 0 1px 4px #0000001c; }
+
+.families { display: flex; flex-wrap: wrap; gap: 8px; }
+.pill {
+  display: inline-flex;
+  align-items: center;
+  min-height: 39px;
+  padding: 0 20px;
+  border: 1px solid #e2e2e2;
+  border-radius: 24px;
+  color: #4f4f4f;
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: .2s;
+}
+.pill:hover { border-color: #777; }
+.pill[aria-current] { border-color: var(--ink); background: var(--ink); color: #fff; }
+
+.sort { font-size: 14px; white-space: nowrap; }
 .sort > label { position: relative; display: flex; align-items: center; }
 .sort > label svg { position: absolute; right: 0; pointer-events: none; }
 .sort select { appearance: none; min-height: 40px; padding-right: 21px; background: none; field-sizing: content; cursor: pointer; }
 .applied { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 10px; }
 .applied a { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 6px; background: #f4f4f4; font-size: 13px; }
-
-.dialog {
-  width: min(560px, 94%);
-  max-height: 88dvh;
-  margin: auto;
-  border-radius: 16px;
-  color: var(--ink);
-  white-space: normal;
-}
-.dialog::backdrop { background: #12121255; backdrop-filter: blur(4px); }
-.sheet { display: flex; flex-direction: column; max-height: 88dvh; padding: 28px; }
-.sheet p { margin-top: 10px; font-size: 14px; color: #666; }
-.sheetHead { display: flex; align-items: center; justify-content: space-between; }
-.sheetHead h2 { font-size: 22px; font-weight: 700; letter-spacing: -.05em; }
-.sheetHead button { display: grid; place-items: center; width: 34px; height: 34px; cursor: pointer; }
-.options { flex: 1; min-height: 0; margin-top: 8px; overflow-y: auto; }
-.options fieldset { display: flex; flex-wrap: wrap; gap: 8px; }
-.options legend { padding: 18px 0 10px; font-size: 15px; font-weight: 600; }
-.pill {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  min-height: 35px;
-  padding: 0 13px;
-  border: 1px solid #e2e2e2;
-  border-radius: 24px;
-  color: #4f4f4f;
-  font-size: 13px;
-  font-weight: 500;
-  cursor: pointer;
-}
-.pill:hover { border-color: #777; }
-.pill input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
-.pill:has(:checked) { border-color: var(--ink); background: var(--ink); color: #fff; }
-.pill:has(:focus-visible) { outline: 2px solid var(--ink); outline-offset: 2px; }
-.sheetFoot { display: flex; gap: 10px; margin-top: 24px; }
-.sheetFoot > * { flex: 1; display: grid; place-items: center; height: 48px; border: 1px solid #ddd; border-radius: 7px; cursor: pointer; }
-.sheetFoot button { border: 0; background: var(--ink); color: #fff; }
 
 .grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 42px clamp(16px, 1.55vw, 26px); margin-bottom: 56px; }
 .product { display: flex; flex-direction: column; }
@@ -78,7 +62,10 @@
 .object { position: relative; width: 80%; height: 68%; transition: transform .55s cubic-bezier(.22, .64, .26, 1); }
 .object img { object-fit: contain; filter: saturate(.76) drop-shadow(5px 9px 7px #473c3026); }
 .photo { width: 100%; height: 100%; border: 0; }
-.soldOut { position: absolute; top: 12px; left: 12px; padding: 4px 10px; border-radius: 20px; background: var(--ink); color: #fff; font-size: 12px; font-weight: 600; }
+.badges { position: absolute; top: 12px; left: 12px; display: flex; gap: 5px; }
+.badges > span { padding: 4px 10px; border: 1px solid var(--ink, #191919); border-radius: 20px; font-size: 12px; font-weight: 600; }
+.soldOut { background: var(--ink, #191919); color: #fff; }
+.dupe { background: #fff; color: var(--ink, #191919); }
 .brand { font-size: 13px; font-weight: 500; color: #717171; }
 .name { margin: 3px 0 4px; font-size: 17px; font-weight: 600; line-height: 1.48; letter-spacing: -.045em; }
 .notes { font-size: 13px; color: #737373; }
@@ -99,16 +86,24 @@
 @media (max-width: 740px) {
   .catalog { width: 90%; padding-top: 32px; }
   .headline { gap: 8px; }
+  .headline:has(+ .kinds) { flex: 1; }
   .headline h1 { font-size: 26px; }
   .headline span { font-size: 15px; }
-  .sort { gap: 10px; font-size: 13px; }
+  .sort { font-size: 13px; }
+  /* 제목 옆에 정렬, 그 아래 구분과 향조. 향조는 한 줄로 넘겨 본다 */
+  .kinds { order: 1; flex: 0 0 100%; }
+  .kinds a { flex: 1; justify-content: center; }
+  .badges { top: 9px; left: 9px; }
+  .badges > span { padding: 3px 8px; font-size: 11px; }
+  .families { order: 1; flex: 0 0 calc(100% + 10vw); flex-wrap: nowrap; gap: 6px; margin: 0 -5vw; padding: 1px 5vw; overflow-x: auto; scrollbar-width: none; }
+  .applied { order: 2; }
+  .pill { min-height: 36px; padding: 0 16px; font-size: 13px; }
   .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 30px 12px; }
   .tile { margin-bottom: 12px; aspect-ratio: 1 / 1.1; border-radius: 7px; }
   .brand, .notes { font-size: 12px; }
   .name { font-size: 15px; line-height: 1.42; }
   .price { margin-top: 7px; font-size: 15px; }
-  .sheet { padding: 20px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .object { transition: none; }
+  .object, .pill, .kinds a { transition: none; }
 }

@@ -1,5 +1,6 @@
-// 1:1 비교표: 가격, 용량, 향조, 단계별 노트. 두 향수에 모두 있는 노트는 채워서 표시한다
+// 1:1 비교표: 가격, 용량, 향조, 향의 흐름(노트 색), 단계별 노트. 두 향수에 모두 있는 노트는 채워서 표시한다
 import Link from "next/link";
+import { notePalette } from "@/components/perfume/blotter/notePalette";
 import { PerfumeTile } from "@/components/perfume/catalog/CatalogGrid";
 import catalog from "@/components/perfume/catalog/Catalog.module.css";
 import { sharedNotes, unitPrice } from "@/lib/similarity";
@@ -50,6 +51,10 @@ export default function CompareTable({ origin, dupe }: { origin: DupeItem; dupe:
             {sides.map(({ perfume }) => <td key={perfume.id}>{value(perfume)}</td>)}
           </tr>
         ))}
+        <tr>
+          <th scope="row">향의 흐름</th>
+          {sides.map(({ perfume }) => <td key={perfume.id}><Flow perfume={perfume} /></td>)}
+        </tr>
         {LAYERS.map(({ key, label }) => (
           <tr key={key}>
             <th scope="row">{label}</th>
@@ -62,6 +67,28 @@ export default function CompareTable({ origin, dupe }: { origin: DupeItem; dupe:
         ))}
       </tbody>
     </table>
+  );
+}
+
+// 탑에서 베이스로 변하는 향을 상품 상세와 같은 노트 색으로 잇는다. 한 단계뿐이면 한 가지 색이다
+function Flow({ perfume }: { perfume: DupeItem }) {
+  const palette = notePalette({
+    top: perfume.top_notes, middle: perfume.middle_notes, base: perfume.base_notes,
+  });
+  const steps = LAYERS.flatMap(({ key, label }, i) =>
+    palette && perfume[key].length > 0 ? [{ label, tone: palette.tones[i] }] : [],
+  );
+  if (steps.length === 0) return <span className={styles.none}>등록된 노트가 없어요</span>;
+
+  // 각 색이 아래 이름의 가운데에 오게 놓는다
+  const stops = steps.map(({ tone }, i) => `${tone} ${((i + 0.5) / steps.length) * 100}%`);
+  const background =
+    steps.length === 1 ? steps[0].tone : `linear-gradient(to right in oklab, ${stops.join(", ")})`;
+  return (
+    <div className={styles.flow}>
+      <span className={styles.band} style={{ background }} aria-hidden="true" />
+      {steps.map(({ label }) => <span key={label}>{label}</span>)}
+    </div>
   );
 }
 

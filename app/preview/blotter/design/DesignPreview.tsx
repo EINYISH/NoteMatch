@@ -219,7 +219,6 @@ function Blotter({ slot, item, auto, pinned, setPinned }: BlotterProps) {
       background="transparent"
       sizes="(max-width: 740px) 100vw, 55vw"
       activeNote={active}
-      onNoteHover={setHover}
       onNoteSelect={setPinned}
     />
   );

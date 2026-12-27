@@ -1,6 +1,9 @@
 import Link from "next/link";
 import { Suspense } from "react";
+import shop from "@/components/ui/Shop.module.css";
 import { getMyOrders } from "@/lib/member";
+import styles from "../mypage.module.css";
+
 async function OrderList() {
   const orders = await getMyOrders();
 
@@ -12,49 +15,51 @@ async function OrderList() {
   };
 
   return (
-    <main>
-      <h2 className="mb-6 text-2xl font-bold">주문 내역</h2>
+    <section>
+      <h2 className={`${shop.subtitle} ${styles.heading}`}>주문 내역</h2>
 
-      <div className="overflow-x-auto">
-        <table className="w-full whitespace-nowrap text-left text-sm">
-          <thead className="bg-gray-100 text-gray-900">
+      <div className={styles.scroll}>
+        <table className={styles.table}>
+          <thead>
             <tr>
-              <th className="p-3">주문번호</th>
-              <th className="p-3">주문일</th>
-              <th className="p-3">상품</th>
-              <th className="p-3">금액</th>
-              <th className="p-3">상태</th>
-              <th className="p-3">상세</th>
+              <th>주문번호</th>
+              <th>주문일</th>
+              <th>상품</th>
+              <th>금액</th>
+              <th>상태</th>
+              <th>상세</th>
             </tr>
           </thead>
 
           <tbody>
             {orders.length === 0 ? (
               <tr>
-                <td colSpan={6} className="p-8 text-center text-gray-500">
+                <td colSpan={6} className={styles.none}>
                   주문 내역이 없습니다.
                 </td>
               </tr>
             ) : (
               orders.map((order) => (
-                <tr key={order.id} className="border-b border-gray-300">
-                  <td className="p-3">{order.order_number}</td>
-                  <td className="p-3">
+                <tr key={order.id}>
+                  <td>{order.order_number}</td>
+                  <td>
                     {order.created_at.toLocaleDateString("ko-KR", {
                       timeZone: "Asia/Seoul",
                     })}
                   </td>
-                  <td className="p-3">{order.perfume_names ?? "-"}</td>
-                  <td className="p-3">
+                  <td className={styles.product}>{order.perfume_names ?? "-"}</td>
+                  <td className={styles.amount}>
                     {order.total_price.toLocaleString("ko-KR")}원
                   </td>
-                  <td className="p-3">
-                    {statusLabels[order.status] ?? order.status}
+                  <td>
+                    <span className={styles.status}>
+                      {statusLabels[order.status] ?? order.status}
+                    </span>
                   </td>
-                  <td className="p-3">
+                  <td>
                     <Link
                       href={`/mypage/orders/${order.id}`}
-                      className="rounded-lg border border-gray-300 px-3 py-2 hover:bg-gray-100"
+                      className={`${shop.button} ${shop.small}`}
                     >
                       상세보기
                     </Link>
@@ -65,7 +70,7 @@ async function OrderList() {
           </tbody>
         </table>
       </div>
-    </main>
+    </section>
   );
 }
 export default function OrderPage() {

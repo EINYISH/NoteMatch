@@ -1,7 +1,8 @@
-// 8.1 대시보드: 숫자 카드 4개 + 차트 2개
+// 8.1 대시보드: 숫자 카드 4개 + 차트 3개
 import CategoryChart from "@/components/admin/CategotyChart";
 import ChartState from "@/components/admin/ChartState";
 import DailySalesChart from "@/components/admin/DailySalesChart";
+import FamilyChart from "@/components/admin/FamilyChart";
 import StatCard from "@/components/admin/StatCard";
 import { getAdminDashboard } from "@/lib/admin";
 import { requireAdmin } from "@/lib/auth";
@@ -27,7 +28,7 @@ async function Dashboard() {
   // 매출과 회원 수를 읽으므로 반드시 조회보다 먼저 확인한다
   await requireAdmin();
 
-  const { totals, daily, brands } = await getAdminDashboard();
+  const { totals, daily, brands, families } = await getAdminDashboard();
   const today = daily[daily.length - 1];
   const n = (value: number) => value.toLocaleString("ko-KR");
 
@@ -44,6 +45,7 @@ async function Dashboard() {
         <StatCard key={LABELS[i]} label={LABELS[i]} {...card} />
       ))}
       daily={<DailySalesChart data={daily} />}
+      families={<FamilyChart data={families} />}
       brands={<CategoryChart data={brands} />}
     />
   );
@@ -56,13 +58,19 @@ function Loading() {
         <StatCard key={label} label={label} />
       ))}
       daily={<ChartState state="loading" />}
+      families={<ChartState state="loading" />}
       brands={<ChartState state="loading" />}
     />
   );
 }
 
 /** 불러오는 중과 불러온 뒤의 배치가 같아야 화면이 흔들리지 않는다 */
-function Layout({ cards, daily, brands }: Record<"cards" | "daily" | "brands", ReactNode>) {
+function Layout({
+  cards,
+  daily,
+  families,
+  brands,
+}: Record<"cards" | "daily" | "families" | "brands", ReactNode>) {
   return (
     <>
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">{cards}</div>
@@ -73,6 +81,13 @@ function Layout({ cards, daily, brands }: Record<"cards" | "daily" | "brands", R
           <p className="text-sm text-gray-600">취소한 주문은 빼고 셉니다.</p>
         </section>
         <section className="flex flex-col gap-4 rounded border border-gray-300 p-5">
+          <h2 className="text-lg font-bold">카테고리(향조)별 판매 비율</h2>
+          {families}
+          <p className="text-sm text-gray-600">
+            판매 수량 기준. 향조가 여러 개인 향수는 수량을 똑같이 나눠 셉니다.
+          </p>
+        </section>
+        <section className="flex flex-col gap-4 rounded border border-gray-300 p-5 lg:col-span-2">
           <h2 className="text-lg font-bold">브랜드별 판매 비율</h2>
           {brands}
           <p className="text-sm text-gray-600">판매 수량 기준, 상위 5개 브랜드와 기타</p>

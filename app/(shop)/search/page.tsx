@@ -4,7 +4,8 @@ import CatalogGrid from "@/components/perfume/catalog/CatalogGrid";
 import styles from "@/components/perfume/catalog/Catalog.module.css";
 import EmptyState from "@/components/ui/EmptyState";
 import Pagination from "@/components/ui/Pagination";
-import { getNoteOptions, getPerfumeList, PAGE_SIZE } from "@/lib/perfumes";
+import { getPerfumeList, PAGE_SIZE } from "@/lib/perfumes";
+import { SCENT_FAMILIES } from "@/lib/validators";
 import { Suspense } from "react";
 
 type SP = Record<string, string | string[] | undefined>;
@@ -30,19 +31,21 @@ async function SearchResult({ searchParams }: { searchParams: Promise<SP> }) {
     ) ?? "latest";
   const filter = {
     q,
+    kind: (["original", "dupe"] as const).find((k) => k === sp.kind),
+    // 정해진 향조만, 항상 같은 순서로 받는다
+    families: SCENT_FAMILIES.filter((f) => arr(sp.family).includes(f)),
+    // 상품 상세의 노트 링크(?top=장미)로 들어온 조건
     top: arr(sp.top).sort(),
     middle: arr(sp.middle).sort(),
     base: arr(sp.base).sort(),
     sort,
     page: Math.max(1, Math.floor(Number(sp.page)) || 1),
   };
-  const [{ perfumes, total }, notes] = await Promise.all([
-    getPerfumeList(filter),
-    getNoteOptions(),
-  ]);
+  const { perfumes, total } = await getPerfumeList(filter);
 
   const filtered =
-    filter.top.length + filter.middle.length + filter.base.length > 0;
+    filter.kind !== undefined ||
+    filter.families.length + filter.top.length + filter.middle.length + filter.base.length > 0;
   const empty = (
     <EmptyState
       title="찾는 향수가 없어요"
@@ -60,13 +63,7 @@ async function SearchResult({ searchParams }: { searchParams: Promise<SP> }) {
         </div>
         {/* 검색어만으로 0건이면 필터 없이 안내만. 필터 때문이면 필터를 남겨 풀 수 있게 한다 */}
         {(total > 0 || filtered) && (
-          // key: 주소가 바뀌면 이전 체크 상태를 버린다
-          <CatalogFilter
-            key={JSON.stringify(filter)}
-            notes={notes}
-            selected={filter}
-            keyword={q}
-          />
+          <CatalogFilter selected={filter} keyword={q} />
         )}
       </div>
       {total === 0 ? empty : <CatalogGrid perfumes={perfumes} />}

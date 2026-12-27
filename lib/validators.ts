@@ -13,6 +13,19 @@ export const LONGEVITIES = [
   "약함 (2~4시간)",
 ];
 export const SEASONS = ["봄", "여름", "가을", "겨울"];
+/** 상세의 분위기, 장소·상황 선택지. DB에 들어 있는 값 그대로 */
+export const MOODS = [
+  "여성적인", "남성적인", "중성적인", "고급스러운", "세련된", "우아한",
+  "로맨틱한", "사랑스러운", "관능적인", "신비로운", "개성 있는", "활기찬",
+  "달콤한", "포근한", "차분한", "깨끗한", "상쾌한", "자연스러운",
+];
+export const OCCASIONS = [
+  "데일리", "출근", "학교", "데이트", "주말 나들이", "여행", "산책",
+  "카페·전시", "운동 후", "집에서 쉴 때", "저녁 모임", "연말 모임",
+  "격식 있는 자리", "결혼식 하객",
+];
+/** 어울리는 사람: 상세에서 한두 줄에 들어가는 길이 */
+export const SUITS_MAX = 60;
 export const SCENT_FAMILIES = [
   "플로럴",
   "우디",
@@ -136,6 +149,9 @@ export function parseProduct(
     errors.description = "설명은 2,000자까지 넣을 수 있어요.";
   }
 
+  const suits = oneLine(text("suits"));
+  if (suits.length > SUITS_MAX) errors.suits = `${SUITS_MAX}자까지 넣을 수 있어요.`;
+
   if (Object.keys(errors).length > 0) return { ok: false, errors };
   return {
     ok: true,
@@ -151,6 +167,9 @@ export function parseProduct(
       scent_families: checked("scent_families", SCENT_FAMILIES),
       seasons: checked("seasons", SEASONS),
       longevity,
+      suits: suits || null,
+      moods: checked("moods", MOODS),
+      occasions: checked("occasions", OCCASIONS),
       image_url: image_url || null,
       price,
       stock,

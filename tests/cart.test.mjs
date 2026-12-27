@@ -129,6 +129,7 @@ test("/cart는 로그인 전 리다이렉트하고 회원 확인 후 본인 행�
     react: { Suspense: "suspense" },
     "next/navigation": { redirect: (url) => { throw new Error(url); } },
     "@/components/cart/Cart": { default: "cart" },
+    "@/components/ui/Shop.module.css": { default: {} },
     "@/lib/cart": c,
   });
   const member = Page().props.children.find(x => x.type === "suspense").props.children;
@@ -280,6 +281,8 @@ function cartView(actions, confirm) {
     "react/jsx-runtime": jsx,
     "@/components/ui/Button": { default: "button", LinkButton: "a" },
     "next/image": { default: "img" },
+    "@/components/ui/Shop.module.css": { default: {} },
+    "./Cart.module.css": { default: {} },
     "@/lib/cart-totals": math,
   };
   const { default: Cart } = load("components/cart/Cart.tsx", {

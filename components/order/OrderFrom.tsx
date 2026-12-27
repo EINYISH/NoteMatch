@@ -147,7 +147,7 @@ export default function OrderForm({
               </div>
             ))}
             <Link
-              href="/perfumes"
+              href="/products"
               className="inline-flex min-h-11 items-center text-sm underline"
             >
               + 향수 더 담으러 가기

@@ -17,8 +17,7 @@
   height: 79px;
   margin: auto;
 }
-.brandmark { display: flex; align-items: center; gap: 8px; font: bold 28px/1 Arial, sans-serif; letter-spacing: -1.7px; }
-.brandmark svg { width: 36px; height: 36px; }
+.brandmark { font: bold 28px/1 Arial, sans-serif; letter-spacing: -1.7px; }
 .nav { display: flex; gap: 30px; height: 100%; font-size: 15px; font-weight: 500; }
 .nav a { position: relative; display: flex; align-items: center; }
 .nav a[aria-current] { font-weight: 700; }
@@ -62,7 +61,7 @@
   .bar { width: 92%; }
 }
 /* 좁은 화면에서는 메뉴와 검색을 둘째 줄로 내린다 */
-@media (max-width: 920px) {
+@media (max-width: 1140px) {
   .bar { flex-wrap: wrap; gap: 0 20px; height: auto; padding-top: 10px; }
   .tools { margin-left: auto; }
   .bar::after { content: ""; order: 1; flex-basis: 100%; }
@@ -71,9 +70,13 @@
 }
 @media (max-width: 740px) {
   .bar { width: 90%; column-gap: 16px; }
-  .brandmark { gap: 5px; font-size: 23px; letter-spacing: -1.4px; }
-  .brandmark svg { width: 29px; height: 29px; }
+  .brandmark { font-size: 23px; letter-spacing: -1.4px; }
   .tools { gap: 13px; font-size: 13px; }
   .nav { gap: 16px; font-size: 14px; }
   .search { flex: 1; width: auto; min-width: 0; height: 38px; gap: 8px; padding: 0 13px; }
+}
+/* 휴대폰에서는 메뉴 네 개가 한 줄을 다 써서 검색을 셋째 줄로 내린다 */
+@media (max-width: 560px) {
+  .nav { height: 46px; }
+  .search { flex-basis: 100%; margin-bottom: 12px; }
 }
