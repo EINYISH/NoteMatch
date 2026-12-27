@@ -2,7 +2,7 @@
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import { pool } from "@/lib/db";
-import type { Perfume, PerfumeListItem } from "@/lib/types";
+import type { DupeItem, Perfume, PerfumeListItem } from "@/lib/types";
 
 /** 메인 페이지에 보여 줄 개수 (와이어프레임: 한 줄에 4개) */
 const HOME_LIMIT = 4;
@@ -143,4 +143,21 @@ export async function getPerfumeDetail(
   );
   const row = rows[0];
   return row ? { ...row, price: Number(row.price) } : null;
+}
+
+/** 듀프 찾기용 전체 향수. 희귀도를 세려면 숨김을 뺀 모든 향수의 노트가 필요하다 */
+export async function getDupePool(): Promise<DupeItem[]> {
+  "use cache";
+  cacheLife("hours");
+  cacheTag(PERFUMES_TAG);
+
+  const { rows } = await pool.query<Row & Pick<DupeItem, "volume_ml">>(
+    `SELECT p.id, p.name, p.price, p.volume_ml, p.image_url, p.status, b.name AS brand_name,
+            p.cutout_image_url, p.scent_families, p.top_notes, p.middle_notes, p.base_notes
+     FROM perfumes p
+     JOIN brands b ON b.id = p.brand_id
+     WHERE p.status <> 'HIDDEN'
+     ORDER BY p.id`,
+  );
+  return rows.map((row) => ({ ...row, price: Number(row.price) }));
 }

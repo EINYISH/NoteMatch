@@ -18,10 +18,33 @@ export default function CatalogGrid({ perfumes }: { perfumes: PerfumeListItem[] 
   );
 }
 
-function Card({ perfume }: { perfume: PerfumeListItem }) {
-  const { id, name, brand_name, price, image_url, status } = perfume;
+/** 카드 사진 칸. 듀프 화면도 함께 쓴다 */
+export function PerfumeTile({ perfume }: { perfume: PerfumeListItem }) {
+  const { name, brand_name, image_url, status } = perfume;
   const alt = `${brand_name} ${name}`;
   const cutout = blotterPhoto(perfume);
+
+  return (
+    <span className={styles.tile}>
+      {cutout ? (
+        <span className={styles.object}>
+          <Image src={cutout} alt={alt} fill sizes="(max-width: 740px) 45vw, 22vw" />
+        </span>
+      ) : (
+        <PerfumeImage
+          src={image_url}
+          alt={alt}
+          sizes="(max-width: 740px) 45vw, 22vw"
+          className={styles.photo}
+        />
+      )}
+      {status === "SOLD_OUT" && <span className={styles.soldOut}>품절</span>}
+    </span>
+  );
+}
+
+function Card({ perfume }: { perfume: PerfumeListItem }) {
+  const { id, name, brand_name, price } = perfume;
   // 단계마다 대표 노트 하나씩
   const notes = new Set(
     [perfume.top_notes[0], perfume.middle_notes[0], perfume.base_notes[0]].filter(Boolean),
@@ -29,21 +52,7 @@ function Card({ perfume }: { perfume: PerfumeListItem }) {
 
   return (
     <Link href={`/products/${id}`} className={styles.product}>
-      <span className={styles.tile}>
-        {cutout ? (
-          <span className={styles.object}>
-            <Image src={cutout} alt={alt} fill sizes="(max-width: 740px) 45vw, 22vw" />
-          </span>
-        ) : (
-          <PerfumeImage
-            src={image_url}
-            alt={alt}
-            sizes="(max-width: 740px) 45vw, 22vw"
-            className={styles.photo}
-          />
-        )}
-        {status === "SOLD_OUT" && <span className={styles.soldOut}>품절</span>}
-      </span>
+      <PerfumeTile perfume={perfume} />
       <span className={styles.brand}>{brand_name}</span>
       <span className={styles.name}>{name}</span>
       {notes.size > 0 && <span className={styles.notes}>{[...notes].join(" · ")}</span>}

@@ -1,10 +1,46 @@
-// 1:1 비교(선택)
+// 1:1 비교: 기준 향수와 고른 향수의 가격, 용량, 노트를 나란히 보여 준다
 
-export default function Page() {
+import CompareTable from "@/components/dupe/CompareTable";
+import styles from "@/components/dupe/Dupe.module.css";
+import catalog from "@/components/perfume/catalog/Catalog.module.css";
+import { getDupePool } from "@/lib/perfumes";
+import { comparePerfumes, isDupe } from "@/lib/similarity";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { Suspense } from "react";
+
+type Params = Promise<{ id: string; dupeId: string }>;
+
+export default function Page({ params }: { params: Params }) {
   return (
-    <div className="mx-auto max-w-[1200px] px-10 py-10">
-      <h1 className="text-2xl font-bold">1:1 비교(선택</h1>
-      <p className="mt-2 text-gray-600">아직 만들지 않은 화면이에요.</p>
+    <div className={catalog.catalog}>
+      <Suspense fallback={<p className="text-gray-600">불러오는 중...</p>}>
+        <Compare params={params} />
+      </Suspense>
     </div>
+  );
+}
+
+async function Compare({ params }: { params: Params }) {
+  const { id, dupeId } = await params;
+  const all = await getDupePool();
+  const origin = all.find((perfume) => perfume.id === Number(id));
+  const dupe = all.find((perfume) => perfume.id === Number(dupeId));
+  // 듀프가 아닌 향수와 듀프를 견줄 때만 연다
+  if (!origin || !dupe || isDupe(origin) || !isDupe(dupe)) notFound();
+
+  return (
+    <>
+      <Link href={`/products/${origin.id}/dupes`} className={styles.back}>← 듀프 목록</Link>
+      <div className={catalog.head}>
+        <div className={catalog.headline}>
+          <h1>노트 유사도 {Math.round(comparePerfumes(origin, dupe, all))}%</h1>
+        </div>
+        <p className={styles.guide}>
+          색을 채운 노트가 서로 겹쳐요. 블랙 체리와 체리처럼 비슷한 노트도 같은 노트로 봐요.
+        </p>
+      </div>
+      <CompareTable origin={origin} dupe={dupe} />
+    </>
   );
 }

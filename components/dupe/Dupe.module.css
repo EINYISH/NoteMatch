@@ -1,0 +1,60 @@
+/* 듀프 목록과 1:1 비교. 카드와 제목은 Catalog.module.css 를 함께 쓴다 */
+.origin {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  margin-bottom: 44px;
+  padding: 18px;
+  border-radius: 14px;
+  background: linear-gradient(120deg, color-mix(in srgb, var(--tone, #c4bcb3) 38%, var(--light, #f6f4ef)), var(--light, #f6f4ef) 70%);
+  color: var(--deep, #342d28);
+}
+.origin > :first-child { flex: none; width: 132px; margin: 0; background: #ffffff70; }
+.originInfo { display: flex; flex-direction: column; gap: 5px; min-width: 0; font-size: 14px; }
+.originInfo strong { font-size: 22px; font-weight: 600; line-height: 1.35; letter-spacing: -.05em; }
+.origin:hover strong { text-decoration: underline; text-underline-offset: 4px; }
+.guide { font-size: 14px; color: #666; }
+
+.score {
+  align-self: flex-start;
+  margin-bottom: 9px;
+  padding: 4px 10px;
+  border-radius: 20px;
+  background: #191919;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+}
+.unit { margin-top: 3px; font-size: 13px; color: #666; }
+.unit b { font-weight: 600; color: #191919; }
+
+.back { display: inline-block; margin-bottom: 20px; padding: 6px 0; font-size: 14px; font-weight: 600; }
+.back:hover { opacity: .62; }
+.table { width: 100%; max-width: 960px; margin: 0 auto 56px; table-layout: fixed; border-collapse: collapse; font-size: 15px; }
+.table tr > :first-child { width: 88px; }
+.table th { font-weight: 500; text-align: left; vertical-align: top; }
+.table thead th { padding: 0 12px 24px; }
+.table thead a { max-width: 260px; }
+.table tbody tr { border-top: 1px solid #e6e6e6; }
+.table tbody th { padding: 18px 0; font-size: 14px; color: #666; }
+.table tbody td { padding: 18px 12px; vertical-align: top; }
+.more { margin-top: 6px; font-size: 13px; }
+.notes { display: flex; flex-wrap: wrap; gap: 7px; }
+.notes li { padding: 5px 12px; border: 1px solid #ddd; border-radius: 20px; font-size: 13px; color: #4f4f4f; }
+.notes .shared { border-color: #191919; background: #191919; color: #fff; }
+.none { font-size: 13px; color: #737373; }
+
+@media (max-width: 740px) {
+  .origin { gap: 14px; margin-bottom: 32px; padding: 12px; }
+  .origin > :first-child { width: 92px; }
+  .originInfo { font-size: 13px; }
+  .originInfo strong { font-size: 17px; }
+  .guide { font-size: 13px; }
+  .table { font-size: 14px; }
+  .table tr > :first-child { width: 50px; }
+  .table thead th { padding: 0 5px 18px; }
+  .table tbody th { padding: 14px 0; font-size: 12px; }
+  .table tbody td { padding: 14px 5px; }
+  .notes { gap: 5px; }
+  .notes li { padding: 4px 9px; font-size: 12px; }
+}

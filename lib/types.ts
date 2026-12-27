@@ -46,6 +46,9 @@ export type PerfumeListItem = PerfumeCardItem &
     "cutout_image_url" | "scent_families" | "top_notes" | "middle_notes" | "base_notes"
   >;
 
+/** 듀프 비교: 용량당 가격까지 견준다 */
+export type DupeItem = PerfumeListItem & Pick<Perfume, "volume_ml">;
+
 export type CartItem = {
   id: number;
   user_id: string; // profiles.id (Supabase 계정 UUID)

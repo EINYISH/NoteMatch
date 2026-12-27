@@ -5,6 +5,7 @@ import ProductStage from "@/components/perfume/detail/ProductStage";
 import NotePyramid from "@/components/perfume/NotePyramid";
 import QuantityPicker from "@/components/perfume/QuantityPicker";
 import { getPerfumeDetail } from "@/lib/perfumes";
+import { isDupe } from "@/lib/similarity";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
@@ -43,9 +44,12 @@ async function Detail({ params }: { params: Promise<{ id: string }> }) {
             stock={perfume.stock}
             disabled={soldOut}
           />
-          <Link href={`/products/${perfume.id}/dupes`} className={styles.dupes}>
-            비슷한 향의 듀프 찾기 →
-          </Link>
+          {/* 듀프인 향수에서는 또 다른 듀프를 찾지 않는다 */}
+          {!isDupe(perfume) && (
+            <Link href={`/products/${perfume.id}/dupes`} className={styles.dupes}>
+              비슷한 향의 듀프 찾기 →
+            </Link>
+          )}
         </div>
       </ProductStage>
       <div className={styles.notes}>
