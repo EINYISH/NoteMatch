@@ -1,11 +1,11 @@
-// 2.1 메인 페이지: 노트를 골라 그 노트가 든 향수를 찾는다
+// 2.1 메인 페이지: 향조별 상품과 노트 색상 탐색
 
 import { blotterPhoto } from "@/components/perfume/blotter/photo";
 import catalog from "@/components/perfume/catalog/Catalog.module.css";
 import CatalogGrid, { Card } from "@/components/perfume/catalog/CatalogGrid";
 import NotePicker from "@/components/perfume/home/NotePicker";
 import EmptyState from "@/components/ui/EmptyState";
-import { homeNotes } from "@/lib/home-notes";
+import { homeFamilies } from "@/lib/home-families";
 import { getDupePool, getNewPerfumes, getRecommendedPerfumes } from "@/lib/perfumes";
 import type { PerfumeListItem } from "@/lib/types";
 import Link from "next/link";
@@ -14,9 +14,10 @@ import styles from "./home.module.css";
 
 const page = `${catalog.catalog} ${styles.page}`;
 
-async function Notes() {
-  const notes = homeNotes(await getDupePool());
-  if (notes.length === 0) {
+async function Families() {
+  const perfumes = await getDupePool();
+  const families = homeFamilies(perfumes);
+  if (perfumes.length === 0) {
     return (
       <div className={page}>
         <EmptyState
@@ -27,28 +28,37 @@ async function Notes() {
       </div>
     );
   }
-
   return (
     <NotePicker
-      initial="로즈"
-      notes={notes.map(({ name, color, image, picks: [first] }) => ({
-        name,
-        color,
-        image,
-        bottle: { src: blotterPhoto(first)!, alt: `${first.brand_name} ${first.name}` },
-      }))}
-      results={notes.map(({ name, count, picks }) => (
+      initial="플로럴"
+      families={families.map(({ name, color, colors, notes, featured }) => {
+        const cutout = featured ? blotterPhoto(featured) : null;
+        const src = cutout ?? featured?.image_url;
+        return {
+          name, color, colors, notes,
+          bottle: featured && src ? {
+            src, alt: `${featured.brand_name} ${featured.name}`, id: featured.id,
+            cutout: Boolean(cutout),
+          } : null,
+        };
+      })}
+      results={families.map(({ name, count, picks }) => (
         <section key={name} className={page}>
-          <h2>{name} 노트가 든 향수</h2>
-          <div className={styles.results}>
-            {picks.map((perfume) => (
-              <Card key={perfume.id} perfume={perfume} />
-            ))}
-            <Link href={`/search?q=${encodeURIComponent(name)}`} className={styles.all}>
-              <strong>{count}</strong>
-              <span>{name} 향수 모두 보기 →</span>
-            </Link>
+          <div className={styles.sectionHead}>
+            <h2>{name} 추천 향수</h2>
+            <Link href={`/products?family=${encodeURIComponent(name)}`}>모두 보기 →</Link>
           </div>
+          {picks.length > 0 ? (
+            <div className={styles.results}>
+              {picks.map((perfume) => <Card key={perfume.id} perfume={perfume} />)}
+              <Link href={`/products?family=${encodeURIComponent(name)}`} className={styles.all}>
+                <strong>{count}</strong>
+                <span>{name} 향수 모두 보기 →</span>
+              </Link>
+            </div>
+          ) : (
+            <EmptyState title="현재 판매 중인 향수가 없어요" action={{ href: `/products?family=${encodeURIComponent(name)}`, label: `${name} 전체 향수 보기` }} />
+          )}
         </section>
       ))}
     />
@@ -73,7 +83,7 @@ export default function Home() {
     <>
       {/* DB를 읽는 구역은 Suspense 로 감싸서 따로 불러온다 (Cache Components) */}
       <Suspense fallback={<div className={styles.loading} />}>
-        <Notes />
+        <Families />
       </Suspense>
       <Suspense>
         <Shelf title="추천 향수" load={getRecommendedPerfumes} />
