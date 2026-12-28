@@ -19,10 +19,10 @@ test("복수 원료는 같은 비중, 미등록 원료는 중립색, 빈 단계�
   assert.equal(layerFor([" "]), null);
   assert.equal(layerFor([]), null);
   assert.deepEqual(layerFor(["신규"]).rgb, [172, 145, 124]);
-  assert.deepEqual(layerFor(["라벤더", "라벤더", "신규"]).rgb, [171, 148, 208]);
+  assert.deepEqual(layerFor(["라벤더", "라벤더", "신규"]).rgb, [147, 132, 202]);
   const a = layerFor(["라벤더", "통카 빈"]);
   const b = layerFor(["통카 빈", "라벤더"]);
-  assert.deepEqual(a.rgb, [123, 91, 130]);
+  assert.deepEqual(a.rgb, [124, 96, 126]);
   assert.deepEqual(a.rgb, b.rgb);
   assert.equal(a.grain, b.grain);
 });

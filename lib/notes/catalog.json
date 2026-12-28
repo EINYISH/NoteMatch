@@ -10,9 +10,9 @@
           "kind": "variants",
           "basis": "배를 가리키는 과일 이름. 품종과 상품 수식어는 남기고 황록에서 황금색으로 변주한다.",
           "notes": [
-            {"id": "pear", "name": "배", "color": "#D8C665", "grain": 0.12, "aliases": ["페어", "Pear"]},
-            {"id": "williams-pear", "name": "윌리엄 페어", "color": "#BDCA70", "grain": 0.12, "aliases": ["윌리엄페어", "Williams Pear"], "review": "킹 윌리엄 페어와 같은 표기인지는 원자료 확인 전까지 보류"},
-            {"id": "king-william-pear", "name": "킹 윌리엄 페어", "color": "#E2BF60", "grain": 0.12, "aliases": ["킹윌리엄페어", "킹 윌리엄페어", "King William Pear"], "review": "브랜드 수식어를 보존하고 윌리엄 페어와 동일시하지 않음"}
+            {"id": "pear", "name": "배", "color": "#C4D886", "grain": 0.12, "aliases": ["페어", "Pear"]},
+            {"id": "williams-pear", "name": "윌리엄 페어", "color": "#B7CA69", "grain": 0.12, "aliases": ["윌리엄페어", "Williams Pear"], "review": "킹 윌리엄 페어와 같은 표기인지는 원자료 확인 전까지 보류"},
+            {"id": "king-william-pear", "name": "킹 윌리엄 페어", "color": "#E0BD58", "grain": 0.12, "aliases": ["킹윌리엄페어", "킹 윌리엄페어", "King William Pear"], "review": "브랜드 수식어를 보존하고 윌리엄 페어와 동일시하지 않음"}
           ]
         },
         {
@@ -21,8 +21,8 @@
           "kind": "variants",
           "basis": "사과의 일반명과 껍질색이 명시된 표기. 풋빛과 붉은빛을 구분한다.",
           "notes": [
-            {"id": "apple", "name": "사과", "color": "#A7B950", "grain": 0.18},
-            {"id": "red-apple", "name": "빨간 사과", "color": "#D35348", "grain": 0.16}
+            {"id": "apple", "name": "사과", "color": "#95BD45", "grain": 0.18},
+            {"id": "red-apple", "name": "빨간 사과", "color": "#CF4439", "grain": 0.16}
           ]
         },
         {
@@ -31,7 +31,7 @@
           "kind": "browse",
           "basis": "노란 과실을 연상시키는 금색. 배나 사과에 포함하지 않는다.",
           "notes": [
-            {"id": "quince", "name": "퀸스", "color": "#DAB543", "grain": 0.18}
+            {"id": "quince", "name": "퀸스", "color": "#DDB83D", "grain": 0.18}
           ]
         },
         {
@@ -49,9 +49,9 @@
           "kind": "variants",
           "basis": "생과일 표기를 분류하고 리큐어는 음료로 구분한다. 진홍의 농도를 달리한다.",
           "notes": [
-            {"id": "cherry", "name": "체리", "color": "#BD3554", "grain": 0.16, "aliases": ["Cherry"]},
-            {"id": "black-cherry", "name": "블랙 체리", "color": "#712E48", "grain": 0.17},
-            {"id": "sour-cherry", "name": "사워 체리", "color": "#DA4054", "grain": 0.16}
+            {"id": "cherry", "name": "체리", "color": "#BA294E", "grain": 0.16, "aliases": ["Cherry"]},
+            {"id": "black-cherry", "name": "블랙 체리", "color": "#69243F", "grain": 0.17},
+            {"id": "sour-cherry", "name": "사워 체리", "color": "#E24454", "grain": 0.16}
           ]
         },
         {
@@ -61,7 +61,7 @@
           "basis": "과육에서 따온 연한 주황과 자두 껍질의 보랏빛을 사용한다.",
           "notes": [
             {"id": "peach", "name": "복숭아", "color": "#F4A187", "grain": 0.13, "aliases": ["피치"]},
-            {"id": "apricot", "name": "살구", "color": "#E89155", "grain": 0.13},
+            {"id": "apricot", "name": "살구", "color": "#F49A50", "grain": 0.13},
             {"id": "plum", "name": "자두", "color": "#87466E", "grain": 0.17}
           ]
         },
@@ -71,8 +71,8 @@
           "kind": "variants",
           "basis": "열매 표기만 묶는다. 카시스 잎은 제외하고 자주색을 쓴다.",
           "notes": [
-            {"id": "blackcurrant", "name": "블랙커런트", "color": "#693B62", "grain": 0.17, "aliases": ["블랙 커런트"], "review": "카시스와의 명칭 중복은 상품 출처 대조 전까지 보류"},
-            {"id": "cassis", "name": "카시스", "color": "#7C456C", "grain": 0.17, "review": "블랙커런트와 별도 표기로 유지"}
+            {"id": "blackcurrant", "name": "블랙커런트", "color": "#803565", "grain": 0.17, "aliases": ["블랙 커런트"], "review": "카시스와의 명칭 중복은 상품 출처 대조 전까지 보류"},
+            {"id": "cassis", "name": "카시스", "color": "#724171", "grain": 0.17, "review": "블랙커런트와 별도 표기로 유지"}
           ]
         },
         {
@@ -81,9 +81,9 @@
           "kind": "browse",
           "basis": "열매 이름으로 찾기 위한 묶음. 각각의 껍질색을 참고한다.",
           "notes": [
-            {"id": "blackberry", "name": "블랙베리", "color": "#573550", "grain": 0.17},
-            {"id": "raspberry", "name": "산딸기", "color": "#D75475", "grain": 0.16},
-            {"id": "wild-strawberry", "name": "와일드 스트로베리", "color": "#E86064", "grain": 0.16}
+            {"id": "blackberry", "name": "블랙베리", "color": "#503453", "grain": 0.17},
+            {"id": "raspberry", "name": "산딸기", "color": "#D74A73", "grain": 0.16},
+            {"id": "wild-strawberry", "name": "와일드 스트로베리", "color": "#ED6063", "grain": 0.16}
           ]
         },
         {
@@ -93,11 +93,11 @@
           "basis": "과육과 껍질의 대표 색을 구분한다. 코코넛은 과육의 유백색을 쓴다.",
           "notes": [
             {"id": "pineapple", "name": "파인애플", "color": "#E9B833", "grain": 0.13},
-            {"id": "green-mango", "name": "그린 망고", "color": "#9CBE55", "grain": 0.18},
-            {"id": "papaya", "name": "파파야", "color": "#E88242", "grain": 0.16},
-            {"id": "lychee", "name": "리치", "color": "#EE9E9C", "grain": 0.13},
-            {"id": "sapodilla", "name": "사포딜라", "color": "#B97F49", "grain": 0.12},
-            {"id": "coconut", "name": "코코넛", "color": "#E6DCC0", "grain": 0.10, "aliases": ["Coconut"]}
+            {"id": "green-mango", "name": "그린 망고", "color": "#90B950", "grain": 0.18},
+            {"id": "papaya", "name": "파파야", "color": "#EF803D", "grain": 0.16},
+            {"id": "lychee", "name": "리치", "color": "#F39BA6", "grain": 0.13},
+            {"id": "sapodilla", "name": "사포딜라", "color": "#BA824D", "grain": 0.12},
+            {"id": "coconut", "name": "코코넛", "color": "#ECE1C8", "grain": 0.10, "aliases": ["Coconut"]}
           ]
         },
         {
@@ -106,7 +106,7 @@
           "kind": "browse",
           "basis": "잘 익은 과실의 짙은 주황색.",
           "notes": [
-            {"id": "persimmon", "name": "감", "color": "#DD783A", "grain": 0.16}
+            {"id": "persimmon", "name": "감", "color": "#DF7730", "grain": 0.16}
           ]
         },
         {
@@ -115,7 +115,7 @@
           "kind": "browse",
           "basis": "붉은 과립을 기준으로 한 짙은 루비색.",
           "notes": [
-            {"id": "pomegranate", "name": "석류", "color": "#B9394D", "grain": 0.16}
+            {"id": "pomegranate", "name": "석류", "color": "#B42C45", "grain": 0.16}
           ]
         },
         {
@@ -124,7 +124,7 @@
           "kind": "browse",
           "basis": "가공된 과일이라는 표현을 보존하고 짙은 꿀빛을 쓴다.",
           "notes": [
-            {"id": "dried-fruit", "name": "말린 과일", "color": "#B27940", "grain": 0.20}
+            {"id": "dried-fruit", "name": "말린 과일", "color": "#AF6951", "grain": 0.20}
           ]
         }
       ]
@@ -139,8 +139,8 @@
           "kind": "variants",
           "basis": "만다린에 산지 표기가 붙으면 원문을 유지하고 주황색을 조금 조절한다.",
           "notes": [
-            {"id": "mandarin", "name": "만다린", "color": "#E78E43", "grain": 0.16, "aliases": ["Mandarin"]},
-            {"id": "italian-mandarin", "name": "이탈리안 만다린", "color": "#EF993C", "grain": 0.16}
+            {"id": "mandarin", "name": "만다린", "color": "#F3A14D", "grain": 0.16, "aliases": ["Mandarin"]},
+            {"id": "italian-mandarin", "name": "이탈리안 만다린", "color": "#FCA853", "grain": 0.16}
           ]
         },
         {
@@ -150,8 +150,8 @@
           "basis": "과일로 표현된 오렌지만 묶는다. 과피색에 붉은 기와 깊이를 달리한다.",
           "notes": [
             {"id": "orange", "name": "오렌지", "color": "#F4912A", "grain": 0.16, "aliases": ["Orange"]},
-            {"id": "blood-orange", "name": "블러드 오렌지", "color": "#E46543", "grain": 0.13},
-            {"id": "bitter-orange", "name": "비터 오렌지", "color": "#CE7627", "grain": 0.16}
+            {"id": "blood-orange", "name": "블러드 오렌지", "color": "#E45739", "grain": 0.13},
+            {"id": "bitter-orange", "name": "비터 오렌지", "color": "#D96C25", "grain": 0.16}
           ]
         },
         {
@@ -160,10 +160,10 @@
           "kind": "browse",
           "basis": "노랑과 황록의 산뜻한 과피 이미지. 세부 과일명은 구별한다.",
           "notes": [
-            {"id": "lemon", "name": "레몬", "color": "#EBC633", "grain": 0.13, "aliases": ["Lemon"]},
-            {"id": "citron", "name": "시트론", "color": "#E4CE50", "grain": 0.13},
-            {"id": "yuzu", "name": "유자", "color": "#EAB535", "grain": 0.13},
-            {"id": "lime", "name": "라임", "color": "#A6CB44", "grain": 0.18}
+            {"id": "lemon", "name": "레몬", "color": "#F6DD45", "grain": 0.13, "aliases": ["Lemon"]},
+            {"id": "citron", "name": "시트론", "color": "#E2CC47", "grain": 0.13},
+            {"id": "yuzu", "name": "유자", "color": "#F2B828", "grain": 0.13},
+            {"id": "lime", "name": "라임", "color": "#A0CB3D", "grain": 0.18}
           ]
         },
         {
@@ -172,8 +172,8 @@
           "kind": "browse",
           "basis": "개별 과일명을 유지하고 껍질이나 과육에서 색을 고른다.",
           "notes": [
-            {"id": "bergamot", "name": "베르가못", "color": "#B9BA56", "grain": 0.18, "aliases": ["베르가모트", "Bergamot"]},
-            {"id": "grapefruit", "name": "그레이프프루트", "color": "#EE8569", "grain": 0.13, "aliases": ["자몽"]}
+            {"id": "bergamot", "name": "베르가못", "color": "#B9C66A", "grain": 0.18, "aliases": ["베르가모트", "Bergamot"]},
+            {"id": "grapefruit", "name": "그레이프프루트", "color": "#F47E70", "grain": 0.13, "aliases": ["자몽"]}
           ]
         }
       ]
@@ -188,13 +188,13 @@
           "kind": "variants",
           "basis": "장미 이름과 장미 어코드를 모으고 산지·품종·어코드는 별도 표기로 둔다. 분홍에서 진홍으로 변주한다.",
           "notes": [
-            {"id": "rose", "name": "로즈", "color": "#E58593", "grain": 0.12, "aliases": ["장미", "Rose"]},
-            {"id": "grasse-rose", "name": "그라스 로즈", "color": "#ED98A4", "grain": 0.12},
-            {"id": "centifolia-rose", "name": "센티폴리아 로즈", "color": "#E67E9A", "grain": 0.12},
-            {"id": "damask-rose", "name": "다마스크 로즈", "color": "#B44256", "grain": 0.14, "aliases": ["다마스크 장미"]},
-            {"id": "turkish-rose", "name": "터키쉬 로즈", "color": "#CE596F", "grain": 0.14, "aliases": ["터키시 로즈"]},
-            {"id": "bulgarian-rose", "name": "불가리안 로즈", "color": "#C64C66", "grain": 0.14},
-            {"id": "red-rose-accord", "name": "레드 로즈 어코드", "color": "#AC364B", "grain": 0.14, "review": "어코드 표기를 유지하고 특정 품종으로 해석하지 않음"}
+            {"id": "rose", "name": "로즈", "color": "#DF8499", "grain": 0.12, "aliases": ["장미", "Rose"]},
+            {"id": "grasse-rose", "name": "그라스 로즈", "color": "#EF9CA5", "grain": 0.12},
+            {"id": "centifolia-rose", "name": "센티폴리아 로즈", "color": "#E56E98", "grain": 0.12},
+            {"id": "damask-rose", "name": "다마스크 로즈", "color": "#B83E5C", "grain": 0.14, "aliases": ["다마스크 장미"]},
+            {"id": "turkish-rose", "name": "터키쉬 로즈", "color": "#B13F58", "grain": 0.14, "aliases": ["터키시 로즈"]},
+            {"id": "bulgarian-rose", "name": "불가리안 로즈", "color": "#C04471", "grain": 0.14},
+            {"id": "red-rose-accord", "name": "레드 로즈 어코드", "color": "#A92C43", "grain": 0.14, "review": "어코드 표기를 유지하고 특정 품종으로 해석하지 않음"}
           ]
         },
         {
@@ -203,10 +203,10 @@
           "kind": "variants",
           "basis": "기본 이름과 세부 표기를 분리하고 따뜻한 흰 꽃 색을 공유한다.",
           "notes": [
-            {"id": "jasmine", "name": "자스민", "color": "#ECE1C5", "grain": 0.09, "aliases": ["재스민", "Jasmine"]},
-            {"id": "jasmine-grandiflorum", "name": "자스민 그랜디플로럼", "color": "#EAD7AD", "grain": 0.09, "aliases": ["재스민 그랜디플로럼"]},
-            {"id": "jasmine-sambac", "name": "자스민 삼박", "color": "#E8E4C4", "grain": 0.09, "aliases": ["재스민 삼박"]},
-            {"id": "star-jasmine", "name": "스타 자스민", "color": "#DFE7C6", "grain": 0.09, "aliases": ["스타 재스민"], "review": "이름상 검색 그룹에만 포함하고 동일 식물로 단정하지 않음"}
+            {"id": "jasmine", "name": "자스민", "color": "#F9F4EB", "grain": 0.09, "aliases": ["재스민", "Jasmine"]},
+            {"id": "jasmine-grandiflorum", "name": "자스민 그랜디플로럼", "color": "#EBCF94", "grain": 0.09, "aliases": ["재스민 그랜디플로럼"]},
+            {"id": "jasmine-sambac", "name": "자스민 삼박", "color": "#F9EDCF", "grain": 0.09, "aliases": ["재스민 삼박"]},
+            {"id": "star-jasmine", "name": "스타 자스민", "color": "#DDEACF", "grain": 0.09, "aliases": ["스타 재스민"], "review": "이름상 검색 그룹에만 포함하고 동일 식물로 단정하지 않음"}
           ]
         },
         {
@@ -215,10 +215,10 @@
           "kind": "variants",
           "basis": "꽃 또는 꽃에서 연상한 이름을 모은다. 열매보다 밝고 옅은 살구색을 쓴다.",
           "notes": [
-            {"id": "orange-blossom", "name": "오렌지 블라썸", "color": "#F3BD85", "grain": 0.12, "aliases": ["오렌지꽃", "오렌지 블로섬"]},
-            {"id": "tunisian-orange-blossom", "name": "튀니지산 오렌지 블라썸", "color": "#EDAF75", "grain": 0.12},
-            {"id": "tangerine-blossom", "name": "귤 꽃", "color": "#F3CF95", "grain": 0.12},
-            {"id": "neroli", "name": "네롤리", "color": "#E0C781", "grain": 0.12, "review": "오렌지 블라썸과 별도 원료명 유지"}
+            {"id": "orange-blossom", "name": "오렌지 블라썸", "color": "#F6D4BC", "grain": 0.12, "aliases": ["오렌지꽃", "오렌지 블로섬"]},
+            {"id": "tunisian-orange-blossom", "name": "튀니지산 오렌지 블라썸", "color": "#F0B887", "grain": 0.12},
+            {"id": "tangerine-blossom", "name": "귤 꽃", "color": "#F9CE89", "grain": 0.12},
+            {"id": "neroli", "name": "네롤리", "color": "#D4E2A9", "grain": 0.12, "review": "오렌지 블라썸과 별도 원료명 유지"}
           ]
         },
         {
@@ -227,11 +227,11 @@
           "kind": "browse",
           "basis": "흰 꽃의 시각적 인상으로 탐색한다. 따뜻한 아이보리와 차가운 연녹색을 구분한다.",
           "notes": [
-            {"id": "gardenia", "name": "가드니아", "color": "#ECE5CF", "grain": 0.09, "aliases": ["치자꽃"]},
-            {"id": "tuberose", "name": "튜베로즈", "color": "#E5CDAF", "grain": 0.09, "aliases": ["튜버로즈"]},
-            {"id": "lily-of-the-valley", "name": "은방울꽃", "color": "#CFE0BD", "grain": 0.09},
-            {"id": "casablanca-lily", "name": "카사블랑카 릴리", "color": "#ECE6B9", "grain": 0.09},
-            {"id": "pittosporum", "name": "피토스포룸", "color": "#E0DDAC", "grain": 0.09}
+            {"id": "gardenia", "name": "가드니아", "color": "#F2E0B1", "grain": 0.09, "aliases": ["치자꽃"]},
+            {"id": "tuberose", "name": "튜베로즈", "color": "#FFDBE2", "grain": 0.09, "aliases": ["튜버로즈"]},
+            {"id": "lily-of-the-valley", "name": "은방울꽃", "color": "#C6DFB5", "grain": 0.09},
+            {"id": "casablanca-lily", "name": "카사블랑카 릴리", "color": "#F2EABE", "grain": 0.09},
+            {"id": "pittosporum", "name": "피토스포룸", "color": "#E8CE8F", "grain": 0.09}
           ]
         },
         {
@@ -240,12 +240,12 @@
           "kind": "browse",
           "basis": "부드러운 분홍과 산호색을 중심으로 한 꽃 이미지. 장미 표기와 분리한다.",
           "notes": [
-            {"id": "peony", "name": "피오니", "color": "#EFA0AF", "grain": 0.12, "aliases": ["작약"]},
-            {"id": "tulip", "name": "튤립", "color": "#E97C86", "grain": 0.12},
-            {"id": "sweet-pea", "name": "스윗 피", "color": "#E2A1BD", "grain": 0.12, "aliases": ["스위트 피"]},
-            {"id": "magnolia", "name": "매그놀리아", "color": "#E6C3C5", "grain": 0.15, "aliases": ["목련"]},
-            {"id": "lotus", "name": "로터스", "color": "#D89FB6", "grain": 0.15, "aliases": ["연꽃"]},
-            {"id": "cyclamen", "name": "시클라멘", "color": "#D47AA0", "grain": 0.15}
+            {"id": "peony", "name": "피오니", "color": "#F2B1C5", "grain": 0.12, "aliases": ["작약"]},
+            {"id": "tulip", "name": "튤립", "color": "#ED777B", "grain": 0.12},
+            {"id": "sweet-pea", "name": "스윗 피", "color": "#E4B8EA", "grain": 0.12, "aliases": ["스위트 피"]},
+            {"id": "magnolia", "name": "매그놀리아", "color": "#E9C2CF", "grain": 0.15, "aliases": ["목련"]},
+            {"id": "lotus", "name": "로터스", "color": "#D797B2", "grain": 0.15, "aliases": ["연꽃"]},
+            {"id": "cyclamen", "name": "시클라멘", "color": "#D06498", "grain": 0.15}
           ]
         },
         {
@@ -254,9 +254,9 @@
           "kind": "browse",
           "basis": "짙은 꽃잎의 붉은색을 강조한다.",
           "notes": [
-            {"id": "geranium", "name": "제라늄", "color": "#C95660", "grain": 0.14},
-            {"id": "scarlet-poppy", "name": "스칼렛 포피", "color": "#C63D39", "grain": 0.14},
-            {"id": "rangoon-creeper", "name": "랑군 크리퍼", "color": "#DF6E88", "grain": 0.12}
+            {"id": "geranium", "name": "제라늄", "color": "#D33751", "grain": 0.14},
+            {"id": "scarlet-poppy", "name": "스칼렛 포피", "color": "#C83430", "grain": 0.14},
+            {"id": "rangoon-creeper", "name": "랑군 크리퍼", "color": "#DD5B7B", "grain": 0.12}
           ]
         },
         {
@@ -265,12 +265,12 @@
           "kind": "browse",
           "basis": "노랑·금색 꽃의 시각적 인상에 따라 채도를 달리한다.",
           "notes": [
-            {"id": "ylang-ylang", "name": "일랑일랑", "color": "#E3B343", "grain": 0.16},
-            {"id": "mimosa", "name": "미모사", "color": "#EACB55", "grain": 0.16},
-            {"id": "freesia", "name": "프리지아", "color": "#E7C46C", "grain": 0.16, "aliases": ["Freesia"]},
-            {"id": "marigold", "name": "아프리칸 마리골드", "color": "#D99231", "grain": 0.16},
-            {"id": "honeysuckle", "name": "허니서클", "color": "#E6CD8B", "grain": 0.16},
-            {"id": "chamomile", "name": "카모마일", "color": "#E2D396", "grain": 0.16, "aliases": ["캐모마일"]}
+            {"id": "ylang-ylang", "name": "일랑일랑", "color": "#E8BE29", "grain": 0.16},
+            {"id": "mimosa", "name": "미모사", "color": "#F6DD68", "grain": 0.16},
+            {"id": "freesia", "name": "프리지아", "color": "#F1DA88", "grain": 0.16, "aliases": ["Freesia"]},
+            {"id": "marigold", "name": "아프리칸 마리골드", "color": "#E38A24", "grain": 0.16},
+            {"id": "honeysuckle", "name": "허니서클", "color": "#EDCA89", "grain": 0.16},
+            {"id": "chamomile", "name": "카모마일", "color": "#E8D99C", "grain": 0.16, "aliases": ["캐모마일"]}
           ]
         },
         {
@@ -279,7 +279,7 @@
           "kind": "browse",
           "basis": "초기 머르 앤 통카 시안의 연보라색을 보존한다.",
           "notes": [
-            {"id": "lavender", "name": "라벤더", "color": "#AB94D0", "grain": 0.08, "aliases": ["Lavender"]}
+            {"id": "lavender", "name": "라벤더", "color": "#9384CA", "grain": 0.08, "aliases": ["Lavender"]}
           ]
         },
         {
@@ -288,13 +288,13 @@
           "kind": "browse",
           "basis": "꽃 이름별로 연보라·자주·청보라의 차이를 둔다.",
           "notes": [
-            {"id": "iris", "name": "아이리스", "color": "#9982B2", "grain": 0.15, "aliases": ["Iris"]},
-            {"id": "violet", "name": "바이올렛", "color": "#8462AA", "grain": 0.15, "aliases": ["제비꽃"]},
-            {"id": "orchid", "name": "오키드", "color": "#B174AD", "grain": 0.15},
-            {"id": "heliotrope", "name": "헬리오트로프", "color": "#A787BF", "grain": 0.15},
-            {"id": "white-lilac", "name": "화이트 라일락", "color": "#D0C3DE", "grain": 0.15},
-            {"id": "hyacinth", "name": "히아신스", "color": "#9394CF", "grain": 0.15},
-            {"id": "bluebell", "name": "블루벨", "color": "#758ACB", "grain": 0.15}
+            {"id": "iris", "name": "아이리스", "color": "#ABA0C2", "grain": 0.15, "aliases": ["Iris"]},
+            {"id": "violet", "name": "바이올렛", "color": "#8056A2", "grain": 0.15, "aliases": ["제비꽃"]},
+            {"id": "orchid", "name": "오키드", "color": "#AB65A6", "grain": 0.15},
+            {"id": "heliotrope", "name": "헬리오트로프", "color": "#AC8AC8", "grain": 0.15},
+            {"id": "white-lilac", "name": "화이트 라일락", "color": "#D6CBE7", "grain": 0.15},
+            {"id": "hyacinth", "name": "히아신스", "color": "#8A91D5", "grain": 0.15},
+            {"id": "bluebell", "name": "블루벨", "color": "#687FCA", "grain": 0.15}
           ]
         },
         {
@@ -303,8 +303,8 @@
           "kind": "browse",
           "basis": "바닐라와 토바코의 꽃을 각각의 다른 부위에서 분리한다. 부드러운 꽃빛을 쓴다.",
           "notes": [
-            {"id": "vanilla-blossom", "name": "바닐라 꽃", "color": "#F1D9A1", "grain": 0.10},
-            {"id": "tobacco-blossom", "name": "토바코 꽃", "color": "#D79D89", "grain": 0.15}
+            {"id": "vanilla-blossom", "name": "바닐라 꽃", "color": "#F4DDA8", "grain": 0.10},
+            {"id": "tobacco-blossom", "name": "토바코 꽃", "color": "#D49A8C", "grain": 0.15}
           ]
         }
       ]
@@ -319,7 +319,7 @@
           "kind": "browse",
           "basis": "무화과 열매 및 나무와 따로 두고 밝은 잎의 색을 쓴다.",
           "notes": [
-            {"id": "fig-leaf", "name": "무화과 잎", "color": "#9FBA5B", "grain": 0.25}
+            {"id": "fig-leaf", "name": "무화과 잎", "color": "#A5C25A", "grain": 0.25}
           ]
         },
         {
@@ -328,9 +328,9 @@
           "kind": "browse",
           "basis": "과일명에 잎이 명시된 표기. 열매와 분리하고 녹색으로 표현한다.",
           "notes": [
-            {"id": "mandarin-leaf", "name": "만다린 잎", "color": "#8DB052", "grain": 0.25},
-            {"id": "cassis-leaf", "name": "카시스 잎", "color": "#628C54", "grain": 0.25},
-            {"id": "petitgrain", "name": "페티그레인", "color": "#83A165", "grain": 0.25, "review": "잎·가지 느낌으로 배치한 검색용 그룹"}
+            {"id": "mandarin-leaf", "name": "만다린 잎", "color": "#95B344", "grain": 0.25},
+            {"id": "cassis-leaf", "name": "카시스 잎", "color": "#587D4F", "grain": 0.25},
+            {"id": "petitgrain", "name": "페티그레인", "color": "#86A75A", "grain": 0.25, "review": "잎·가지 느낌으로 배치한 검색용 그룹"}
           ]
         },
         {
@@ -339,8 +339,8 @@
           "kind": "browse",
           "basis": "잎·솔잎이 명시된 이름을 보존하고 녹색의 깊이를 달리한다.",
           "notes": [
-            {"id": "violet-leaf", "name": "바이올렛 잎", "color": "#658D73", "grain": 0.25},
-            {"id": "pine-needle", "name": "솔잎", "color": "#3D715C", "grain": 0.32},
+            {"id": "violet-leaf", "name": "바이올렛 잎", "color": "#618E7D", "grain": 0.25},
+            {"id": "pine-needle", "name": "솔잎", "color": "#306452", "grain": 0.32},
             {"id": "bay-leaf", "name": "월계수 잎", "color": "#6A864A", "grain": 0.28}
           ]
         },
@@ -350,8 +350,8 @@
           "kind": "variants",
           "basis": "세이지 세부 명칭을 남기고 회녹색을 쓴다.",
           "notes": [
-            {"id": "sage", "name": "세이지", "color": "#739876", "grain": 0.28, "aliases": ["Sage"]},
-            {"id": "clary-sage", "name": "클라리 세이지", "color": "#8FA88A", "grain": 0.28}
+            {"id": "sage", "name": "세이지", "color": "#729C83", "grain": 0.28, "aliases": ["Sage"]},
+            {"id": "clary-sage", "name": "클라리 세이지", "color": "#9FAB91", "grain": 0.28}
           ]
         },
         {
@@ -360,12 +360,12 @@
           "kind": "browse",
           "basis": "허브로 연상되는 이름을 모아 신선한 잎과 말린 잎의 녹색을 구분한다.",
           "notes": [
-            {"id": "basil", "name": "바질", "color": "#68A44B", "grain": 0.25, "aliases": ["Basil"]},
-            {"id": "thyme", "name": "타임", "color": "#648858", "grain": 0.28},
-            {"id": "rosemary", "name": "로즈마리", "color": "#54816E", "grain": 0.28},
-            {"id": "verbena", "name": "버베나", "color": "#ABC65B", "grain": 0.18},
-            {"id": "angelica", "name": "안젤리카", "color": "#92AB72", "grain": 0.28},
-            {"id": "myrtle", "name": "머틀", "color": "#467B66", "grain": 0.28},
+            {"id": "basil", "name": "바질", "color": "#62A43E", "grain": 0.25, "aliases": ["Basil"]},
+            {"id": "thyme", "name": "타임", "color": "#63844D", "grain": 0.28},
+            {"id": "rosemary", "name": "로즈마리", "color": "#47816E", "grain": 0.28},
+            {"id": "verbena", "name": "버베나", "color": "#B1CA57", "grain": 0.18},
+            {"id": "angelica", "name": "안젤리카", "color": "#A6B87E", "grain": 0.28},
+            {"id": "myrtle", "name": "머틀", "color": "#24755B", "grain": 0.28},
             {"id": "buchu", "name": "부쿠", "color": "#849853", "grain": 0.28, "review": "원자료의 부위나 추출물 정보가 없어 원문 유지"}
           ]
         },
@@ -375,9 +375,9 @@
           "kind": "browse",
           "basis": "풀·줄기·마른 풀의 이미지를 구별한다.",
           "notes": [
-            {"id": "hay", "name": "건초", "color": "#B6A360", "grain": 0.4},
-            {"id": "cattail", "name": "부들", "color": "#A39156", "grain": 0.4},
-            {"id": "papyrus", "name": "파피루스", "color": "#B6AB72", "grain": 0.17}
+            {"id": "hay", "name": "건초", "color": "#C2A859", "grain": 0.4},
+            {"id": "cattail", "name": "부들", "color": "#9B854C", "grain": 0.4},
+            {"id": "papyrus", "name": "파피루스", "color": "#C1B681", "grain": 0.17}
           ]
         },
         {
@@ -386,9 +386,9 @@
           "kind": "browse",
           "basis": "식재료 이름의 줄기·열매·뿌리 이미지를 참고한다.",
           "notes": [
-            {"id": "rhubarb", "name": "루바브", "color": "#CA6570", "grain": 0.16},
-            {"id": "tomato", "name": "토마토", "color": "#D75842", "grain": 0.16},
-            {"id": "carrot", "name": "당근", "color": "#E78D4C", "grain": 0.28}
+            {"id": "rhubarb", "name": "루바브", "color": "#D36174", "grain": 0.16},
+            {"id": "tomato", "name": "토마토", "color": "#E05238", "grain": 0.16},
+            {"id": "carrot", "name": "당근", "color": "#F2782A", "grain": 0.28}
           ]
         }
       ]
@@ -403,7 +403,7 @@
           "kind": "browse",
           "basis": "무화과 열매 및 잎과 분리해 어두운 청록으로 표현한다.",
           "notes": [
-            {"id": "fig-wood", "name": "무화과 나무", "color": "#497563", "grain": 0.32}
+            {"id": "fig-wood", "name": "무화과 나무", "color": "#537763", "grain": 0.32}
           ]
         },
         {
@@ -412,7 +412,7 @@
           "kind": "variants",
           "basis": "오크와 로스팅된 오크는 가공 표기를 구분한다. 짙은 목재색을 쓴다.",
           "notes": [
-            {"id": "oak", "name": "오크", "color": "#997044", "grain": 0.38, "aliases": ["Oak"]},
+            {"id": "oak", "name": "오크", "color": "#957C51", "grain": 0.38, "aliases": ["Oak"]},
             {"id": "roasted-oak", "name": "로스티드 오크", "color": "#603624", "grain": 0.46}
           ]
         },
@@ -422,8 +422,8 @@
           "kind": "variants",
           "basis": "산지 표기가 있는 경우 살리고 밝은 목재색을 변주한다.",
           "notes": [
-            {"id": "sandalwood", "name": "샌달우드", "color": "#C29D78", "grain": 0.17, "aliases": ["샌들우드", "Sandalwood"]},
-            {"id": "mysore-sandalwood", "name": "마이소르 샌달우드", "color": "#B98B62", "grain": 0.17}
+            {"id": "sandalwood", "name": "샌달우드", "color": "#C6A179", "grain": 0.17, "aliases": ["샌들우드", "Sandalwood"]},
+            {"id": "mysore-sandalwood", "name": "마이소르 샌달우드", "color": "#B88557", "grain": 0.17}
           ]
         },
         {
@@ -432,11 +432,11 @@
           "kind": "browse",
           "basis": "나무 이름에 따라 밝은 수피부터 어두운 목재까지 구별한다.",
           "notes": [
-            {"id": "cedarwood", "name": "시더우드", "color": "#93623E", "grain": 0.38, "aliases": ["시더 우드", "Cedarwood"]},
-            {"id": "guaiac", "name": "과이악우드", "color": "#805139", "grain": 0.38},
-            {"id": "rosewood", "name": "로즈우드", "color": "#985747", "grain": 0.28},
-            {"id": "birch", "name": "자작나무", "color": "#C6B99C", "grain": 0.17},
-            {"id": "oud", "name": "오드", "color": "#563528", "grain": 0.46, "review": "오드 표기는 향수 농도 문구와 분리하고 노트 배열에서만 사용"}
+            {"id": "cedarwood", "name": "시더우드", "color": "#885638", "grain": 0.38, "aliases": ["시더 우드", "Cedarwood"]},
+            {"id": "guaiac", "name": "과이악우드", "color": "#724533", "grain": 0.38},
+            {"id": "rosewood", "name": "로즈우드", "color": "#9E5545", "grain": 0.28},
+            {"id": "birch", "name": "자작나무", "color": "#CEBD9F", "grain": 0.17},
+            {"id": "oud", "name": "오드", "color": "#4C2F27", "grain": 0.46, "review": "오드 표기는 향수 농도 문구와 분리하고 노트 배열에서만 사용"}
           ]
         },
         {
@@ -445,10 +445,10 @@
           "kind": "browse",
           "basis": "우드가 붙은 향 표현을 묶되 특정 나무 한 종으로 추정하지 않는다.",
           "notes": [
-            {"id": "akigalawood", "name": "아키갈라우드", "color": "#86583F", "grain": 0.38},
-            {"id": "cashmere-wood", "name": "캐시미어 우드", "color": "#BDA58F", "grain": 0.17},
-            {"id": "amberwood", "name": "앰버우드", "color": "#AE7144", "grain": 0.28, "aliases": ["앰버 우드"]},
-            {"id": "orriswood", "name": "오리스우드", "color": "#AF9589", "grain": 0.17, "review": "아이리스와 동일한 표기로 통합하지 않음"}
+            {"id": "akigalawood", "name": "아키갈라우드", "color": "#854C38", "grain": 0.38},
+            {"id": "cashmere-wood", "name": "캐시미어 우드", "color": "#CDAB82", "grain": 0.17},
+            {"id": "amberwood", "name": "앰버우드", "color": "#AB6A3F", "grain": 0.28, "aliases": ["앰버 우드"]},
+            {"id": "orriswood", "name": "오리스우드", "color": "#B69691", "grain": 0.17, "review": "아이리스와 동일한 표기로 통합하지 않음"}
           ]
         },
         {
@@ -457,9 +457,9 @@
           "kind": "browse",
           "basis": "나무·관목 이름의 깊은 녹색을 기준으로 둔다.",
           "notes": [
-            {"id": "cypress", "name": "사이프러스", "color": "#356951", "grain": 0.32},
-            {"id": "juniper", "name": "주니퍼", "color": "#46796B", "grain": 0.32, "review": "주니퍼 베리와 부위 구분을 유지"},
-            {"id": "lentisk", "name": "렌티스크", "color": "#617D51", "grain": 0.28}
+            {"id": "cypress", "name": "사이프러스", "color": "#236247", "grain": 0.32},
+            {"id": "juniper", "name": "주니퍼", "color": "#3D756B", "grain": 0.32, "review": "주니퍼 베리와 부위 구분을 유지"},
+            {"id": "lentisk", "name": "렌티스크", "color": "#3F6D51", "grain": 0.28}
           ]
         },
         {
@@ -468,9 +468,9 @@
           "kind": "browse",
           "basis": "흙빛과 뿌리색을 연상하는 편집상 묶음이다.",
           "notes": [
-            {"id": "patchouli", "name": "파출리", "color": "#808343", "grain": 0.4, "aliases": ["패출리", "Patchouli"]},
-            {"id": "vetiver", "name": "베티버", "color": "#747342", "grain": 0.4, "aliases": ["Vetiver"]},
-            {"id": "truffle", "name": "트러플", "color": "#574239", "grain": 0.46}
+            {"id": "patchouli", "name": "파출리", "color": "#736454", "grain": 0.4, "aliases": ["패출리", "Patchouli"]},
+            {"id": "vetiver", "name": "베티버", "color": "#63734D", "grain": 0.4, "aliases": ["Vetiver"]},
+            {"id": "truffle", "name": "트러플", "color": "#51413A", "grain": 0.46}
           ]
         },
         {
@@ -479,7 +479,7 @@
           "kind": "browse",
           "basis": "이끼 표현만 모은다. 오크모스를 오크 목재와 구분한다.",
           "notes": [
-            {"id": "moss", "name": "모스", "color": "#68783D", "grain": 0.4, "aliases": ["이끼"]},
+            {"id": "moss", "name": "모스", "color": "#748746", "grain": 0.4, "aliases": ["이끼"]},
             {"id": "oakmoss", "name": "오크모스", "color": "#535F38", "grain": 0.4}
           ]
         }
@@ -495,10 +495,10 @@
           "kind": "browse",
           "basis": "페퍼라는 표기 안에서 색 또는 수식어를 보존한다. 붉은빛과 흑회색을 구분한다.",
           "notes": [
-            {"id": "pepper-black", "name": "블랙 페퍼", "color": "#514956", "grain": 0.45, "aliases": ["블랙페퍼"]},
-            {"id": "pepper-pink", "name": "핑크 페퍼", "color": "#D96577", "grain": 0.31},
-            {"id": "pepper-sichuan", "name": "쓰촨 페퍼", "color": "#C74C39", "grain": 0.31},
-            {"id": "pimento", "name": "피멘토", "color": "#B5533F", "grain": 0.31, "review": "다른 페퍼와 동일한 이름으로 처리하지 않음"}
+            {"id": "pepper-black", "name": "블랙 페퍼", "color": "#494553", "grain": 0.45, "aliases": ["블랙페퍼"]},
+            {"id": "pepper-pink", "name": "핑크 페퍼", "color": "#CE5964", "grain": 0.31},
+            {"id": "pepper-sichuan", "name": "쓰촨 페퍼", "color": "#CC4931", "grain": 0.31},
+            {"id": "pimento", "name": "피멘토", "color": "#BA4A35", "grain": 0.31, "review": "다른 페퍼와 동일한 이름으로 처리하지 않음"}
           ]
         },
         {
@@ -508,13 +508,13 @@
           "basis": "분말과 껍질의 황토·갈색부터 진한 적색까지 식재료의 인상을 따른다.",
           "notes": [
             {"id": "nutmeg", "name": "넛맥", "color": "#AA7046", "grain": 0.28, "aliases": ["육두구"]},
-            {"id": "cinnamon", "name": "시나몬", "color": "#A44F31", "grain": 0.28},
-            {"id": "clove", "name": "클로브", "color": "#73402E", "grain": 0.28, "aliases": ["정향"]},
-            {"id": "ginger", "name": "진저", "color": "#E3A16A", "grain": 0.28, "aliases": ["생강"]},
-            {"id": "cardamom", "name": "카다멈", "color": "#9C9D57", "grain": 0.28},
-            {"id": "coriander", "name": "코리앤더", "color": "#B39A59", "grain": 0.28},
-            {"id": "saffron", "name": "샤프란", "color": "#D87624", "grain": 0.20},
-            {"id": "licorice", "name": "감초", "color": "#6E4A36", "grain": 0.32}
+            {"id": "cinnamon", "name": "시나몬", "color": "#A5482C", "grain": 0.28},
+            {"id": "clove", "name": "클로브", "color": "#582C1D", "grain": 0.28, "aliases": ["정향"]},
+            {"id": "ginger", "name": "진저", "color": "#E1A45B", "grain": 0.28, "aliases": ["생강"]},
+            {"id": "cardamom", "name": "카다멈", "color": "#A3B96D", "grain": 0.28},
+            {"id": "coriander", "name": "코리앤더", "color": "#B69E60", "grain": 0.28},
+            {"id": "saffron", "name": "샤프란", "color": "#C4441B", "grain": 0.20},
+            {"id": "licorice", "name": "감초", "color": "#603C31", "grain": 0.32}
           ]
         },
         {
@@ -523,7 +523,7 @@
           "kind": "browse",
           "basis": "씨앗·베리로 구체화된 이름을 보존한다. 모식물의 기본 표기와 구분한다.",
           "notes": [
-            {"id": "carrot-seed", "name": "당근 씨앗", "color": "#B58B50", "grain": 0.28},
+            {"id": "carrot-seed", "name": "당근 씨앗", "color": "#BF9154", "grain": 0.28},
             {"id": "juniper-berry", "name": "주니퍼 베리", "color": "#697CA6", "grain": 0.32}
           ]
         },
@@ -533,8 +533,8 @@
           "kind": "variants",
           "basis": "원료명과 씨앗 명시 여부를 유지하고 베이지로 변주한다.",
           "notes": [
-            {"id": "ambrette", "name": "암브레트", "color": "#BCAE9A", "grain": 0.14, "review": "암브레트 시드와 중복 여부 확인 필요"},
-            {"id": "ambrette-seed", "name": "암브레트 시드", "color": "#AC9B80", "grain": 0.14, "review": "암브레트와의 통합 보류"}
+            {"id": "ambrette", "name": "암브레트", "color": "#DDB188", "grain": 0.14, "review": "암브레트 시드와 중복 여부 확인 필요"},
+            {"id": "ambrette-seed", "name": "암브레트 시드", "color": "#AE9676", "grain": 0.14, "review": "암브레트와의 통합 보류"}
           ]
         }
       ]
@@ -550,7 +550,7 @@
           "basis": "머르의 일반명과 수식어가 있는 이름을 구분하고 적갈색을 변주한다.",
           "notes": [
             {"id": "myrrh", "name": "머르", "color": "#985A40", "grain": 0.31, "aliases": ["몰약", "Myrrh"]},
-            {"id": "omumbiri-myrrh", "name": "오뭄비리 머르", "color": "#B16D50", "grain": 0.31, "review": "일반 머르와 같은 원료라는 가정 없이 별도 유지"}
+            {"id": "omumbiri-myrrh", "name": "오뭄비리 머르", "color": "#B5684C", "grain": 0.31, "review": "일반 머르와 같은 원료라는 가정 없이 별도 유지"}
           ]
         },
         {
@@ -559,8 +559,8 @@
           "kind": "browse",
           "basis": "태우는 향의 인상을 기준으로 한 묶음. 개별 이름을 보존한다.",
           "notes": [
-            {"id": "incense", "name": "인센스", "color": "#80645C", "grain": 0.34},
-            {"id": "olibanum", "name": "올리바넘", "color": "#B38964", "grain": 0.34}
+            {"id": "incense", "name": "인센스", "color": "#766982", "grain": 0.34},
+            {"id": "olibanum", "name": "올리바넘", "color": "#C2915E", "grain": 0.34}
           ]
         },
         {
@@ -569,14 +569,14 @@
           "kind": "browse",
           "basis": "수액과 발삼의 색을 떠올린 황갈색과 녹색을 쓴다.",
           "notes": [
-            {"id": "labdanum", "name": "랍다넘", "color": "#764638", "grain": 0.34},
-            {"id": "benzoin", "name": "벤조인", "color": "#B37847", "grain": 0.34},
-            {"id": "styrax", "name": "스티락스", "color": "#865044", "grain": 0.34},
-            {"id": "peru-balsam", "name": "페루 발삼", "color": "#794C36", "grain": 0.34},
-            {"id": "opoponax", "name": "오포포낙스", "color": "#925837", "grain": 0.34},
-            {"id": "elemi", "name": "엘레미", "color": "#C2AF5D", "grain": 0.20},
-            {"id": "fir-resin", "name": "전나무 레진", "color": "#4E7256", "grain": 0.32},
-            {"id": "galbanum", "name": "갈바넘", "color": "#6B8941", "grain": 0.32}
+            {"id": "labdanum", "name": "랍다넘", "color": "#753F30", "grain": 0.34},
+            {"id": "benzoin", "name": "벤조인", "color": "#B86D35", "grain": 0.34},
+            {"id": "styrax", "name": "스티락스", "color": "#884A45", "grain": 0.34},
+            {"id": "peru-balsam", "name": "페루 발삼", "color": "#79310E", "grain": 0.34},
+            {"id": "opoponax", "name": "오포포낙스", "color": "#99562F", "grain": 0.34},
+            {"id": "elemi", "name": "엘레미", "color": "#CEB45F", "grain": 0.20},
+            {"id": "fir-resin", "name": "전나무 레진", "color": "#487652", "grain": 0.32},
+            {"id": "galbanum", "name": "갈바넘", "color": "#7D923B", "grain": 0.32}
           ]
         }
       ]
@@ -591,7 +591,7 @@
           "kind": "variants",
           "basis": "바닐라 꽃은 따로 두고 일반명과 수식어만 크림색으로 연결한다.",
           "notes": [
-            {"id": "vanilla", "name": "바닐라", "color": "#E4BF83", "grain": 0.10, "aliases": ["Vanilla"]},
+            {"id": "vanilla", "name": "바닐라", "color": "#E8B866", "grain": 0.10, "aliases": ["Vanilla"]},
             {"id": "bourbon-vanilla", "name": "버번 바닐라", "color": "#DCAA69", "grain": 0.10}
           ]
         },
@@ -601,7 +601,7 @@
           "kind": "browse",
           "basis": "통카 빈의 띄어쓰기 변형을 통합하고 초기 시안의 자줏빛 갈색을 유지한다.",
           "notes": [
-            {"id": "tonka-bean", "name": "통카 빈", "color": "#4B2233", "grain": 0.13, "aliases": ["통카빈", "Tonka Bean"]}
+            {"id": "tonka-bean", "name": "통카 빈", "color": "#643B32", "grain": 0.13, "aliases": ["통카빈", "Tonka Bean"]}
           ]
         },
         {
@@ -610,8 +610,8 @@
           "kind": "variants",
           "basis": "꿀의 종류는 구분하고 밝은 금색을 공유한다.",
           "notes": [
-            {"id": "honey", "name": "꿀", "color": "#E3B455", "grain": 0.12, "aliases": ["허니", "Honey"]},
-            {"id": "acacia-honey", "name": "아카시아 허니", "color": "#EBC76C", "grain": 0.12}
+            {"id": "honey", "name": "꿀", "color": "#E6AC38", "grain": 0.12, "aliases": ["허니", "Honey"]},
+            {"id": "acacia-honey", "name": "아카시아 허니", "color": "#F1CF76", "grain": 0.12}
           ]
         },
         {
@@ -620,7 +620,7 @@
           "kind": "browse",
           "basis": "꿀과 다른 재료명으로 남기고 밀랍빛을 쓴다.",
           "notes": [
-            {"id": "honeycomb", "name": "벌집", "color": "#C9933B", "grain": 0.12}
+            {"id": "honeycomb", "name": "벌집", "color": "#C48B32", "grain": 0.12}
           ]
         },
         {
@@ -629,8 +629,8 @@
           "kind": "variants",
           "basis": "아몬드 수식어를 살리고 옅은 갈색에서 살짝 변주한다.",
           "notes": [
-            {"id": "almond", "name": "아몬드", "color": "#D1A47A", "grain": 0.28},
-            {"id": "bitter-almond", "name": "비터 아몬드", "color": "#B77E56", "grain": 0.28}
+            {"id": "almond", "name": "아몬드", "color": "#DDB38D", "grain": 0.28},
+            {"id": "bitter-almond", "name": "비터 아몬드", "color": "#A2715C", "grain": 0.28}
           ]
         },
         {
@@ -639,7 +639,7 @@
           "kind": "browse",
           "basis": "껍질과 속살을 떠올린 갈색.",
           "notes": [
-            {"id": "hazelnut", "name": "헤이즐넛", "color": "#BE8155", "grain": 0.28},
+            {"id": "hazelnut", "name": "헤이즐넛", "color": "#C68C55", "grain": 0.28},
             {"id": "chestnut", "name": "밤", "color": "#904F33", "grain": 0.28}
           ]
         },
@@ -650,8 +650,8 @@
           "basis": "조리하거나 가공한 달콤한 소재를 크림색과 캐러멜색으로 구분한다.",
           "notes": [
             {"id": "sugar", "name": "설탕", "color": "#E9E2D9", "grain": 0.10},
-            {"id": "marshmallow", "name": "마시멜로", "color": "#ECD2CE", "grain": 0.10},
-            {"id": "caramel", "name": "캐러멜", "color": "#C27C37", "grain": 0.20, "aliases": ["카라멜"]},
+            {"id": "marshmallow", "name": "마시멜로", "color": "#F6CDDC", "grain": 0.10},
+            {"id": "caramel", "name": "캐러멜", "color": "#CF822F", "grain": 0.20, "aliases": ["카라멜"]},
             {"id": "praline", "name": "프랄린", "color": "#B67447", "grain": 0.20}
           ]
         },
@@ -661,8 +661,8 @@
           "kind": "browse",
           "basis": "같은 검색 묶음 안에서 가공 표현은 남긴다.",
           "notes": [
-            {"id": "cacao", "name": "카카오", "color": "#69402C", "grain": 0.32},
-            {"id": "chocolate", "name": "초콜릿", "color": "#58312B", "grain": 0.32}
+            {"id": "cacao", "name": "카카오", "color": "#74431B", "grain": 0.32},
+            {"id": "chocolate", "name": "초콜릿", "color": "#542C2A", "grain": 0.32}
           ]
         }
       ]
@@ -677,9 +677,9 @@
           "kind": "variants",
           "basis": "티의 기본명과 차 종류를 따로 두고 찻잎·우린 물에서 색을 얻는다.",
           "notes": [
-            {"id": "tea", "name": "티", "color": "#9C9359", "grain": 0.25, "aliases": ["Tea"]},
-            {"id": "green-tea", "name": "그린 티", "color": "#9CAF52", "grain": 0.25, "aliases": ["녹차"]},
-            {"id": "black-tea", "name": "블랙 티", "color": "#855C49", "grain": 0.34, "aliases": ["홍차"]}
+            {"id": "tea", "name": "티", "color": "#A89857", "grain": 0.25, "aliases": ["Tea"]},
+            {"id": "green-tea", "name": "그린 티", "color": "#A0B94F", "grain": 0.25, "aliases": ["녹차"]},
+            {"id": "black-tea", "name": "블랙 티", "color": "#83513A", "grain": 0.34, "aliases": ["홍차"]}
           ]
         },
         {
@@ -688,7 +688,7 @@
           "kind": "browse",
           "basis": "로스팅된 콩의 진한 커피색.",
           "notes": [
-            {"id": "coffee", "name": "커피", "color": "#523327", "grain": 0.32}
+            {"id": "coffee", "name": "커피", "color": "#4C3027", "grain": 0.32}
           ]
         },
         {
@@ -697,9 +697,9 @@
           "kind": "browse",
           "basis": "숙성된 갈색과 리큐어의 과일색을 써서 생과일과 구별한다.",
           "notes": [
-            {"id": "rum", "name": "럼", "color": "#9F5E2C", "grain": 0.20},
-            {"id": "cognac", "name": "코냑", "color": "#B87038", "grain": 0.20},
-            {"id": "cherry-liqueur", "name": "체리 리큐어", "color": "#882645", "grain": 0.17}
+            {"id": "rum", "name": "럼", "color": "#A85525", "grain": 0.20},
+            {"id": "cognac", "name": "코냑", "color": "#C06015", "grain": 0.20},
+            {"id": "cherry-liqueur", "name": "체리 리큐어", "color": "#871E40", "grain": 0.17}
           ]
         }
       ]
@@ -714,8 +714,8 @@
           "kind": "variants",
           "basis": "기본명과 화이트 수식어를 유지하고 웜 그레이의 밝기를 달리한다.",
           "notes": [
-            {"id": "musk", "name": "머스크", "color": "#B3A28E", "grain": 0.14, "aliases": ["Musk"]},
-            {"id": "white-musk", "name": "화이트 머스크", "color": "#DAD2C8", "grain": 0.14, "aliases": ["화이트머스크"]}
+            {"id": "musk", "name": "머스크", "color": "#BBA9A4", "grain": 0.14, "aliases": ["Musk"]},
+            {"id": "white-musk", "name": "화이트 머스크", "color": "#DCE5E9", "grain": 0.14, "aliases": ["화이트머스크"]}
           ]
         },
         {
@@ -724,8 +724,8 @@
           "kind": "browse",
           "basis": "섬유 이름을 모아 옅은 백색과 베이지로 구별한다.",
           "notes": [
-            {"id": "cotton", "name": "코튼", "color": "#E1E6E3", "grain": 0.13},
-            {"id": "linen", "name": "리넨", "color": "#D8CDB7", "grain": 0.13, "aliases": ["린넨"]}
+            {"id": "cotton", "name": "코튼", "color": "#E1EDE8", "grain": 0.13},
+            {"id": "linen", "name": "리넨", "color": "#D9CCB3", "grain": 0.13, "aliases": ["린넨"]}
           ]
         }
       ]
@@ -740,8 +740,8 @@
           "kind": "browse",
           "basis": "가죽과 스웨이드의 매끄럽고 보송한 표면 차이를 갈색 명도로 표현한다.",
           "notes": [
-            {"id": "leather", "name": "레더", "color": "#684237", "grain": 0.46, "aliases": ["가죽"]},
-            {"id": "suede", "name": "스웨이드", "color": "#B9917A", "grain": 0.17}
+            {"id": "leather", "name": "레더", "color": "#5B3936", "grain": 0.46, "aliases": ["가죽"]},
+            {"id": "suede", "name": "스웨이드", "color": "#C0977F", "grain": 0.17}
           ]
         },
         {
@@ -751,7 +751,7 @@
           "basis": "잎이 명시된 표기와 일반 표현을 유지하고 꽃은 별도 분류한다.",
           "notes": [
             {"id": "tobacco", "name": "토바코", "color": "#76462B", "grain": 0.46, "review": "토바코 잎과 통합할지 확인 필요"},
-            {"id": "tobacco-leaf", "name": "토바코 잎", "color": "#97623B", "grain": 0.46}
+            {"id": "tobacco-leaf", "name": "토바코 잎", "color": "#A6783F", "grain": 0.46}
           ]
         },
         {
@@ -760,7 +760,7 @@
           "kind": "browse",
           "basis": "동물적인 느낌을 연상한 짙은 회갈색.",
           "notes": [
-            {"id": "civet", "name": "시벳", "color": "#66534B", "grain": 0.46}
+            {"id": "civet", "name": "시벳", "color": "#624E48", "grain": 0.46}
           ]
         }
       ]
@@ -775,8 +775,8 @@
           "kind": "browse",
           "basis": "바다의 인상과 소금의 시각적 이미지를 청색·회청색으로 구별한다.",
           "notes": [
-            {"id": "marine", "name": "마린 노트", "color": "#66A8C4", "grain": 0.18},
-            {"id": "sea-salt", "name": "씨 솔트", "color": "#91B8CD", "grain": 0.18, "aliases": ["시 솔트", "Sea Salt"]}
+            {"id": "marine", "name": "마린 노트", "color": "#579FC6", "grain": 0.18},
+            {"id": "sea-salt", "name": "씨 솔트", "color": "#9CC7D8", "grain": 0.18, "aliases": ["시 솔트", "Sea Salt"]}
           ]
         },
         {
@@ -785,8 +785,8 @@
           "kind": "browse",
           "basis": "금속과 돌의 시원하고 단단한 표면에서 차가운 회색을 가져온다.",
           "notes": [
-            {"id": "metallic", "name": "메탈릭 노트", "color": "#8B9CAB", "grain": 0.18},
-            {"id": "flint", "name": "플린트", "color": "#716879", "grain": 0.45}
+            {"id": "metallic", "name": "메탈릭 노트", "color": "#869DAF", "grain": 0.18},
+            {"id": "flint", "name": "플린트", "color": "#646379", "grain": 0.45}
           ]
         }
       ]
@@ -801,7 +801,7 @@
           "kind": "browse",
           "basis": "앰버와 이름이 비슷해도 별개의 키로 둔다. 차분한 회갈색을 쓴다.",
           "notes": [
-            {"id": "ambergris", "name": "앰버그리스", "color": "#9E9383", "grain": 0.14}
+            {"id": "ambergris", "name": "앰버그리스", "color": "#868B93", "grain": 0.14}
           ]
         },
         {
@@ -810,12 +810,12 @@
           "kind": "browse",
           "basis": "다른 원료로 풀어 쓰기 어려운 명칭이다. 각 색은 검토용 인상값이다.",
           "notes": [
-            {"id": "ambroxan", "name": "앰브록산", "color": "#BBA997", "grain": 0.14},
-            {"id": "iso-e-super", "name": "이소 이 슈퍼", "color": "#B09A83", "grain": 0.14, "aliases": ["Iso E Super"]},
+            {"id": "ambroxan", "name": "앰브록산", "color": "#959B9D", "grain": 0.14},
+            {"id": "iso-e-super", "name": "이소 이 슈퍼", "color": "#B69B80", "grain": 0.14, "aliases": ["Iso E Super"]},
             {"id": "amyl-salicylate", "name": "아밀 살리실레이트", "color": "#BDBA84", "grain": 0.14},
             {"id": "aldehydes", "name": "알데하이드", "color": "#D0D9E1", "grain": 0.13},
-            {"id": "hedione", "name": "헤디온", "color": "#E5DBCA", "grain": 0.13},
-            {"id": "petalia", "name": "페탈리아", "color": "#E3A0B1", "grain": 0.12}
+            {"id": "hedione", "name": "헤디온", "color": "#D9E8BB", "grain": 0.13},
+            {"id": "petalia", "name": "페탈리아", "color": "#D57F9B", "grain": 0.12}
           ]
         }
       ]
@@ -830,18 +830,18 @@
           "kind": "browse",
           "basis": "특정 원료로 치환하지 않는다. 상품의 향조 필드와 별개로 노트 배열에 적힌 표현이다.",
           "notes": [
-            {"id": "green", "name": "그린 노트", "color": "#86AA58", "grain": 0.25},
-            {"id": "spicy", "name": "향신료", "color": "#B56643", "grain": 0.28},
-            {"id": "citrus", "name": "시트러스", "color": "#EEB64B", "grain": 0.13},
-            {"id": "aromatic", "name": "아로마틱 노트", "color": "#719985", "grain": 0.28},
-            {"id": "amber", "name": "앰버", "color": "#CD8B46", "grain": 0.20},
-            {"id": "oriental", "name": "오리엔탈 노트", "color": "#8F5E4D", "grain": 0.34},
-            {"id": "woody", "name": "우디 노트", "color": "#9E704E", "grain": 0.38},
-            {"id": "powdery", "name": "파우더리 노트", "color": "#CDBDB6", "grain": 0.13},
-            {"id": "fougere", "name": "푸제르", "color": "#5E8871", "grain": 0.28},
-            {"id": "fruity", "name": "프루티 노트", "color": "#ED8B6A", "grain": 0.13},
-            {"id": "floral", "name": "플로럴 노트", "color": "#D8A7AD", "grain": 0.15},
-            {"id": "white-floral", "name": "화이트 플로럴", "color": "#E8DFC8", "grain": 0.09}
+            {"id": "green", "name": "그린 노트", "color": "#63A56B", "grain": 0.25},
+            {"id": "spicy", "name": "향신료", "color": "#A95439", "grain": 0.28},
+            {"id": "citrus", "name": "시트러스", "color": "#F2C548", "grain": 0.13},
+            {"id": "aromatic", "name": "아로마틱 노트", "color": "#6B9E8F", "grain": 0.28},
+            {"id": "amber", "name": "앰버", "color": "#C98239", "grain": 0.20},
+            {"id": "oriental", "name": "오리엔탈 노트", "color": "#89514C", "grain": 0.34},
+            {"id": "woody", "name": "우디 노트", "color": "#90674D", "grain": 0.38},
+            {"id": "powdery", "name": "파우더리 노트", "color": "#D6C0BB", "grain": 0.13},
+            {"id": "fougere", "name": "푸제르", "color": "#527E61", "grain": 0.28},
+            {"id": "fruity", "name": "프루티 노트", "color": "#EE8865", "grain": 0.13},
+            {"id": "floral", "name": "플로럴 노트", "color": "#DDA4BD", "grain": 0.15},
+            {"id": "white-floral", "name": "화이트 플로럴", "color": "#F3DDC5", "grain": 0.09}
           ]
         }
       ]

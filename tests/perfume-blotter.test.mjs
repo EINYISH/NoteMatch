@@ -52,7 +52,7 @@ test("별칭은 한 번만 섞고 세부 표기와 부위는 보존한다", () =
   assert.equal(resolveNote("미등록 배"), undefined);
   assert.equal(inkFor([]), null);
   assert.deepEqual(inkFor(["미등록"]).a, [172, 145, 124]);
-  assert.deepEqual(inkFor(["킹 윌리엄 페어"]).a, [226, 191, 96]);
+  assert.deepEqual(inkFor(["킹 윌리엄 페어"]).a, [224, 189, 88]);
   assert.notDeepEqual(inkFor(["킹 윌리엄 페어"]).a, inkFor(["배"]).a);
 });
 
@@ -87,7 +87,7 @@ test("전체 시안에서 DB ID, 빈 단계, 원료 목록과 노트 색을 상�
   assert.ok(!result.notes.includes("배"));
   assert.equal(result.labels[0], "킹 윌리엄 페어");
   assert.deepEqual(result.tones.slice(0, 3), palette.notePalette(pear).tones);
-  assert.match(result.tones[0], /rgb\(226 191 96\)/);
+  assert.match(result.tones[0], /rgb\(224 189 88\)/);
 });
 
 test("누끼 주소가 있으면 상품 ID와 관계없이 사용하고 원본은 유지한다", () => {
@@ -139,7 +139,7 @@ test("단일 향조와 모든 두 향조의 순서, 중복, 미등록 입력", (
 test("한 색, 두 색, 세 색, 빈 단계와 미등록 원료", () => {
   assert.equal(inkFor([]), null);
   const tonka = inkFor(["통카 빈", "통카 빈"]);
-  assert.deepEqual(tonka.a, [75, 34, 51]);
+  assert.deepEqual(tonka.a, [100, 59, 50]);
   assert.deepEqual(tonka.a, tonka.b);
   const duo = inkFor(["그린 노트", "코코넛"]);
   assert.notDeepEqual(duo.a, duo.b);
@@ -170,7 +170,7 @@ test("미등록 노트, 등록된 별칭과 빈 단계가 다른 단계의 원�
   assert.equal(palette.notePalette({ top: [], middle: [" "], base: [] }), null);
   const single = { top: [], middle: ["페어"], base: [] };
   const tones = palette.notePalette(single).tones;
-  assert.ok(tones.every((value) => value.includes("rgb(216 198 101)")));
+  assert.ok(tones.every((value) => value.includes("rgb(196 216 134)")));
   assert.deepEqual(tones, palette.notePalette({ ...single, middle: ["배", "Pear"] }).tones);
 });
 
