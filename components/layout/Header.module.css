@@ -61,7 +61,7 @@
   .bar { width: 92%; }
 }
 /* 좁은 화면에서는 메뉴와 검색을 둘째 줄로 내린다 */
-@media (max-width: 1140px) {
+@media (max-width: 1270px) {
   .bar { flex-wrap: wrap; gap: 0 20px; height: auto; padding-top: 10px; }
   .tools { margin-left: auto; }
   .bar::after { content: ""; order: 1; flex-basis: 100%; }
@@ -75,8 +75,13 @@
   .nav { gap: 16px; font-size: 14px; }
   .search { flex: 1; width: auto; min-width: 0; height: 38px; gap: 8px; padding: 0 13px; }
 }
-/* 휴대폰에서는 메뉴 네 개가 한 줄을 다 써서 검색을 셋째 줄로 내린다 */
+/* 휴대폰에서는 메뉴 다섯 개가 한 줄을 다 써서 검색을 셋째 줄로 내린다 */
 @media (max-width: 560px) {
   .nav { height: 46px; }
   .search { flex-basis: 100%; margin-bottom: 12px; }
+}
+/* 아주 좁은 휴대폰에서도 메뉴를 한 줄에 둔다 */
+@media (max-width: 350px) {
+  .bar { column-gap: 10px; }
+  .nav { gap: 10px; }
 }

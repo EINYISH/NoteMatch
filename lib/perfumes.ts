@@ -3,7 +3,14 @@ import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import { pool } from "@/lib/db";
 import { DUPE_PRICE_LIMIT } from "@/lib/similarity";
-import type { BrandItem, DupeItem, Perfume, PerfumeKind, PerfumeListItem } from "@/lib/types";
+import type {
+  BrandItem,
+  DupeItem,
+  ExhibitionPerfume,
+  Perfume,
+  PerfumeKind,
+  PerfumeListItem,
+} from "@/lib/types";
 
 /** 메인 페이지에 보여 줄 개수 (와이어프레임: 한 줄에 4개) */
 const HOME_LIMIT = 4;
@@ -175,6 +182,25 @@ export async function getDupePool(): Promise<DupeItem[]> {
      JOIN brands b ON b.id = p.brand_id
      WHERE p.status <> 'HIDDEN'
      ORDER BY p.id`,
+  );
+  return rows.map((row) => ({ ...row, price: Number(row.price) }));
+}
+
+/** 브랜드 기획전용 전체 향수: 최근에 등록한 순서. 숨김은 뺀다 */
+export async function getExhibitionPerfumes(): Promise<ExhibitionPerfume[]> {
+  "use cache";
+  cacheLife("hours");
+  cacheTag(PERFUMES_TAG);
+
+  const { rows } = await pool.query<Omit<ExhibitionPerfume, "price"> & Pick<Row, "price">>(
+    `SELECT p.id, p.brand_id, p.name, p.price, p.volume_ml, p.image_url, p.status,
+            b.name AS brand_name, p.cutout_image_url, p.scent_families,
+            p.top_notes, p.middle_notes, p.base_notes,
+            p.suits, p.moods, p.occasions, p.seasons, p.longevity
+     FROM perfumes p
+     JOIN brands b ON b.id = p.brand_id
+     WHERE p.status <> 'HIDDEN'
+     ORDER BY p.created_at DESC, p.id DESC`,
   );
   return rows.map((row) => ({ ...row, price: Number(row.price) }));
 }

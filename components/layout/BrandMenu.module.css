@@ -42,7 +42,7 @@
 .group a:hover { text-decoration: underline; text-underline-offset: 4px; }
 .group a span { font-size: 13px; font-weight: 400; color: #717171; }
 
-@media (max-width: 1140px) {
+@media (max-width: 1270px) {
   /* 헤더 둘째 줄, 메뉴 링크 앞 */
   .trigger { order: 2; }
 }
