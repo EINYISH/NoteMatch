@@ -19,9 +19,3 @@ export function detailNotes(notes: Notes) {
   });
   return { selected, available, layers };
 }
-
-// 시안에서 별도 보정한 사진은 사용하지 않는다. 실제 누끼가 생기면 다시 시향지로 표시한다.
-const photoOnly = new Set([4, 7, 8, 10, 11, 12, 14, 16, 82]);
-export function canShowBlotter(id: number, cutout: string | null, original: string | null) {
-  return !!cutout && !(cutout === original && photoOnly.has(Number(id)));
-}

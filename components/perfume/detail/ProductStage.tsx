@@ -12,7 +12,7 @@ import type { PerfumeDetail } from "@/lib/perfumes";
 import { stages, type NoteStage } from "@/components/perfume/visual/types";
 import { resolveNote } from "@/lib/notes";
 import { titles, captions } from "./copy";
-import { canShowBlotter, detailNotes } from "./notes";
+import { detailNotes } from "./notes";
 import { createWash } from "./watercolor";
 import settings from "./wash.json";
 import styles from "./ProductStage.module.css";
@@ -88,7 +88,7 @@ export default function ProductStage({ perfume, cutout, soldOut, children }: Pro
   const index = available.indexOf(active);
   const count = available.length;
   const title = titles[perfume.name];
-  const showBottle = !failed && canShowBlotter(perfume.id, cutout, perfume.image_url);
+  const showBottle = !!cutout && !failed;
 
   useEffect(() => () => clearTimeout(timer.current), []);
   useEffect(() => {

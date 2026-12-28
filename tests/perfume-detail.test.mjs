@@ -1,12 +1,19 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import * as React from "react";
+import * as jsx from "react/jsx-runtime";
+import { renderToStaticMarkup } from "react-dom/server";
+import ts from "typescript";
 import { load, profile, dictionary } from "./perfume-fixtures.mjs";
 
 const stages = ["top", "middle", "base"];
-const { canShowBlotter, detailNotes } = load("detail/notes.ts", {
+const { blotterPhoto } = load("blotter/photo.ts");
+const notesModule = load("detail/notes.ts", {
   "@/lib/notes": dictionary,
   "../visual/types": { stages },
 });
+const { detailNotes } = notesModule;
 const mapping = load("blotter/mapping.ts", { "../visual/profile": profile });
 const { notePalette } = load("blotter/notePalette.ts", {
   "../visual/types": { stages },
@@ -39,13 +46,53 @@ test("미들만 있는 상품과 미등록 원료 및 빈 상품을 구분한다
   assert.deepEqual(one.layers, [["#AC917C"]]);
 });
 
-test("시안의 보정 사진 아홉 장을 가져오지 않고 상품 사진과 선택 버튼을 사용한다", () => {
-  for (const id of [4, 7, 8, 10, 11, 12, 14, 16, 82]) {
-    assert.equal(canShowBlotter(id, "original.webp", "original.webp"), false);
-    assert.equal(canShowBlotter(id, null, "original.webp"), false);
-    assert.equal(canShowBlotter(id, "cutout.webp", "original.webp"), true);
+// 실제 상세 화면의 분기를 검사하되 브라우저 캔버스와 사진 로딩은 생략한다.
+function loadStage() {
+  const file = new URL("../components/perfume/detail/ProductStage.tsx", import.meta.url);
+  const { outputText } = ts.transpileModule(readFileSync(file, "utf8"), {
+    fileName: "ProductStage.tsx",
+    compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX },
+  });
+  const imports = {
+    react: React, "react/jsx-runtime": jsx, "next/link": { default: "a" },
+    "@/components/perfume/blotter/PerfumeBlotter": { default: ({ src }) => "blotter:" + src },
+    "@/components/perfume/PerfumeImage": { default: ({ src }) => "photo:" + src },
+    "@/components/perfume/visual/FamilyShadow": { default: () => null },
+    "@/components/perfume/blotter/notePalette": { notePalette },
+    "@/components/perfume/visual/types": { stages },
+    "@/lib/notes": dictionary, "./notes": notesModule, "./copy": { titles: {}, captions: {} },
+    "./watercolor": {}, "./wash.json": { default: {} }, "./ProductStage.module.css": { default: {} },
+  };
+  const result = {};
+  new Function("exports", "require", outputText)(result, key => imports[key]);
+  return result.default;
+}
+
+const ProductStage = loadStage();
+function renderStage(id, cutout_image_url = null) {
+  const perfume = {
+    id, image_url: "original.png", cutout_image_url, name: "향수", brand_name: "브랜드",
+    scent_families: [], moods: [], occasions: [], seasons: [],
+    top_notes: ["배"], middle_notes: ["로즈"], base_notes: ["머스크"],
+  };
+  return renderToStaticMarkup(jsx.jsx(ProductStage, { perfume, cutout: blotterPhoto(perfume) }));
+}
+
+test("조 말론의 투명 원본을 시향지에 사용한다", () => {
+  for (const id of [4, 7, 8, 10, 11, 12, 14, 16]) {
+    const html = renderStage(id);
+    assert.ok(html.includes("blotter:original.png"), `상품 ${id}의 투명 원본`);
+    assert.match(html, /시향지 확대/);
+    assert.doesNotMatch(html, /aria-label="향 노트 선택"/);
   }
-  assert.equal(canShowBlotter(18, "original.webp", "original.webp"), true);
+});
+
+test("82번은 누끼가 없으면 사진과 노트 버튼을, 누끼가 생기면 시향지를 표시한다", () => {
+  const html = renderStage(82);
+  assert.match(html, /photo:original\.png/);
+  assert.match(html, /aria-label="향 노트 선택"/);
+  assert.doesNotMatch(html, /시향지 확대/);
+  assert.match(renderStage(82, "cutout.png"), /blotter:cutout\.png/);
 });
 
 test("시향지의 왼쪽 위, 오른쪽 위, 아래에서 원료색을 각각 보존한다", () => {
