@@ -175,7 +175,6 @@ function SampleView({
         background={transparent ? "transparent" : "studio"}
         controls
         activeNote={active}
-        onNoteHover={setHover}
         onNoteSelect={select}
       />
       <aside>
@@ -234,7 +233,7 @@ function SampleView({
           );
         })}
         <p className={styles.tip}>
-          병의 위·가운데·아래에 마우스를 올려 보세요.
+          노트에 마우스를 올려 보세요.
           <br />
           노트를 누르면 향수를 바꿔도 같은 단계로 비교할 수 있어요.
         </p>

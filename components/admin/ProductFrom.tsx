@@ -16,10 +16,13 @@ import type { EditablePerfume, ProductFormOptions } from "@/lib/admin-products";
 import {
   imageUrlError,
   LONGEVITIES,
+  MOODS,
+  OCCASIONS,
   PERFUME_STATUS_LABEL,
   RECOMMENDED_MAX,
   SCENT_FAMILIES,
   SEASONS,
+  SUITS_MAX,
   type ProductErrors,
 } from "@/lib/validators";
 
@@ -232,6 +235,32 @@ function Fields({
           label="추천 계절"
           values={SEASONS}
           selected={perfume?.seasons}
+        />
+      </Section>
+
+      <Section title="향수 안내">
+        <p className="text-sm text-gray-600">
+          상세 화면의 목록에 보여요. 비워 둔 항목은 보이지 않아요.
+        </p>
+        <Input
+          name="suits"
+          label="어울리는 사람"
+          defaultValue={perfume?.suits ?? ""}
+          maxLength={SUITS_MAX}
+          placeholder="예: 은은한 향을 남기고 싶은 사람"
+          error={errors.suits}
+        />
+        <CheckboxGroup
+          name="moods"
+          label="분위기 (3개 정도가 보기 좋아요)"
+          values={MOODS}
+          selected={perfume?.moods}
+        />
+        <CheckboxGroup
+          name="occasions"
+          label="장소·상황 (3개 정도가 보기 좋아요)"
+          values={OCCASIONS}
+          selected={perfume?.occasions}
         />
       </Section>
 

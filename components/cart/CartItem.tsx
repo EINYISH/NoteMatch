@@ -1,6 +1,8 @@
 import Image from "next/image";
 import Button from "@/components/ui/Button";
+import shop from "@/components/ui/Shop.module.css";
 import type { CartLine } from "@/lib/types";
+import styles from "./Cart.module.css";
 
 type Props = {
   row: CartLine;
@@ -15,19 +17,19 @@ export default function CartItem({ row, pending, onQuantity, onRemove }: Props) 
   const overStock = quantity > stock;
 
   return (
-    <li className="flex gap-4 py-5">
-      <div className="relative h-28 w-20 shrink-0 rounded bg-gray-100 sm:w-28">
+    <li className={styles.item}>
+      <div className={styles.photo}>
         {row.image_url && (
-          <Image src={row.image_url} alt="" fill sizes="112px" className="object-contain" />
+          <Image src={row.image_url} alt="" fill sizes="132px" />
         )}
       </div>
-      <div className="min-w-0 flex-1 space-y-2">
-        <p className="text-sm text-gray-500">{row.brand_name} · {row.volume_ml}ml</p>
-        <div className="flex items-center justify-between gap-2">
-          <h2 className="font-semibold">{name}</h2>
+      <div className={styles.info}>
+        <p className={styles.brand}>{row.brand_name} · {row.volume_ml}ml</p>
+        <div className={styles.nameRow}>
+          <h2>{name}</h2>
           <button
             type="button"
-            className="shrink-0 px-2 py-1 text-sm underline disabled:opacity-50"
+            className={styles.remove}
             aria-label={`${name} 삭제`}
             disabled={pending}
             onClick={onRemove}
@@ -35,16 +37,17 @@ export default function CartItem({ row, pending, onQuantity, onRemove }: Props) 
             삭제
           </button>
         </div>
-        {row.description && <p className="line-clamp-2 text-sm">{row.description}</p>}
-        <p className="text-sm">한 병 {price.toLocaleString("ko-KR")}원</p>
+        {row.description && <p className={`line-clamp-2 ${styles.desc}`}>{row.description}</p>}
+        <p className={styles.unit}>한 병 {price.toLocaleString("ko-KR")}원</p>
         {unavailable ? (
-          <p className="text-sm text-red-600">{status === "HIDDEN" ? "판매 중지" : "품절"}</p>
+          <p className={shop.error}>{status === "HIDDEN" ? "판매 중지" : "품절"}</p>
         ) : overStock && (
-          <p className="text-sm text-red-600">재고가 {stock}병 남았습니다. 수량을 줄여 주세요.</p>
+          <p className={shop.error}>재고가 {stock}병 남았습니다. 수량을 줄여 주세요.</p>
         )}
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
+        <div className={styles.bottom}>
+          <div className={styles.quantity}>
             <Button
+              className={`${shop.button} ${styles.step}`}
               aria-label={`${name} 수량 줄이기`}
               disabled={pending || unavailable || quantity <= 1}
               onClick={() => onQuantity(Math.min(stock, quantity - 1))}
@@ -53,6 +56,7 @@ export default function CartItem({ row, pending, onQuantity, onRemove }: Props) 
             </Button>
             <span>{quantity}병</span>
             <Button
+              className={`${shop.button} ${styles.step}`}
               aria-label={`${name} 수량 늘리기`}
               disabled={pending || unavailable || quantity >= stock}
               onClick={() => onQuantity(quantity + 1)}

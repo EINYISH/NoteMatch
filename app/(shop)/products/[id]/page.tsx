@@ -1,20 +1,21 @@
-// 2.4 상세: 노트 구성, 수량, 장바구니 담기
+// 2.4 상세: 향 노트, 수량, 장바구니 담기
 
-import PerfumeImage from "@/components/perfume/PerfumeImage";
-import NotePyramid from "@/components/perfume/NotePyramid";
+import { blotterPhoto } from "@/components/perfume/blotter/photo";
+import ProductStage from "@/components/perfume/detail/ProductStage";
 import QuantityPicker from "@/components/perfume/QuantityPicker";
-import { LinkButton } from "@/components/ui/Button";
-import { getPerfumeDetail } from "@/lib/perfumes";
+import { PerfumeTile } from "@/components/perfume/catalog/CatalogGrid";
+import { getDupePool, getPerfumeDetail, type PerfumeDetail } from "@/lib/perfumes";
+import { findOriginals, isDupe } from "@/lib/similarity";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import styles from "./detail.module.css";
 
 export default function Page({ params }: { params: Promise<{ id: string }> }) {
   return (
-    <div className="mx-auto max-w-[1200px] px-10 py-10">
-      <Suspense fallback={<p className="text-gray-600">불러오는 중...</p>}>
-        <Detail params={params} />
-      </Suspense>
-    </div>
+    <Suspense fallback={<p className="px-10 py-10 text-gray-600">불러오는 중...</p>}>
+      <Detail params={params} />
+    </Suspense>
   );
 }
 
@@ -25,48 +26,60 @@ async function Detail({ params }: { params: Promise<{ id: string }> }) {
   if (!perfume) notFound();
 
   const soldOut = perfume.status === "SOLD_OUT" || perfume.stock < 1;
+  // key: 다른 상품으로 이동하면 고른 노트를 초기화한다
   return (
-    <div className="flex flex-col gap-12">
-      <section className="grid gap-10 md:grid-cols-2">
-        <PerfumeImage
-          src={perfume.image_url}
-          alt={`${perfume.brand_name} ${perfume.name}`}
-          sizes="(min-width: 768px) 560px, 100vw"
-          soldOut={soldOut}
-          eager
-          className="aspect-square w-full"
+    <ProductStage
+      key={perfume.id}
+      perfume={perfume}
+      cutout={blotterPhoto(perfume)}
+      soldOut={soldOut}
+    >
+      <div className={styles.purchase}>
+        <QuantityPicker
+          perfumeId={perfume.id}
+          price={perfume.price}
+          volume={perfume.volume_ml}
+          stock={perfume.stock}
+          disabled={soldOut}
         />
-        <div className="flex flex-col gap-4">
-          <p className="text-gray-600">{perfume.brand_name}</p>
-          <h1 className="text-3xl font-bold">{perfume.name}</h1>
-          <p className="text-2xl font-bold">
-            ₩{perfume.price.toLocaleString("ko-KR")}
-          </p>
-          <p className="text-sm text-gray-600">
-            {perfume.volume_ml}ml · 10ml당 ₩
-            {Math.round(
-              (perfume.price / perfume.volume_ml) * 10,
-            ).toLocaleString("ko-KR")}
-          </p>
-          <p className="whitespace-pre-line text-gray-800">
-            {perfume.description}
-          </p>
-          <p className="text-sm">
-            {soldOut ? "품절" : `재고 ${perfume.stock}개`}
-          </p>
-          <QuantityPicker
-            perfumeId={perfume.id}
-            stock={perfume.stock}
-            disabled={soldOut}
-          />
-        </div>
-      </section>
-      <NotePyramid
-        top={perfume.top_notes}
-        middle={perfume.middle_notes}
-        base={perfume.base_notes}
-      />
-      <LinkButton href={`/products/${perfume.id}/dupes`}>듀프 찾기</LinkButton>
-    </div>
+        {/* 듀프인 향수에서는 또 다른 듀프를 찾지 않고 비슷한 오리지널을 보여 준다 */}
+        {isDupe(perfume) ? (
+          <Suspense>
+            <Originals dupe={perfume} />
+          </Suspense>
+        ) : (
+          <Link href={`/products/${perfume.id}/dupes`} className={styles.dupes}>
+            비슷한 향의 듀프 찾기 →
+          </Link>
+        )}
+      </div>
+    </ProductStage>
+  );
+}
+
+/** 누르면 그 오리지널과의 1:1 비교로 간다. 비슷한 오리지널이 없으면 아무것도 보여 주지 않는다 */
+async function Originals({ dupe }: { dupe: PerfumeDetail }) {
+  const originals = findOriginals(dupe, await getDupePool());
+  if (originals.length === 0) return null;
+
+  return (
+    <section className={styles.originals}>
+      <h2>이 향과 비슷한 오리지널</h2>
+      <ul>
+        {originals.map(({ perfume, score }) => (
+          <li key={perfume.id}>
+            <Link href={`/products/${perfume.id}/dupes/${dupe.id}`}>
+              <PerfumeTile perfume={perfume} />
+              <span className={styles.originalInfo}>
+                <small>{perfume.brand_name}</small>
+                <strong>{perfume.name}</strong>
+                <span>{perfume.price.toLocaleString("ko-KR")}원</span>
+              </span>
+              <span className={styles.score}>유사도 {Math.round(score)}%</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }

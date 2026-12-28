@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import shop from "@/components/ui/Shop.module.css";
 import { getMyOrderDetail } from "@/lib/member";
+import styles from "../../mypage.module.css";
 
 export default async function OrderDetailPage({
   params,
@@ -24,39 +26,41 @@ export default async function OrderDetailPage({
   };
 
   return (
-    <main>
+    <section>
       <Link
         href="/mypage/orders"
-        className="mb-4 inline-block text-sm text-gray-600 underline"
+        className={styles.back}
       >
         ← 주문 내역
       </Link>
 
-      <h2 className="mb-4 text-2xl font-bold">주문 상세</h2>
+      <h2 className={`${shop.subtitle} ${styles.heading}`}>주문 상세</h2>
 
-      <p className="text-sm text-gray-600">
-        주문번호 {order.order_number} ·{" "}
-        {statusLabels[order.status] ?? order.status}
+      <p className={styles.orderNumber}>
+        주문번호 {order.order_number}
+        <span className={styles.status}>
+          {statusLabels[order.status] ?? order.status}
+        </span>
       </p>
 
-      <section className="mt-6">
-        <h3 className="mb-3 font-bold">주문 상품</h3>
+      <section className={styles.section}>
+        <h3>주문 상품</h3>
 
-        <table className="w-full text-left text-sm">
-          <thead className="bg-gray-100">
+        <table className={styles.table}>
+          <thead>
             <tr>
-              <th className="p-3">상품</th>
-              <th className="p-3">수량</th>
-              <th className="p-3">금액</th>
+              <th>상품</th>
+              <th>수량</th>
+              <th>금액</th>
             </tr>
           </thead>
 
           <tbody>
             {items.map((item) => (
-              <tr key={item.id} className="border-b border-gray-300">
-                <td className="p-3">{item.perfume_name}</td>
-                <td className="p-3">{item.quantity}</td>
-                <td className="p-3">
+              <tr key={item.id}>
+                <td className={styles.product}>{item.perfume_name}</td>
+                <td>{item.quantity}</td>
+                <td className={styles.amount}>
                   {(item.unit_price * item.quantity).toLocaleString("ko-KR")}원
                 </td>
               </tr>
@@ -65,8 +69,8 @@ export default async function OrderDetailPage({
         </table>
       </section>
 
-      <section className="mt-6 rounded-lg border border-gray-300 p-5">
-        <dl className="grid grid-cols-[1fr_2fr] gap-y-3 text-sm">
+      <section className={`${shop.panel} ${styles.section}`}>
+        <dl className={shop.details}>
           <dt>결제 금액</dt>
           <dd>{order.total_price.toLocaleString("ko-KR")}원</dd>
 
@@ -83,6 +87,6 @@ export default async function OrderDetailPage({
           <dd>{statusLabels[order.status] ?? order.status}</dd>
         </dl>
       </section>
-    </main>
+    </section>
   );
 }

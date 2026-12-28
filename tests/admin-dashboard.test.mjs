@@ -28,9 +28,9 @@ function load(file, imports) {
   return result;
 }
 
-function dashboard({ days = [], brands = [] }) {
+function dashboard({ days = [], brands = [], families = [] }) {
   const query = async (sql) => ({
-    rows: sql.includes("generate_series") ? days : sql.includes("brands") ? brands : [{ members: 10 }],
+    rows: sql.includes("generate_series") ? days : sql.includes("brands") ? brands : sql.includes("scent_families") ? families : [{ members: 10 }],
   });
   return load("lib/admin.ts", { "server-only": {}, "@/lib/db": { pool: { query } } }).getAdminDashboard();
 }
@@ -49,8 +49,14 @@ test("판매 브랜드가 5개 이하면 기타를 만들지 않는다", async (
 const ChartState = load("components/admin/ChartState.tsx", { "react/jsx-runtime": jsx }).default;
 const text = (html) => html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
 
+const SCENT_FAMILIES = ["플로럴", "우디", "프레시·머스크", "구르망", "시트러스", "프루티", "그린"];
+
 function render(file, props) {
-  const Chart = load(file, { "react/jsx-runtime": jsx, "./ChartState": { default: ChartState } }).default;
+  const Chart = load(file, {
+    "react/jsx-runtime": jsx,
+    "./ChartState": { default: ChartState },
+    "@/lib/validators": { SCENT_FAMILIES },
+  }).default;
   return renderToStaticMarkup(jsx.jsx(Chart, props));
 }
 
@@ -79,4 +85,14 @@ test("브랜드 차트는 전체 판매 수량에 대한 비율을 보여 준다
   });
   assert.match(text(html), /디올 3개 · 75%.*샤넬 1개 · 25%/);
   assert.match(text(render("components/admin/CategotyChart.tsx", { data: [] })), /표시할 데이터가 없습니다/);
+});
+
+test("향조 도넛은 조각이 이어져 한 바퀴가 되고, 비율과 고정된 색을 보여 준다", async () => {
+  const { families } = await dashboard({ families: [{ name: "우디", count: 1.5 }, { name: "플로럴", count: 0.5 }] });
+  const html = render("components/admin/FamilyChart.tsx", { data: families });
+  assert.match(text(html), /우디 75%.*플로럴 25%/);
+  // 조각은 향조 순서(플로럴, 우디)로 그리고 앞 조각이 끝난 곳에서 시작한다
+  assert.deepEqual([...html.matchAll(/stroke-dashoffset="(-?[\d.]+)"/g)].map((m) => Number(m[1])), [0, -25]);
+  assert.deepEqual([...html.matchAll(/stroke="(#\w+)"/g)].map((m) => m[1]), ["#257de0", "#f47230"]);
+  assert.match(text(render("components/admin/FamilyChart.tsx", { data: [] })), /표시할 데이터가 없습니다/);
 });

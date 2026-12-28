@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { isWithdrawn } from "@/lib/auth";
 import { safeNext } from "@/lib/safe-next";
 import { createClient } from "../supabase/server";
 
@@ -26,7 +27,10 @@ export async function login(formData: FormData) {
 
   // 2) Supabase에 로그인 요청
   //    성공하면 server.ts의 setAll이 토큰을 쿠키에 저장합니다.
-  const { error } = await supabase.auth.signInWithPassword({ email, password });
+  const { data, error } = await supabase.auth.signInWithPassword({
+    email,
+    password,
+  });
 
   if (error) {
     // 이메일 인증을 아직 안 한 경우
@@ -37,7 +41,13 @@ export async function login(formData: FormData) {
     backWithError("이메일 또는 비밀번호가 올바르지 않아요.", next);
   }
 
-  // 3) 로그인 상태가 바뀌었으니 캐시된 화면을 새로 그리게 하고 이동합니다.
+  // 3) 탈퇴한 회원이면 방금 만든 로그인을 지우고 돌려보냅니다.
+  if (await isWithdrawn(data.user.id)) {
+    await supabase.auth.signOut();
+    backWithError("탈퇴한 계정이에요. 다른 이메일로 가입해 주세요.", next);
+  }
+
+  // 4) 로그인 상태가 바뀌었으니 캐시된 화면을 새로 그리게 하고 이동합니다.
   revalidatePath("/", "layout");
   redirect(next);
 }

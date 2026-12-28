@@ -1,0 +1,12 @@
+.cost { margin-top: 24px; font-size: 24px; font-weight: 600; letter-spacing: -.03em; }
+.cost small { font-size: 18px; }
+.cost span { display: inline-block; margin-left: 12px; font-size: 14px; font-weight: 400; opacity: .8; }
+@media (max-width: 740px) {
+  .cost { margin-top: 16px; font-size: 22px; }
+}
+/* 공통 확인창은 관리자 화면도 쓰므로 여기서만 쇼핑몰 모양으로 덮어쓴다 */
+.added dialog { padding: 28px; border: 0; border-radius: 12px; letter-spacing: -.035em; word-break: keep-all; }
+.added h2 { font-size: 20px; }
+.added button { border-color: #d9d9d9; border-radius: 7px; font-weight: 600; }
+.added button:last-child { border-color: #191919; background: #191919; }
+.added button:last-child:hover { opacity: .85; }

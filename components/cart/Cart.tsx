@@ -4,6 +4,7 @@ import { useRef, useState, useTransition } from "react";
 import CartItem from "./CartItem";
 import CartSummary from "./CartSummary";
 import Button, { LinkButton } from "@/components/ui/Button";
+import shop from "@/components/ui/Shop.module.css";
 import {
   addToCart,
   clearCart,
@@ -12,6 +13,7 @@ import {
   type CartResult,
 } from "@/lib/actions/cart";
 import type { CartLine } from "@/lib/types";
+import styles from "./Cart.module.css";
 
 export default function Cart({ rows }: { rows: CartLine[] }) {
   const [error, setError] = useState("");
@@ -46,16 +48,17 @@ export default function Cart({ rows }: { rows: CartLine[] }) {
   return (
     <div aria-busy={pending}>
       {rows.length > 0 && (
-        <div className="mb-4 flex items-center justify-between">
+        <div className={styles.bar}>
           <span>총 {rows.length}개 상품</span>
-          <Button disabled={pending} onClick={clear}>전체 비우기</Button>
+          <Button className={`${shop.button} ${shop.small}`} disabled={pending} onClick={clear}>전체 비우기</Button>
         </div>
       )}
       {removed && (
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded bg-gray-100 p-3 text-gray-800">
+        <div className={styles.removed}>
           <span role="status">삭제한 상품 · {removed.name}</span>
           {removed.status === "ON_SALE" && (
             <Button
+              className={`${shop.button} ${shop.small}`}
               disabled={pending}
               onClick={() => run(
                 () => addToCart(removed.perfume_id, removed.quantity),
@@ -67,16 +70,16 @@ export default function Cart({ rows }: { rows: CartLine[] }) {
           )}
         </div>
       )}
-      {error && <p role="alert" className="mb-4 text-red-600">{error}</p>}
-      {pending && <p role="status">장바구니를 변경하고 있습니다.</p>}
+      {error && <p role="alert" className={`${shop.error} ${styles.message}`}>{error}</p>}
+      {pending && <p role="status" className={`${shop.guide} ${styles.message}`}>장바구니를 변경하고 있습니다.</p>}
       {rows.length === 0 ? (
-        <div className="space-y-5 border-y border-gray-200 py-16 text-center">
+        <div className={styles.empty}>
           <p>장바구니에 담긴 향수가 없습니다.</p>
-          <LinkButton href="/products">향수 둘러보기</LinkButton>
+          <LinkButton href="/products" className={shop.primary}>향수 둘러보기</LinkButton>
         </div>
       ) : (
-        <div className="grid items-start gap-8 lg:grid-cols-[1fr_320px]">
-          <ul className="min-w-0 divide-y divide-gray-200 border-y border-gray-200">
+        <div className={styles.layout}>
+          <ul className={styles.items}>
             {rows.map((row) => (
               <CartItem
                 key={row.id}

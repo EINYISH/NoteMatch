@@ -42,8 +42,10 @@ export async function createProduct(form: FormData): Promise<SaveProductResult> 
     const { rows } = await db.query<{ id: number }>(
       `INSERT INTO perfumes
          (brand_id, name, description, volume_ml, top_notes, middle_notes, base_notes,
-          scent_families, seasons, longevity, image_url, price, status, is_recommended, stock)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15)
+          scent_families, seasons, longevity, image_url, price, status, is_recommended,
+          suits, moods, occasions, stock)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15,
+               $16, $17, $18)
        RETURNING id`,
       [...columns(value, brandId), value.stock],
     );
@@ -86,15 +88,16 @@ export async function updateProduct(
           SET brand_id = $1, name = $2, description = $3, volume_ml = $4,
               top_notes = $5, middle_notes = $6, base_notes = $7,
               scent_families = $8, seasons = $9, longevity = $10, image_url = $11,
-              price = $12, status = $13, is_recommended = $14, stock = $15
-        WHERE id = $16`,
+              price = $12, status = $13, is_recommended = $14,
+              suits = $15, moods = $16, occasions = $17, stock = $18
+        WHERE id = $19`,
       [...columns(value, brandId), stockEdited ? value.stock : current, id],
     );
     return id;
   });
 }
 
-/** 등록·수정 SQL 의 $1 ~ $14 순서 */
+/** 등록·수정 SQL 의 $1 ~ $17 순서 */
 const columns = (value: ProductInput, brandId: number) => [
   brandId,
   value.name,
@@ -110,6 +113,9 @@ const columns = (value: ProductInput, brandId: number) => [
   value.price,
   value.status,
   value.is_recommended,
+  value.suits,
+  value.moods,
+  value.occasions,
 ];
 
 /** 등록과 수정이 같이 쓰는 순서: 검사, 브랜드, 중복·추천 확인, 저장. 실패하면 모두 되돌린다. */

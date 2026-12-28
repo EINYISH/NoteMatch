@@ -1,7 +1,12 @@
-// 6.1 공통 헤더: 로고 · 메뉴 · 검색 · 장바구니 · 로그인 상태별 버튼
+// 6.1 공통 헤더: 이름 · 브랜드 메뉴 · 메뉴 · 검색 · 장바구니 · 로그인 상태별 버튼
 import Link from "next/link";
 import { Suspense } from "react";
+import { groupBrands } from "@/lib/brand-groups";
+import { getBrands } from "@/lib/perfumes";
+import BrandMenu from "./BrandMenu";
+import NavLinks, { NavList } from "./NavLinks";
 import SearchBox, { SearchForm } from "./SearchBox";
+import styles from "./Header.module.css";
 
 export type HeaderUser = {
   name: string;
@@ -17,13 +22,11 @@ type HeaderProps = {
   logoutAction?: () => Promise<void>;
 };
 
-const NAV_ITEMS = [
-  { href: "/products", label: "향수 목록" },
-  { href: "/products", label: "듀프 찾기" },
-];
-
-const buttonClass =
-  "inline-flex min-h-11 items-center justify-center whitespace-nowrap rounded border border-gray-400 bg-white px-4 text-[15px] text-gray-800 hover:bg-gray-100";
+async function BrandMenuWithData() {
+  // 브랜드를 못 읽어도 헤더와 화면은 그대로 보여 준다
+  const brands = await getBrands().catch(() => []);
+  return <BrandMenu groups={groupBrands(brands)} />;
+}
 
 export default function Header({
   user = null,
@@ -33,71 +36,56 @@ export default function Header({
   const isLoggedIn = user !== null;
 
   return (
-    <header className="border-b border-gray-300 bg-white">
-      <div className="mx-auto flex max-w-[1200px] flex-wrap items-center gap-6 px-10 py-4">
-        {/* 로고 */}
-        <Link href="/" className="text-lg font-bold text-gray-900">
+    <header className={styles.header}>
+      <div className={styles.bar}>
+        {/* 홈으로 가는 이름 */}
+        <Link href="/" className={styles.brandmark} aria-label="NoteMatch 홈">
           NoteMatch
         </Link>
 
-        {/* 메뉴 */}
-        <nav aria-label="주요 메뉴" className="flex gap-4 text-[15px]">
-          {NAV_ITEMS.map((item) => (
-            <Link
-              key={item.label}
-              href={item.href}
-              className="text-gray-800 hover:text-black hover:underline"
-            >
-              {item.label}
-            </Link>
-          ))}
-        </nav>
+        {/* 메뉴 버튼: 브랜드 목록을 연다 */}
+        <Suspense fallback={<BrandMenu />}>
+          <BrandMenuWithData />
+        </Suspense>
+
+        {/* 메뉴: 지금 보는 화면에 밑줄을 긋는다 */}
+        <Suspense fallback={<NavList />}>
+          <NavLinks />
+        </Suspense>
 
         {/* 검색: /search?q=키워드 로 이동. 주소의 검색어를 칸에 남긴다 */}
         <Suspense fallback={<SearchForm />}>
           <SearchBox />
         </Suspense>
 
-        {/* 장바구니 + 로그인 상태별 버튼 */}
-        <div className="flex flex-wrap items-center gap-2">
-          <Link href="/cart" className={`${buttonClass} gap-2`}>
-            장바구니
-            {cartCount > 0 && (
-              <span
-                aria-label={`담긴 상품 ${cartCount}개`}
-                className="inline-flex min-w-5 items-center justify-center rounded-full bg-gray-700 px-1.5 text-xs font-bold text-white"
-              >
-                {cartCount > 99 ? "99+" : cartCount}
-              </span>
-            )}
-          </Link>
-
+        {/* 로그인 상태별 버튼 + 장바구니 */}
+        <div className={styles.tools}>
           {isLoggedIn ? (
             <>
-              {user.isAdmin && (
-                <Link href="/admin" className={buttonClass}>
-                  관리자 페이지
-                </Link>
-              )}
-              <Link href="/mypage/myinfo" className={buttonClass}>
-                내 정보
-              </Link>
+              {user.isAdmin && <Link href="/admin">관리자 페이지</Link>}
+              <Link href="/mypage/myinfo">내 정보</Link>
               <form action={logoutAction}>
-                <button type="submit" className={buttonClass}>
-                  로그아웃
-                </button>
+                <button type="submit">로그아웃</button>
               </form>
             </>
           ) : (
             <>
-              <Link href="/login" className={buttonClass}>
-                로그인
-              </Link>
-              <Link href="/signup" className={buttonClass}>
-                회원가입
-              </Link>
+              <Link href="/login">로그인</Link>
+              <Link href="/signup">회원가입</Link>
             </>
           )}
+          <Link href="/cart" aria-label="장바구니" className={styles.bag}>
+            <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M4 7.6h16l1 13.7H3L4 7.6Z" />
+              <path d="M8.2 9V6a3.8 3.8 0 0 1 7.6 0v3" />
+            </svg>
+            {cartCount > 0 && (
+              <span aria-label={`담긴 상품 ${cartCount}개`} className={styles.badge}>
+                {cartCount > 99 ? "99+" : cartCount}
+              </span>
+            )}
+          </Link>
         </div>
       </div>
     </header>

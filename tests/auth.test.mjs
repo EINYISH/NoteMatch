@@ -48,7 +48,7 @@ test("비었거나 외부로 나가는 주소는 메인으로 바꾼다", () => 
 });
 
 // login 을 실행하고 redirect 로 이동한 주소를 돌려준다
-async function loginRedirect(fields, error = null) {
+async function loginRedirect(fields, error = null, { withdrawn = false, calls = [] } = {}) {
   const { login } = load("lib/actions/auth.ts", {
     "next/cache": { revalidatePath() {} },
     "next/navigation": {
@@ -58,10 +58,14 @@ async function loginRedirect(fields, error = null) {
     },
     "../supabase/server": {
       createClient: async () => ({
-        auth: { signInWithPassword: async () => ({ error }) },
+        auth: {
+          signInWithPassword: async () => ({ data: { user: error ? null : { id: "u1" } }, error }),
+          signOut: async () => calls.push("signOut"),
+        },
       }),
     },
     "@/lib/safe-next": { safeNext },
+    "@/lib/auth": { isWithdrawn: async () => withdrawn },
   });
   const formData = new FormData();
   for (const [key, value] of Object.entries(fields)) formData.set(key, value);
@@ -89,4 +93,58 @@ test("로그인에 실패해도 원래 가려던 화면을 잊지 않는다", as
   assert.equal(url.pathname, "/login");
   assert.ok(url.searchParams.get("error"));
   assert.equal(url.searchParams.get("next"), "/admin?a=1&b=2");
+});
+
+test("탈퇴한 회원이 로그인하면 바로 로그아웃하고 로그인 화면으로 돌려보낸다", async () => {
+  const calls = [];
+  const url = new URL(await loginRedirect(account, null, { withdrawn: true, calls }), "http://localhost");
+  assert.equal(url.pathname, "/login");
+  assert.match(url.searchParams.get("error"), /탈퇴한 계정/);
+  assert.deepEqual(calls, ["signOut"]);
+});
+
+test("탈퇴한 회원은 로그인이 남아 있어도 비로그인으로 본다", async () => {
+  const current = (rowCount) =>
+    load("lib/auth.ts", {
+      "server-only": {},
+      "next/cache": { io: async () => {} },
+      "next/navigation": { redirect() {} },
+      "@/lib/supabase/server": {
+        createClient: async () => ({ auth: { getUser: async () => ({ data: { user: { id: "u1" } } }) } }),
+      },
+      "@/lib/db": { pool: { query: async () => ({ rowCount }) } },
+    }).getCurrentUser();
+  assert.equal(await current(1), null);
+  assert.deepEqual(await current(0), { id: "u1" });
+});
+
+// 탈퇴를 실행하고 돌아온 값과 로그아웃 여부를 돌려준다
+async function withdraw(query) {
+  let loggedOut = false;
+  const { withdrawProfile } = load("lib/actions/member.ts", {
+    "@/lib/db": { pool: { query } },
+    "@/lib/auth": { requireUser: async () => ({ id: "u1" }) },
+    "next/cache": { revalidatePath() {} },
+    "next/navigation": { redirect() {} },
+    "@/lib/actions/auth": { logout: async () => void (loggedOut = true) },
+  });
+  const result = await withdrawProfile();
+  return { result, loggedOut };
+}
+
+test("탈퇴하면 본인만 탈퇴 처리하고 로그아웃한다", async () => {
+  let params;
+  const { result, loggedOut } = await withdraw(async (_sql, p) => ((params = p), { rowCount: 1 }));
+  assert.deepEqual(params, ["u1"]);
+  assert.equal(result, undefined);
+  assert.equal(loggedOut, true);
+});
+
+test("탈퇴에 실패하면 로그아웃하지 않고 이유를 알린다", async (t) => {
+  t.mock.method(console, "error", () => {});
+  for (const query of [async () => ({ rowCount: 0 }), async () => { throw new Error("db"); }]) {
+    const { result, loggedOut } = await withdraw(query);
+    assert.ok(result.message);
+    assert.equal(loggedOut, false);
+  }
 });

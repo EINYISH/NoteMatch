@@ -39,6 +39,9 @@ const VALID = {
   base_notes: "버번 바닐라",
   scent_families: ["구르망", "플로럴"],
   seasons: ["겨울", "가을"],
+  suits: " 은은한  향을 찾는 사람 ",
+  moods: ["세련된", "우아한", "없는 값"],
+  occasions: ["데이트", "출근"],
   image_url: "https://www.dior.com/a.jpg?sw=1800",
 };
 
@@ -61,6 +64,9 @@ test("올바른 입력을 DB 에 넣을 모양으로 바꾼다", () => {
   assert.deepEqual(value.top_notes, ["만다린 잎", "튀니지산 오렌지 블라썸"]);
   assert.deepEqual(value.scent_families, ["플로럴", "구르망"]);
   assert.deepEqual(value.seasons, ["가을", "겨울"]);
+  assert.equal(value.suits, "은은한 향을 찾는 사람");
+  assert.deepEqual(value.moods, ["세련된", "우아한"]);
+  assert.deepEqual(value.occasions, ["출근", "데이트"]);
   assert.equal(value.is_recommended, false);
   assert.equal(value.description, null);
 });
@@ -82,6 +88,7 @@ test("잘못된 값은 칸마다 막는다", () => {
     ["brand_id", ""],
     ["longevity", "아주 김"],
     ["status", "DELETED"],
+    ["suits", "가".repeat(61)],
     ["top_notes", "가".repeat(31)],
     ["image_url", "http://www.dior.com/a.jpg"],
     ["image_url", "https://example.com/a.jpg"],
@@ -165,7 +172,26 @@ test("등록하면 저장하고 쇼핑몰 캐시를 새로 고친다", async () 
   assert.equal(done.steps.at(-1), "COMMIT");
   assert.deepEqual(done.tags, ["perfumes"]);
   assert.equal(done.released, 1);
-  assert.equal(paramsOf(done, "INSERT INTO perfumes").length, 15);
+  assert.equal(paramsOf(done, "INSERT INTO perfumes").length, 18);
+});
+
+test("SQL 에 적은 컬럼과 값의 순서가 맞는다", async () => {
+  const insert = paramsOf(await run("createProduct"), "INSERT INTO perfumes");
+  const update = paramsOf(await run("updateProduct", { args: [30, 6] }), "UPDATE perfumes");
+  const guide = ["은은한 향을 찾는 사람", ["세련된", "우아한"], ["출근", "데이트"], 6];
+  assert.deepEqual(insert.slice(14), guide);
+  assert.deepEqual(update.slice(14), [...guide, 30]);
+});
+
+test("DB 에 넣은 분위기와 장소가 모두 선택지에 있다", () => {
+  const sql = readFileSync(
+    new URL("../supabase/migrations/20261227140000_add_perfume_guide.sql", import.meta.url), "utf8");
+  const rows = [...sql.matchAll(/'\{([^}]+)\}', '\{([^}]+)\}'/g)];
+  assert.equal(rows.length, 116);
+  for (const [, moods, occasions] of rows) {
+    for (const v of moods.split(",")) assert.ok(validators.MOODS.includes(v), v);
+    for (const v of occasions.split(",")) assert.ok(validators.OCCASIONS.includes(v), v);
+  }
 });
 
 test("관리자가 아니면 DB 를 건드리지 않는다", async () => {

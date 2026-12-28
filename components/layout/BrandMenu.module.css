@@ -1,0 +1,54 @@
+.trigger { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; font-size: 15px; font-weight: 500; cursor: pointer; }
+.trigger:hover { opacity: .62; }
+
+.menu {
+  position: fixed;
+  inset: 0 auto 0 0;
+  width: min(420px, 88vw);
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  background: #fff;
+  color: #191919;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  white-space: normal;
+  word-break: keep-all;
+}
+.menu::backdrop { background: rgb(0 0 0 / .38); }
+/* 메뉴가 열린 동안 뒤 화면은 스크롤되지 않는다 */
+:global(body):has(.menu[open]) { overflow: hidden; }
+
+.panel { min-height: 100%; padding: 0 28px 36px; }
+.head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 76px;
+  background: #fff;
+}
+.head h2 { font-size: 24px; font-weight: 700; letter-spacing: -.06em; }
+.head button { display: grid; place-items: center; width: 44px; height: 44px; margin-right: -11px; cursor: pointer; }
+.empty { font-size: 14px; color: #6f6f6f; }
+
+.group { display: grid; grid-template-columns: 34px 1fr; padding: 8px 0; border-top: 1px solid #eee; }
+.group h3 { padding-top: 11px; font-size: 13px; font-weight: 700; color: #717171; }
+.group a { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 42px; font-size: 15px; font-weight: 500; }
+.group a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.group a span { font-size: 13px; font-weight: 400; color: #717171; }
+
+@media (max-width: 1140px) {
+  /* 헤더 둘째 줄, 메뉴 링크 앞 */
+  .trigger { order: 2; }
+}
+@media (max-width: 740px) {
+  .trigger { font-size: 14px; }
+  .panel { padding: 0 20px 28px; }
+  .head { height: 64px; }
+  .head h2 { font-size: 21px; }
+}

@@ -11,7 +11,8 @@ export async function getEditablePerfume(id: number): Promise<EditablePerfume | 
   if (!Number.isInteger(id) || id < 1 || id > 2_147_483_647) return null;
   const { rows } = await pool.query<EditablePerfume>(
     `SELECT id, brand_id, name, description, volume_ml, top_notes, middle_notes, base_notes,
-            scent_families, seasons, longevity, image_url, price, stock, status, is_recommended
+            scent_families, seasons, longevity, suits, moods, occasions, image_url, price, stock,
+            status, is_recommended
        FROM perfumes WHERE id = $1`,
     [id],
   );

@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { bottleBody, measureBottle } from "../visual/bottle";
+import { measureBottle } from "../visual/bottle";
 import { stages, type NoteStage, type VisualProps } from "../visual/types";
 import { inkFor, placement, recipe, type Ink } from "./mapping";
 import { createPainter, scene, type BlotterBackground } from "./paint";
@@ -12,7 +12,6 @@ export type PerfumeBlotterProps = VisualProps & {
   id: number;
   background?: BlotterBackground;
   onNoteSelect?: (note: NoteStage | null) => void;
-  onNoteHover?: (note: NoteStage | null) => void;
   /** 비교 화면에서만 재생 막대를 표시한다. */
   controls?: boolean;
 };
@@ -23,7 +22,7 @@ export default function PerfumeBlotter({ src, ...props }: PerfumeBlotterProps) {
 }
 
 type Frame = { ink: Ink | null; t: number; fade: number };
-const fadeDuration = 0.9;
+const fadeDuration = 0.45;
 function Scene({
   id,
   src,
@@ -34,7 +33,6 @@ function Scene({
   base,
   activeNote,
   onNoteSelect,
-  onNoteHover,
   controls = false,
   background = "studio",
   className,
@@ -54,7 +52,6 @@ function Scene({
     box: ReturnType<typeof placement>;
   } | null>(null);
   const [failed, setFailed] = useState(false);
-  const [hover, setHover] = useState<NoteStage | null>(null);
   const [pinned, setPinned] = useState<NoteStage | null>(null);
   const [pausedInk, setPausedInk] = useState<Ink | null>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -62,7 +59,7 @@ function Scene({
   const output = useRef<HTMLOutputElement>(null);
   const painter = useRef<ReturnType<typeof createPainter> | null>(null);
   const clock = useRef<Frame>({ ink: null, t: 0, fade: 0 });
-  const chosen = hover ?? (activeNote === undefined ? pinned : activeNote);
+  const chosen = activeNote === undefined ? pinned : activeNote;
   const active = chosen && inks[chosen] ? chosen : null;
   const ink = active ? inks[active] : null;
   const paused = !!ink && ink === pausedInk;
@@ -145,13 +142,7 @@ function Scene({
     };
   }, [ready, photo, id, config, ink, paused, duration, controls, draw]);
 
-  function point(note: NoteStage | null) {
-    setHover(note);
-    onNoteHover?.(note);
-    if (note && note !== active) setPausedInk(null);
-  }
   function select(note: NoteStage | null) {
-    point(null);
     setPinned(note);
     onNoteSelect?.(note);
     setPausedInk(null);
@@ -199,34 +190,8 @@ function Scene({
         <canvas ref={canvas} width={scene.width * scene.scale} height={scene.height * scene.scale} aria-hidden="true" />
         {failed ? (
           <p role="alert">향수 사진을 표시할 수 없어요.</p>
-        ) : !box ? (
-          <p>향수 사진 불러오는 중…</p>
         ) : (
-          <div
-            className={styles.zones}
-            style={bottleBody({
-              x: box.x / scene.width,
-              y: box.y / scene.height,
-              width: box.w / scene.width,
-              height: box.h / scene.height,
-            })}
-          >
-            {stages.map((k) => (
-              <button
-                type="button"
-                key={k}
-                aria-label={"향수병 " + k.toUpperCase()}
-                aria-pressed={k === active}
-                disabled={!inks[k]}
-                onPointerEnter={(e) => {
-                  if (e.pointerType === "mouse" && inks[k]) point(k);
-                }}
-                onPointerLeave={() => point(null)}
-                onPointerCancel={() => point(null)}
-                onClick={() => select(k)}
-              />
-            ))}
-          </div>
+          !box && <p>향수 사진 불러오는 중…</p>
         )}
       </div>
       {controls && (

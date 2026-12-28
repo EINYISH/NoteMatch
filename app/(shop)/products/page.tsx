@@ -1,9 +1,12 @@
-// 2.2 목록 + 노트 필터
+// 2.2 목록 + 향조 필터. 헤더 브랜드 메뉴에서 고르면 그 브랜드만 (?brand=번호)
 
-import NoteFilter from "@/components/perfume/NoteFilter";
-import PerfumeGrid from "@/components/perfume/PerfumeGrid";
+import CatalogFilter from "@/components/perfume/catalog/CatalogFilter";
+import CatalogGrid from "@/components/perfume/catalog/CatalogGrid";
+import styles from "@/components/perfume/catalog/Catalog.module.css";
+import EmptyState from "@/components/ui/EmptyState";
 import Pagination from "@/components/ui/Pagination";
-import { getNoteOptions, getPerfumeList, PAGE_SIZE } from "@/lib/perfumes";
+import { getBrands, getPerfumeList, PAGE_SIZE } from "@/lib/perfumes";
+import { SCENT_FAMILIES } from "@/lib/validators";
 import { Suspense } from "react";
 
 type SP = Record<string, string | string[] | undefined>;
@@ -12,8 +15,7 @@ const arr = (v: SP[string]) =>
 
 export default function Page({ searchParams }: { searchParams: Promise<SP> }) {
   return (
-    <div className="mx-auto max-w-[1200px] px-10 py-10">
-      <h1 className="mb-6 text-2xl font-bold">향수 목록</h1>
+    <div className={styles.catalog}>
       <Suspense fallback={<p className="text-gray-600">불러오는 중...</p>}>
         <ProductList searchParams={searchParams} />
       </Suspense>
@@ -27,31 +29,52 @@ async function ProductList({ searchParams }: { searchParams: Promise<SP> }) {
     (["latest", "price_asc", "price_desc", "popular"] as const).find(
       (s) => s === sp.sort,
     ) ?? "latest";
+  // 없는 브랜드 번호면 전체 목록을 보여 준다
+  const brand =
+    sp.brand === undefined
+      ? undefined
+      : (await getBrands()).find(({ id }) => String(id) === arr(sp.brand)[0]);
   const filter = {
+    brand: brand?.id,
+    kind: (["original", "dupe"] as const).find((k) => k === sp.kind),
+    // 정해진 향조만, 항상 같은 순서로 받는다
+    families: SCENT_FAMILIES.filter((f) => arr(sp.family).includes(f)),
+    // 상품 상세의 노트 링크(?top=장미)로 들어온 조건
     top: arr(sp.top).sort(),
     middle: arr(sp.middle).sort(),
     base: arr(sp.base).sort(),
     sort,
     page: Math.max(1, Number(sp.page) || 1),
   };
-  const [{ perfumes, total }, notes] = await Promise.all([
-    getPerfumeList(filter),
-    getNoteOptions(),
-  ]);
+  const { perfumes, total } = await getPerfumeList(filter);
 
   return (
-    <div className="flex flex-col gap-8 md:flex-row">
-      <NoteFilter notes={notes} selected={filter} />
-      <div className="flex-1 flex flex-col gap-6">
-        <p className="text-sm text-gray-600">총 {total}개</p>
-        <PerfumeGrid perfumes={perfumes} />
-        <Pagination
-          currentPage={filter.page}
-          totalPages={Math.ceil(total / PAGE_SIZE)}
-          basePath="/products"
-          searchParams={sp}
-        />
+    <>
+      <div className={styles.head}>
+        <div className={styles.headline}>
+          <h1>{brand?.name ?? "전체 향수"}</h1>
+          <span>{total}</span>
+        </div>
+        <CatalogFilter selected={filter} />
       </div>
-    </div>
+      {perfumes.length > 0 ? (
+        <CatalogGrid perfumes={perfumes} />
+      ) : (
+        <EmptyState
+          title="조건에 맞는 향수가 없어요"
+          action={
+            brand
+              ? { href: `/products?brand=${brand.id}`, label: `${brand.name} 향수 모두 보기` }
+              : { href: "/products", label: "전체 향수 보기" }
+          }
+        />
+      )}
+      <Pagination
+        currentPage={filter.page}
+        totalPages={Math.ceil(total / PAGE_SIZE)}
+        basePath="/products"
+        searchParams={sp}
+      />
+    </>
   );
 }

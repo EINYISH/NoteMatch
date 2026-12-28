@@ -8,8 +8,9 @@ export function recipe(families: string[]) {
   const first = known[0], last = known.at(-1);
   const [size, round, align, sharp, speed, lag] = averageMotion(known);
   const outer = first?.outer ?? "번짐", inside = last?.inside ?? "";
-  const time = 4 - 0.03 * speed,
-    delay = 0.01 * lag;
+  // 향조마다 번지는 속도가 다르다. 0.7~2.2초 안에 끝난다
+  const time = 2 - 0.015 * speed,
+    delay = 0.005 * lag;
   return {
     outer,
     inside,

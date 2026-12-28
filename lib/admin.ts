@@ -243,12 +243,14 @@ export async function getAdminOrder(id: number): Promise<AdminOrderDetail | null
 /** 하루치 주문. day 는 한국 시간 날짜 (예: 2026.12.22) */
 export type DailySales = { day: string; orders: number; sales: number };
 export type BrandSales = { name: string; count: number };
+/** 향조(상품 목록의 카테고리)별 판매 수량. 향조가 여러 개면 나눠 세므로 소수일 수 있다 */
+export type FamilySales = { name: string; count: number };
 
 const TOP_BRANDS = 5;
 
 /** 대시보드 집계. 주문 수, 매출, 판매 수량은 모두 취소한 주문을 뺀 값이다. */
 export async function getAdminDashboard() {
-  const [totals, daily, brands] = await Promise.all([
+  const [totals, daily, brands, families] = await Promise.all([
     // 합계는 pg 가 문자열로 주는 bigint 라서 float8 로 바꿔 숫자로 받는다
     pool.query<{
       members: number;
@@ -291,6 +293,18 @@ export async function getAdminDashboard() {
        GROUP BY b.id, b.name
        ORDER BY count DESC, b.name`,
     ),
+    // 향조가 두 개인 향수 1병은 향조마다 0.5병으로 세어, 모두 더하면 전체 판매 수량이 된다
+    pool.query<FamilySales>(
+      `SELECT COALESCE(f.name, '미분류') AS name,
+              SUM(i.quantity::float8 / GREATEST(cardinality(p.scent_families), 1)) AS count
+       FROM order_items i
+       JOIN orders o ON o.id = i.order_id
+       JOIN perfumes p ON p.id = i.perfume_id
+       LEFT JOIN LATERAL unnest(p.scent_families) AS f(name) ON true
+       WHERE o.status <> 'CANCELLED'
+       GROUP BY 1
+       ORDER BY count DESC, name`,
+    ),
   ]);
 
   const top = brands.rows.slice(0, TOP_BRANDS);
@@ -298,5 +312,5 @@ export async function getAdminDashboard() {
   if (rest.length > 0) {
     top.push({ name: "기타", count: rest.reduce((sum, b) => sum + b.count, 0) });
   }
-  return { totals: totals.rows[0], daily: daily.rows, brands: top };
+  return { totals: totals.rows[0], daily: daily.rows, brands: top, families: families.rows };
 }

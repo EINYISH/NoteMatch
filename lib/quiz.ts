@@ -1,10 +1,10 @@
 import "server-only";
 import { pool } from "@/lib/db";
-import type { Perfume, PerfumeCardItem } from "@/lib/types";
+import type { Perfume, PerfumeListItem } from "@/lib/types";
 import { io } from "next/cache";
 
-export type QuizPerfume = PerfumeCardItem &
-  Pick<Perfume, "scent_families" | "seasons" | "longevity">;
+export type QuizPerfume = PerfumeListItem &
+  Pick<Perfume, "seasons" | "longevity">;
 
 export async function getQuizPerfumes() {
   await io();
@@ -19,6 +19,10 @@ export async function getQuizPerfumes() {
             p.scent_families,
             p.seasons,
             p.longevity,
+            p.cutout_image_url,
+            p.top_notes,
+            p.middle_notes,
+            p.base_notes,
             b.name AS brand_name
         FROM perfumes p
         JOIN brands b ON b.id = p.brand_id
@@ -30,6 +34,14 @@ export async function getQuizPerfumes() {
     price: Number(row.price),
   }));
 }
+
+/** 고른 가격대 안의 향수인지 */
+function inPriceRange(price: number, range: string) {
+  if (range === "5만원 미만") return price < 50000;
+  if (range === "5만원 이상 ~ 15만원 미만") return price >= 50000 && price < 150000;
+  return range === "15만원 이상" && price >= 150000;
+}
+
 export function getQuizScore(
   perfume: QuizPerfume,
   answers: Record<string, string>,
@@ -55,27 +67,25 @@ export function getQuizScore(
     score += 2;
   }
 
-  if (
-    (answers.price === "5만원 미만" && perfume.price < 50000) ||
-    (answers.price === "5만원 이상 ~ 15만원 미만" &&
-      perfume.price >= 50000 &&
-      perfume.price < 150000) ||
-    (answers.price === "15만원 이상" && perfume.price >= 150000)
-  ) {
+  if (inPriceRange(perfume.price, answers.price)) {
     score += 2;
   }
 
   return score;
 }
+
+/** 가격대는 반드시 지키고, 그 안에서 향·계절·지속력이 잘 맞는 순으로 네 개 고른다 */
 export async function getQuizRecommendations(answers: Record<string, string>) {
   const perfumes = await getQuizPerfumes();
 
   return perfumes
+    .filter((perfume) => inPriceRange(perfume.price, answers.price))
     .map((perfume) => ({
       ...perfume,
       score: getQuizScore(perfume, answers),
     }))
-    .filter((perfume) => perfume.score > 0)
+    // 가격대(2점)만 맞는 향수는 추천하지 않는다
+    .filter((perfume) => perfume.score > 2)
     .sort((a, b) => b.score - a.score || a.price - b.price || a.id - b.id)
     .slice(0, 4);
 }

@@ -1,7 +1,9 @@
 // 1.2 로그인
+import shop from "@/components/ui/Shop.module.css";
 import { login } from "@/lib/actions/auth";
 import Link from "next/link";
 import { Suspense } from "react";
+import styles from "./login.module.css";
 
 type Props = {
   // login 액션이 /login?error=... 로 보내면 여기서 받습니다.
@@ -22,50 +24,40 @@ async function LoginContent({ searchParams }: Props) {
   const { error, next } = await searchParams;
 
   return (
-    <div className="flex min-h-[70vh] items-center justify-center px-4 m-10">
-      <div className="w-full max-w-sm rounded-2xl border border-stone-200 bg-white p-8 shadow-sm">
-        <h1 className="mb-8 text-center text-3xl font-semibold">로그인</h1>
-        <form action={login} className="flex flex-col gap-5">
-          {next && <input type="hidden" name="next" value={next} />}
-          <label className="flex flex-col gap-1.5 text-sm font-medium">
-            이메일
-            <input
-              name="email"
-              type="email"
-              autoComplete="email"
-              required
-              className="rounded-lg border border-stone-300 px-4 py-2.5 outline-none focus:border-stone-950"
-            />
-          </label>
-          <label className="flex flex-col gap-1.5 text-sm font-medium">
-            비밀번호
-            <input
-              name="password"
-              type="password"
-              autoComplete="current-password"
-              required
-              className="rounded-lg border border-stone-300 px-4 py-2.5 outline-none focus:border-stone-950"
-            />
-          </label>
-          <button
-            type="submit"
-            className="rounded-lg bg-stone-950 py-3 font-medium text-white transition hover:bg-stone-800"
-          >
-            로그인
-          </button>
-          <Link
-            href="/signup"
-            className="text-center underline py-3 font-medium transition hover:bg-stone-50"
-          >
-            아직 회원이 아니세요? 회원가입
-          </Link>
-          {error && (
-            <p role="alert" className="text-center text-sm text-red-600">
-              {error}
-            </p>
-          )}
-        </form>
-      </div>
+    <div className={`${shop.page} ${styles.login}`}>
+      <h1 className={shop.title}>로그인</h1>
+      <form action={login} className={shop.form}>
+        {next && <input type="hidden" name="next" value={next} />}
+        <label className={shop.field}>
+          이메일
+          <input
+            name="email"
+            type="email"
+            autoComplete="email"
+            required
+          />
+        </label>
+        <label className={shop.field}>
+          비밀번호
+          <input
+            name="password"
+            type="password"
+            autoComplete="current-password"
+            required
+          />
+        </label>
+        <button type="submit" className={shop.primary}>
+          로그인
+        </button>
+        <Link href="/signup" className={styles.signup}>
+          아직 회원이 아니세요? 회원가입
+        </Link>
+        {error && (
+          <p role="alert" className={shop.error}>
+            {error}
+          </p>
+        )}
+      </form>
     </div>
   );
 }

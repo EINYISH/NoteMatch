@@ -1,0 +1,82 @@
+/* 디자인 시안(design/NoteMatch.html)의 헤더 */
+.header {
+  position: relative;
+  z-index: 4;
+  border-bottom: 1px solid #e9e9e9;
+  background: #fff;
+  color: #191919;
+  font-family: Arial, "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
+  letter-spacing: -.035em;
+  white-space: nowrap;
+}
+.bar {
+  display: flex;
+  align-items: center;
+  gap: clamp(24px, 3.4vw, 60px);
+  width: min(calc(100% - 11.1vw), 1440px);
+  height: 79px;
+  margin: auto;
+}
+.brandmark { font: bold 28px/1 Arial, sans-serif; letter-spacing: -1.7px; }
+.nav { display: flex; gap: 30px; height: 100%; font-size: 15px; font-weight: 500; }
+.nav a { position: relative; display: flex; align-items: center; }
+.nav a[aria-current] { font-weight: 700; }
+.nav a[aria-current]::after { content: ""; position: absolute; bottom: -1px; width: 100%; height: 2px; background: #171717; }
+.nav a:hover, .tools a:hover, .tools button:hover { opacity: .62; }
+.search {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: clamp(200px, 20vw, 320px);
+  height: 42px;
+  margin-left: auto;
+  padding: 0 17px;
+  border-radius: 30px;
+  background: #f6f6f6;
+}
+.search:focus-within { box-shadow: 0 0 0 1px #888; }
+.search input { flex: 1; min-width: 0; outline: none; background: none; font-size: 14px; }
+.search input::placeholder { color: #6f6f6f; }
+.search button { flex: none; cursor: pointer; }
+.tools { display: flex; align-items: center; gap: 20px; font-size: 14px; font-weight: 500; }
+.tools a, .tools button { display: inline-flex; align-items: center; min-height: 40px; cursor: pointer; }
+.bag { position: relative; }
+.badge {
+  position: absolute;
+  top: 2px;
+  right: -7px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 8px;
+  background: #191919;
+  color: #fff;
+  font-size: 10px;
+  line-height: 16px;
+  text-align: center;
+}
+.header :focus-visible:not(input) { outline: 2px solid currentColor; outline-offset: 3px; }
+
+@media (max-width: 1100px) {
+  .bar { width: 92%; }
+}
+/* 좁은 화면에서는 메뉴와 검색을 둘째 줄로 내린다 */
+@media (max-width: 1140px) {
+  .bar { flex-wrap: wrap; gap: 0 20px; height: auto; padding-top: 10px; }
+  .tools { margin-left: auto; }
+  .bar::after { content: ""; order: 1; flex-basis: 100%; }
+  .nav { order: 2; height: 52px; }
+  .search { order: 3; }
+}
+@media (max-width: 740px) {
+  .bar { width: 90%; column-gap: 16px; }
+  .brandmark { font-size: 23px; letter-spacing: -1.4px; }
+  .tools { gap: 13px; font-size: 13px; }
+  .nav { gap: 16px; font-size: 14px; }
+  .search { flex: 1; width: auto; min-width: 0; height: 38px; gap: 8px; padding: 0 13px; }
+}
+/* 휴대폰에서는 메뉴 네 개가 한 줄을 다 써서 검색을 셋째 줄로 내린다 */
+@media (max-width: 560px) {
+  .nav { height: 46px; }
+  .search { flex-basis: 100%; margin-bottom: 12px; }
+}
