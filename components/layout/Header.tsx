@@ -1,4 +1,4 @@
-// 6.1 공통 헤더: 이름 · 브랜드 메뉴 · 메뉴 · 검색 · 장바구니 · 로그인 상태별 버튼
+// 6.1 공통 헤더: 이름 · 브랜드 메뉴 · 메뉴 · 검색 · 좋아요 · 장바구니 · 로그인 상태별 버튼
 import Link from "next/link";
 import { Suspense } from "react";
 import { groupBrands } from "@/lib/brand-groups";
@@ -58,7 +58,7 @@ export default function Header({
           <SearchBox />
         </Suspense>
 
-        {/* 로그인 상태별 버튼 + 장바구니 */}
+        {/* 로그인 상태별 버튼 + 좋아요 + 장바구니 */}
         <div className={styles.tools}>
           {isLoggedIn ? (
             <>
@@ -74,6 +74,12 @@ export default function Header({
               <Link href="/signup">회원가입</Link>
             </>
           )}
+          <Link href="/likes" aria-label="좋아요한 향수">
+            <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M12 20.4 4.3 12.9a5 5 0 0 1 7.1-7.1l.6.6.6-.6a5 5 0 0 1 7.1 7.1Z" />
+            </svg>
+          </Link>
           <Link href="/cart" aria-label="장바구니" className={styles.bag}>
             <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor"
               strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">

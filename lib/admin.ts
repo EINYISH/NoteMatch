@@ -2,7 +2,7 @@
 // 권한은 확인하지 않는다. 부르는 페이지가 먼저 requireAdmin() 을 불러야 한다.
 import "server-only";
 import { pool } from "@/lib/db";
-import type { OrderStatus, PerfumeCardItem, UserRole } from "@/lib/types";
+import type { OrderStatus, Perfume, PerfumeCardItem, UserRole } from "@/lib/types";
 
 const PAGE_SIZE = 10;
 
@@ -15,7 +15,7 @@ const FILTER_SQL = {
 } as const;
 
 export type AdminPerfumeFilter = keyof typeof FILTER_SQL;
-export type AdminPerfume = PerfumeCardItem & { stock: number };
+export type AdminPerfume = PerfumeCardItem & Pick<Perfume, "cutout_image_url" | "stock">;
 
 // LIKE 대신 strpos: 검색어의 %, _ 를 글자 그대로 찾는다
 const FROM_PERFUMES = `
@@ -41,14 +41,15 @@ export async function getAdminPerfumes(f: {
     [f.q],
   );
 
-  // 숨김 처리로 마지막 쪽이 비면 그 앞 쪽을 보여 준다
+  // 숨김이나 삭제로 마지막 쪽이 비면 그 앞 쪽을 보여 준다
   const totalPages = Math.max(1, Math.ceil(counts[f.filter] / PAGE_SIZE));
   const page = Math.min(f.page, totalPages);
 
   const { rows } = await pool.query<
     Omit<AdminPerfume, "price"> & { price: string | number }
   >(
-    `SELECT p.id, p.name, p.price, p.stock, p.image_url, p.status, b.name AS brand_name
+    `SELECT p.id, p.name, p.price, p.stock, p.image_url, p.cutout_image_url, p.status,
+            b.name AS brand_name
      ${FROM_PERFUMES} AND ${FILTER_SQL[f.filter]}
      ORDER BY p.created_at DESC, p.id DESC
      LIMIT $2 OFFSET $3`,

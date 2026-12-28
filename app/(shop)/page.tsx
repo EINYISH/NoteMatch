@@ -1,12 +1,13 @@
 // 2.1 메인 페이지: 향조별 상품과 노트 색상 탐색
 
+import ScentLoading from "@/components/ui/ScentLoading";
 import { blotterPhoto } from "@/components/perfume/blotter/photo";
 import catalog from "@/components/perfume/catalog/Catalog.module.css";
 import CatalogGrid, { Card } from "@/components/perfume/catalog/CatalogGrid";
 import NotePicker from "@/components/perfume/home/NotePicker";
 import EmptyState from "@/components/ui/EmptyState";
 import { homeFamilies } from "@/lib/home-families";
-import { getDupePool, getNewPerfumes, getRecommendedPerfumes } from "@/lib/perfumes";
+import { getDupePool, getNewPerfumes } from "@/lib/perfumes";
 import type { PerfumeListItem } from "@/lib/types";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -65,7 +66,7 @@ async function Families() {
   );
 }
 
-/** 추천 향수, 신상품 구역. 보여 줄 향수가 없으면 구역을 뺀다 */
+/** 신상품 구역. 보여 줄 향수가 없으면 구역을 뺀다 */
 async function Shelf({ title, load }: { title: string; load: () => Promise<PerfumeListItem[]> }) {
   const perfumes = await load();
   if (perfumes.length === 0) return null;
@@ -82,11 +83,8 @@ export default function Home() {
   return (
     <>
       {/* DB를 읽는 구역은 Suspense 로 감싸서 따로 불러온다 (Cache Components) */}
-      <Suspense fallback={<div className={styles.loading} />}>
+      <Suspense fallback={<ScentLoading className={styles.loading} />}>
         <Families />
-      </Suspense>
-      <Suspense>
-        <Shelf title="추천 향수" load={getRecommendedPerfumes} />
       </Suspense>
       <Suspense>
         <Shelf title="신상품" load={getNewPerfumes} />

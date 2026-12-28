@@ -1,6 +1,7 @@
 // 메인, 전체 상품 목록, 검색 결과의 카드: 누끼 사진 · 브랜드 · 향수명 · 대표 노트 · 가격
 import Image from "next/image";
 import Link from "next/link";
+import LikeButton from "@/components/like/LikeButton";
 import { blotterPhoto } from "@/components/perfume/blotter/photo";
 import PerfumeImage from "@/components/perfume/PerfumeImage";
 import { isDupe } from "@/lib/similarity";
@@ -58,15 +59,18 @@ export function Card({ perfume }: { perfume: PerfumeListItem }) {
   );
 
   return (
-    <Link href={`/products/${id}`} className={styles.product}>
-      <PerfumeTile perfume={perfume} dupeBadge={isDupe(perfume)} />
-      <span className={styles.brand}>{brand_name}</span>
-      <span className={styles.name}>{name}</span>
-      {notes.size > 0 && <span className={styles.notes}>{[...notes].join(" · ")}</span>}
-      <span className={styles.price}>
-        {price.toLocaleString("ko-KR")}
-        <small>원</small>
-      </span>
-    </Link>
+    <div className={styles.card}>
+      <Link href={`/products/${id}`} className={styles.product}>
+        <PerfumeTile perfume={perfume} dupeBadge={isDupe(perfume)} />
+        <span className={styles.brand}>{brand_name}</span>
+        <span className={styles.name}>{name}</span>
+        {notes.size > 0 && <span className={styles.notes}>{[...notes].join(" · ")}</span>}
+        <span className={styles.price}>
+          {price.toLocaleString("ko-KR")}
+          <small>원</small>
+        </span>
+      </Link>
+      <LikeButton perfumeId={id} name={`${brand_name} ${name}`} />
+    </div>
   );
 }

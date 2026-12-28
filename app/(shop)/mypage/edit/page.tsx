@@ -1,3 +1,4 @@
+import ScentLoading from "@/components/ui/ScentLoading";
 import shop from "@/components/ui/Shop.module.css";
 import { updateProfile } from "@/lib/actions/member";
 import { Suspense } from "react";
@@ -64,7 +65,7 @@ async function EditForm() {
 }
 export default function EditPage() {
   return (
-    <Suspense fallback={<p>불러오는 중...</p>}>
+    <Suspense fallback={<ScentLoading label="회원정보를 불러오는 중이에요" />}>
       <EditForm />
     </Suspense>
   );

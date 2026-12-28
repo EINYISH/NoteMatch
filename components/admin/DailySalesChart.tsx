@@ -14,10 +14,12 @@ export default function DailySalesChart({ data }: { data: DailySales[] }) {
     <div className="flex flex-col gap-6">
       <Columns
         title="주문 수 (건)"
+        color="bg-[#cfd9e7]"
         data={data.map((d) => ({ day: d.day, value: d.orders, label: String(d.orders) }))}
       />
       <Columns
         title="매출 (원)"
+        color="bg-[#25272c]"
         data={data.map((d) => ({ day: d.day, value: d.sales, label: compact.format(d.sales) }))}
       />
     </div>
@@ -26,7 +28,7 @@ export default function DailySalesChart({ data }: { data: DailySales[] }) {
 
 type Column = { day: string; value: number; label: string };
 
-function Columns({ title, data }: { title: string; data: Column[] }) {
+function Columns({ title, color, data }: { title: string; color: string; data: Column[] }) {
   const max = Math.max(...data.map((d) => d.value), 1);
 
   return (
@@ -36,10 +38,10 @@ function Columns({ title, data }: { title: string; data: Column[] }) {
         {data.map(({ day, value, label }) => (
           <li key={day} className="flex min-w-0 flex-1 flex-col items-center text-xs">
             {/* 막대 높이는 가장 큰 날을 100% 로 본 비율 */}
-            <div className="flex h-[120px] w-full flex-col items-center justify-end border-b border-gray-400 pt-5">
+            <div className="flex h-[120px] w-full flex-col items-center justify-end border-b border-gray-200 pt-5">
               <div
                 style={{ height: `${(value / max) * 100}%` }}
-                className="relative w-6 max-w-[70%] rounded-t bg-gray-700"
+                className={`relative w-8 max-w-[60%] rounded-t ${color}`}
               >
                 <span
                   className={`absolute bottom-full left-1/2 -translate-x-1/2 whitespace-nowrap pb-1 ${

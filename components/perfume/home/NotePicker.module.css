@@ -14,7 +14,7 @@
   margin: auto;
   min-height: clamp(508px, 42vw, 640px);
 }
-.copy { position: relative; z-index: 4; align-self: center; padding: 56px 0; }
+.copy { container-type: inline-size; position: relative; z-index: 4; align-self: center; padding: 56px 0; }
 .copy h1 {
   font-family: "Helvetica Neue", Arial, sans-serif;
   font-size: clamp(48px, 5.2vw, 80px);
@@ -24,7 +24,8 @@
   margin: 0;
 }
 .subtitle { margin-top: 22px; font-size: clamp(17px, 1.5vw, 23px); font-weight: 400; letter-spacing: -.025em; }
-.families { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 16px 18px; max-width: 550px; margin-top: 35px; }
+/* 글자 수와 상관없이 색상 칩이 같은 간격으로 놓이게 열 너비를 고정한다 */
+.families { display: grid; grid-template-columns: repeat(6, 64px) auto; justify-content: start; justify-items: start; row-gap: 16px; margin-top: 35px; }
 .families button {
   display: flex; flex-direction: column; align-items: flex-start; gap: 8px;
   position: relative; padding: 7px 0 11px; min-height: 44px;
@@ -71,10 +72,17 @@
 .opaque { filter: none; mix-blend-mode: multiply; }
 .productLabel { background: #faf9f7d9; max-width: 100%; padding: 8px 12px; text-align: center; font-size: 12px; line-height: 1.4; }
 .featured:hover .productLabel { text-decoration: underline; text-underline-offset: 3px; }
+/* 한 줄에 다 들어가면 한 줄, 좁으면 같은 간격의 4열 두 줄로 놓는다 */
+@container (max-width: 460px) {
+  .families { grid-template-columns: repeat(6, 56px) auto; }
+}
+@container (max-width: 410px) {
+  .families { grid-template-columns: repeat(4, minmax(0, 76px)); }
+}
 @media (max-width: 1080px) {
   .inner { width: 92%; }
   .copy h1 { font-size: clamp(42px, 5.5vw, 60px); }
-  .families { gap: 9px 14px; }
+  .families { row-gap: 9px; }
 }
 @media (max-width: 800px) {
   .inner { width: 90%; grid-template-columns: 1fr; min-height: initial; }

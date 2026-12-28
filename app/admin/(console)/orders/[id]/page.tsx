@@ -1,4 +1,8 @@
 // 10.2 주문 상세 + 상태 변경
+import admin from "@/components/admin/Admin.module.css";
+import PageHead from "@/components/admin/PageHead";
+import StatusPill from "@/components/admin/StatusPill";
+import { OrderSkeleton } from "@/components/admin/AdminSkeleton";
 import OrderStatusForm from "@/components/admin/OrderStatusForm";
 import { getAdminOrder, ORDER_STATUS_LABEL } from "@/lib/admin";
 import { requireAdmin } from "@/lib/auth";
@@ -16,14 +20,8 @@ const won = (price: number) => `₩${price.toLocaleString("ko-KR")}`;
 export default function Page({ params }: Props) {
   return (
     <>
-      <Link
-        href="/admin/orders"
-        className="inline-flex min-h-11 items-center self-start underline underline-offset-4"
-      >
-        [뒤로] 주문 목록
-      </Link>
-      <h1 className="text-2xl font-bold">주문 상세</h1>
-      <Suspense fallback={<p role="status">주문을 불러오는 중입니다.</p>}>
+      <PageHead title="주문 상세" back={{ href: "/admin/orders", label: "주문 목록" }} />
+      <Suspense fallback={<OrderSkeleton />}>
         <OrderDetail params={params} />
       </Suspense>
     </>
@@ -39,31 +37,38 @@ async function OrderDetail({ params }: Props) {
 
   return (
     <>
-      <p className="text-gray-600">
-        주문번호 {order.order_number} · {order.ordered_on}
-      </p>
+      <section className={`${admin.panel} ${admin.pad} ${admin.section}`}>
+        <div>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <h2>{order.order_number}</h2>
+            <StatusPill status={order.status}>{ORDER_STATUS_LABEL[order.status]}</StatusPill>
+          </div>
+          <p className={admin.muted}>주문일 {order.ordered_on}</p>
+        </div>
+        <OrderStatusForm id={order.id} status={order.status} labels={ORDER_STATUS_LABEL} />
+      </section>
 
-      <section className="flex flex-col gap-3">
-        <h2 className="text-lg font-bold">주문 상품</h2>
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[560px] border-collapse text-left text-[15px]">
-            <thead className="border-b border-gray-400 bg-gray-100">
+      <section className={admin.panel}>
+        <h2 className={admin.blockhead}>주문 상품</h2>
+        <div className={admin.table}>
+          <table className="min-w-[560px]">
+            <thead>
               <tr>
-                <th scope="col" className="px-3 py-3">상품</th>
-                <th scope="col" className="px-3 py-3 text-right">단가</th>
-                <th scope="col" className="px-3 py-3 text-right">수량</th>
-                <th scope="col" className="px-3 py-3 text-right">금액</th>
+                <th scope="col">상품</th>
+                <th scope="col" className={admin.num}>단가</th>
+                <th scope="col" className={admin.num}>수량</th>
+                <th scope="col" className={admin.num}>금액</th>
               </tr>
             </thead>
             <tbody>
               {order.items.map((item) => (
-                <tr key={item.id} className="border-b border-gray-300">
-                  <td className="px-3 py-3">{item.perfume_name}</td>
-                  <td className="whitespace-nowrap px-3 py-3 text-right tabular-nums">
+                <tr key={item.id}>
+                  <td className={admin.text}>{item.perfume_name}</td>
+                  <td className={admin.num}>
                     {won(item.unit_price)}
                   </td>
-                  <td className="px-3 py-3 text-right tabular-nums">{item.quantity}</td>
-                  <td className="whitespace-nowrap px-3 py-3 text-right tabular-nums">
+                  <td className={admin.num}>{item.quantity}</td>
+                  <td className={admin.num}>
                     {won(item.unit_price * item.quantity)}
                   </td>
                 </tr>
@@ -73,7 +78,7 @@ async function OrderDetail({ params }: Props) {
         </div>
       </section>
 
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className={admin.two}>
         <InfoBox
           title="결제 금액"
           rows={[
@@ -90,7 +95,7 @@ async function OrderDetail({ params }: Props) {
               <Link
                 key="member"
                 href={`/admin/members/${order.member_id}`}
-                className="underline underline-offset-4"
+                className={admin.link}
               >
                 {order.member_name} · {order.member_email}
               </Link>,
@@ -101,24 +106,19 @@ async function OrderDetail({ params }: Props) {
           ]}
         />
       </div>
-
-      <section className="flex flex-col gap-3">
-        <h2 className="text-lg font-bold">주문 상태</h2>
-        <OrderStatusForm id={order.id} status={order.status} labels={ORDER_STATUS_LABEL} />
-      </section>
     </>
   );
 }
 
 function InfoBox({ title, rows }: { title: string; rows: [string, React.ReactNode][] }) {
   return (
-    <section className="flex flex-col gap-3 rounded border border-gray-300 p-6">
-      <h2 className="text-lg font-bold">{title}</h2>
-      <dl className="grid grid-cols-[80px_1fr] gap-x-6 gap-y-3 text-[15px]">
+    <section className={`${admin.panel} ${admin.pad}`}>
+      <h2>{title}</h2>
+      <dl className={admin.info}>
         {rows.map(([label, value]) => (
           <div key={label} className="contents">
-            <dt className="text-gray-600">{label}</dt>
-            <dd className="min-w-0 break-words">{value}</dd>
+            <dt>{label}</dt>
+            <dd>{value}</dd>
           </div>
         ))}
       </dl>

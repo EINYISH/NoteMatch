@@ -1,4 +1,8 @@
 // 10.1 주문 목록: 상태 필터 · 쪽 번호
+import admin from "@/components/admin/Admin.module.css";
+import PageHead from "@/components/admin/PageHead";
+import StatusPill from "@/components/admin/StatusPill";
+import { ListSkeleton } from "@/components/admin/AdminSkeleton";
 import { LinkButton } from "@/components/ui/Button";
 import EmptyState from "@/components/ui/EmptyState";
 import Pagination from "@/components/ui/Pagination";
@@ -25,8 +29,8 @@ const first = (v: SP[string]) => (Array.isArray(v) ? v[0] : v) ?? "";
 export default function Page({ searchParams }: { searchParams: Promise<SP> }) {
   return (
     <>
-      <h1 className="text-2xl font-bold">주문 관리</h1>
-      <Suspense fallback={<p role="status">주문을 불러오는 중입니다.</p>}>
+      <PageHead title="주문 관리" />
+      <Suspense fallback={<ListSkeleton label="주문을 불러오는 중입니다." columns={6} filters={5} />}>
         <OrderTable searchParams={searchParams} />
       </Suspense>
     </>
@@ -45,53 +49,57 @@ async function OrderTable({ searchParams }: { searchParams: Promise<SP> }) {
   });
 
   return (
-    <>
-      <nav aria-label="주문 상태" className="flex flex-wrap gap-2">
-        {FILTERS.map(({ value, label }) => (
-          <LinkButton
-            key={value}
-            href={value === "ALL" ? PATH : `${PATH}?status=${value}`}
-            variant={value === status ? "primary" : "secondary"}
-            aria-current={value === status ? "page" : undefined}
-          >
-            {label} {counts[value]}
-          </LinkButton>
-        ))}
-      </nav>
+    <div className={admin.panel}>
+      <div className={admin.toolbar}>
+        <nav aria-label="주문 상태" className={admin.filters}>
+          {FILTERS.map(({ value, label }) => (
+            <LinkButton
+              key={value}
+              href={value === "ALL" ? PATH : `${PATH}?status=${value}`}
+              variant={value === status ? "primary" : "secondary"}
+              aria-current={value === status ? "page" : undefined}
+            >
+              {label} {counts[value]}
+            </LinkButton>
+          ))}
+        </nav>
+      </div>
 
       {orders.length === 0 ? (
-        <EmptyState
-          title="해당하는 주문이 없습니다"
-          action={status === "ALL" ? undefined : { href: PATH, label: "전체 주문 보기" }}
-        />
+        <div className={admin.empty}>
+          <EmptyState
+            title="해당하는 주문이 없습니다"
+            action={status === "ALL" ? undefined : { href: PATH, label: "전체 주문 보기" }}
+          />
+        </div>
       ) : (
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[720px] border-collapse text-left text-[15px]">
-            <thead className="border-b border-gray-400 bg-gray-100">
+        <div className={admin.table}>
+          <table className="min-w-[720px]">
+            <thead>
               <tr>
-                <th scope="col" className="px-3 py-3">주문번호</th>
-                <th scope="col" className="px-3 py-3">주문일</th>
-                <th scope="col" className="px-3 py-3">회원</th>
-                <th scope="col" className="px-3 py-3 text-right">금액</th>
-                <th scope="col" className="px-3 py-3">상태</th>
-                <th scope="col" className="px-3 py-3">관리</th>
+                <th scope="col">주문번호</th>
+                <th scope="col">주문일</th>
+                <th scope="col">회원</th>
+                <th scope="col" className={admin.num}>금액</th>
+                <th scope="col">상태</th>
+                <th scope="col">관리</th>
               </tr>
             </thead>
             <tbody>
               {orders.map((order) => (
-                <tr key={order.id} className="border-b border-gray-300">
-                  <td className="whitespace-nowrap px-3 py-2">{order.order_number}</td>
-                  <td className="whitespace-nowrap px-3 py-2 tabular-nums">{order.ordered_on}</td>
-                  <td className="px-3 py-2">{order.member_name}</td>
-                  <td className="whitespace-nowrap px-3 py-2 text-right tabular-nums">
+                <tr key={order.id}>
+                  <td>{order.order_number}</td>
+                  <td>{order.ordered_on}</td>
+                  <td className={admin.text}>{order.member_name}</td>
+                  <td className={admin.num}>
                     ₩{order.total_price.toLocaleString("ko-KR")}
                   </td>
-                  <td className="whitespace-nowrap px-3 py-2">{ORDER_STATUS_LABEL[order.status]}</td>
-                  <td className="whitespace-nowrap px-1 py-2">
+                  <td><StatusPill status={order.status}>{ORDER_STATUS_LABEL[order.status]}</StatusPill></td>
+                  <td>
                     <Link
                       href={`${PATH}/${order.id}`}
                       aria-label={`${order.order_number} 상세`}
-                      className="inline-flex min-h-11 items-center px-2 underline underline-offset-4"
+                      className={admin.action}
                     >
                       상세
                     </Link>
@@ -103,12 +111,14 @@ async function OrderTable({ searchParams }: { searchParams: Promise<SP> }) {
         </div>
       )}
 
-      <Pagination
-        currentPage={page}
-        totalPages={totalPages}
-        basePath={PATH}
-        searchParams={{ status: status === "ALL" ? undefined : status }}
-      />
-    </>
+      <div className={admin.pages}>
+        <Pagination
+          currentPage={page}
+          totalPages={totalPages}
+          basePath={PATH}
+          searchParams={{ status: status === "ALL" ? undefined : status }}
+        />
+      </div>
+    </div>
   );
 }

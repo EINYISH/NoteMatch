@@ -1,5 +1,6 @@
 import "server-only";
 import { pool } from "@/lib/db";
+import type { Taste } from "@/lib/taste";
 import type { Perfume, PerfumeListItem } from "@/lib/types";
 import { io } from "next/cache";
 
@@ -87,5 +88,31 @@ export async function getQuizRecommendations(answers: Record<string, string>) {
     // 가격대(2점)만 맞는 향수는 추천하지 않는다
     .filter((perfume) => perfume.score > 2)
     .sort((a, b) => b.score - a.score || a.price - b.price || a.id - b.id)
+    .slice(0, 4);
+}
+
+/** 회원이 저장한 취향으로 판매 중인 향수를 네 개 고른다. 고르지 않은 항목은 따지지 않는다 */
+export async function getTasteRecommendations({ scents, seasons, price }: Taste) {
+  const perfumes = await getQuizPerfumes();
+  const matched = (picked: string[], values: string[]) =>
+    picked.filter((value) => values.includes(value)).length;
+
+  return perfumes
+    .filter((perfume) => perfume.status === "ON_SALE")
+    .filter((perfume) => !price || inPriceRange(perfume.price, price))
+    .map((perfume) => ({
+      ...perfume,
+      scentMatch: matched(scents, perfume.scent_families),
+      seasonMatch: matched(seasons, perfume.seasons),
+    }))
+    // 좋아하는 향을 골랐다면 그 향이 하나는 있어야 한다
+    .filter((perfume) => scents.length === 0 || perfume.scentMatch > 0)
+    .sort(
+      (a, b) =>
+        b.scentMatch - a.scentMatch ||
+        b.seasonMatch - a.seasonMatch ||
+        a.price - b.price ||
+        a.id - b.id,
+    )
     .slice(0, 4);
 }

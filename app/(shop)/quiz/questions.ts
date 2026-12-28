@@ -1,3 +1,5 @@
+import { PRICE_RANGES } from "@/lib/taste";
+
 export const questions = [
   {
     id: "scent",
@@ -25,6 +27,6 @@ export const questions = [
   {
     id: "price",
     title: "희망하는 가격대는 얼마인가요?",
-    options: ["5만원 미만", "5만원 이상 ~ 15만원 미만", "15만원 이상"],
+    options: PRICE_RANGES,
   },
 ];

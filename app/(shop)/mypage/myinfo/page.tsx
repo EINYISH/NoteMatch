@@ -1,3 +1,4 @@
+import ScentLoading from "@/components/ui/ScentLoading";
 import { Suspense } from "react";
 import { getMyProfile } from "@/lib/member";
 import MyInfoClient from "./MyInfoClient";
@@ -23,7 +24,7 @@ async function ProfileContent() {
 
 export default function MyInfoPage() {
   return (
-    <Suspense fallback={<p>회원정보를 불러오는 중...</p>}>
+    <Suspense fallback={<ScentLoading label="회원정보를 불러오는 중이에요" />}>
       <ProfileContent />
     </Suspense>
   );

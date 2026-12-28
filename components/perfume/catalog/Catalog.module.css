@@ -46,6 +46,7 @@
 .applied a { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 6px; background: #f4f4f4; font-size: 13px; }
 
 .grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 42px clamp(16px, 1.55vw, 26px); margin-bottom: 56px; }
+.card { position: relative; min-width: 0; }
 .product { display: flex; flex-direction: column; }
 .tile {
   position: relative;

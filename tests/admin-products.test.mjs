@@ -26,6 +26,7 @@ function load(file, imports = {}) {
 // 개수 조회에는 counts 를, 목록 조회에는 상품 한 줄을 돌려주는 가짜 DB
 async function list(filter, counts) {
   let limitOffset;
+  let listSql;
   const { getAdminPerfumes } = load("lib/admin.ts", {
     "server-only": {},
     "@/lib/db": {
@@ -33,12 +34,13 @@ async function list(filter, counts) {
         query: async (sql, params) => {
           if (!sql.includes("LIMIT")) return { rows: [counts] };
           limitOffset = params.slice(1);
+          listSql = sql;
           return { rows: [{ id: 1, price: "15000" }] };
         },
       },
     },
   });
-  return { ...(await getAdminPerfumes(filter)), limitOffset };
+  return { ...(await getAdminPerfumes(filter)), limitOffset, listSql };
 }
 
 const counts = { all: 116, no_stock: 86, sold_out: 0, hidden: 3 };
@@ -65,10 +67,16 @@ test("DB 가 문자열로 준 가격을 숫자로 바꾼다", async () => {
   assert.equal(perfumes[0].price, 15000);
 });
 
-async function hide(id, { admin = true, rowCount = 1, dbError } = {}) {
+test("쇼핑몰과 같은 누끼 사진을 보여 줄 수 있게 함께 읽는다", async () => {
+  const { listSql } = await list({ q: "", filter: "all", page: 1 }, counts);
+  assert.match(listSql, /p\.cutout_image_url/);
+});
+
+async function run(action, id, { admin = true, rowCount = 1, dbError } = {}) {
+  const sqls = [];
   const writes = [];
   const tags = [];
-  const { hidePerfume } = load("lib/actions/admin.ts", {
+  const actions = load("lib/actions/admin.ts", {
     "next/cache": { updateTag: (tag) => tags.push(tag) },
     "@/lib/auth": {
       requireAdmin: async () => {
@@ -78,6 +86,7 @@ async function hide(id, { admin = true, rowCount = 1, dbError } = {}) {
     "@/lib/db": {
       pool: {
         query: async (sql, params) => {
+          sqls.push(sql);
           writes.push(params);
           if (dbError) throw dbError;
           return { rowCount };
@@ -88,12 +97,14 @@ async function hide(id, { admin = true, rowCount = 1, dbError } = {}) {
   });
   let result, error;
   try {
-    result = await hidePerfume(id);
+    result = await actions[action](id);
   } catch (e) {
     error = e;
   }
-  return { result, error, writes, tags };
+  return { result, error, sqls, writes, tags };
 }
+const hide = (id, options) => run("hidePerfume", id, options);
+const remove = (id, options) => run("deletePerfume", id, options);
 
 test("숨기면 쇼핑몰 캐시를 새로 고친다", async () => {
   const { result, writes, tags } = await hide(30);
@@ -119,6 +130,43 @@ test("올바르지 않은 상품 번호는 DB 로 보내지 않는다", async ()
 test("없는 상품이거나 DB 가 실패하면 실패를 알린다", async () => {
   for (const option of [{ rowCount: 0 }, { dbError: new Error("down") }]) {
     const { result, tags } = await hide(30, option);
+    assert.equal(result.ok, false);
+    assert.ok(result.message);
+    assert.deepEqual(tags, []);
+  }
+});
+
+test("삭제하면 그 상품만 지우고 쇼핑몰 캐시를 새로 고친다", async () => {
+  const { result, sqls, writes, tags } = await remove(30);
+  assert.deepEqual(result, { ok: true });
+  assert.deepEqual(sqls, ["DELETE FROM perfumes WHERE id = $1"]);
+  assert.deepEqual(writes, [[30]]);
+  assert.deepEqual(tags, ["perfumes"]);
+});
+
+test("주문 내역이 있는 상품은 삭제하지 않고 숨김을 안내한다", async () => {
+  const dbError = Object.assign(new Error("foreign key"), { code: "23503" });
+  const { result, tags } = await remove(30, { dbError });
+  assert.equal(result.ok, false);
+  assert.match(result.message, /주문 내역.*숨김/);
+  assert.deepEqual(tags, []);
+});
+
+test("관리자가 아니거나 번호가 잘못되면 삭제를 DB 로 보내지 않는다", async () => {
+  const { error, writes } = await remove(30, { admin: false });
+  assert.equal(error.message, "redirect /admin/403");
+  assert.deepEqual(writes, []);
+  for (const id of [0, -1, 1.5, NaN, "30", 2_147_483_648]) {
+    const { result, writes } = await remove(id);
+    assert.equal(result.ok, false, String(id));
+    assert.deepEqual(writes, [], String(id));
+  }
+});
+
+test("없는 상품이거나 DB 가 실패하면 삭제 실패를 알린다", async (t) => {
+  t.mock.method(console, "error", () => {});
+  for (const option of [{ rowCount: 0 }, { dbError: new Error("down") }]) {
+    const { result, tags } = await remove(30, option);
     assert.equal(result.ok, false);
     assert.ok(result.message);
     assert.deepEqual(tags, []);

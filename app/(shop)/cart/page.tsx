@@ -1,3 +1,4 @@
+import ScentLoading from "@/components/ui/ScentLoading";
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import Cart from "@/components/cart/Cart";
@@ -14,7 +15,7 @@ export default function Page() {
   return (
     <div className={shop.page}>
       <h1 className={shop.title}>장바구니</h1>
-      <Suspense fallback={<p role="status">장바구니를 불러오는 중입니다.</p>}>
+      <Suspense fallback={<ScentLoading label="장바구니를 불러오는 중이에요" />}>
         <MemberCart />
       </Suspense>
     </div>

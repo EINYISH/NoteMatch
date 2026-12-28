@@ -1,5 +1,6 @@
 // 듀프 목록: 듀프(판매가 기준) 중 노트가 비슷하고 1ml당 가격이 더 낮은 것
 
+import ScentLoading from "@/components/ui/ScentLoading";
 import { notePalette } from "@/components/perfume/blotter/notePalette";
 import { PerfumeTile } from "@/components/perfume/catalog/CatalogGrid";
 import catalog from "@/components/perfume/catalog/Catalog.module.css";
@@ -15,7 +16,7 @@ import { Suspense, type CSSProperties } from "react";
 export default function Page({ params }: { params: Promise<{ id: string }> }) {
   return (
     <div className={catalog.catalog}>
-      <Suspense fallback={<p className="text-gray-600">불러오는 중...</p>}>
+      <Suspense fallback={<ScentLoading label="비슷한 향을 찾는 중이에요" />}>
         <Dupes params={params} />
       </Suspense>
     </div>

@@ -1,4 +1,7 @@
 // 향수 노트: 상품에 적힌 노트를 모아 보여 준다. 노트 표가 따로 없어 이름은 상품 수정에서 고친다.
+import admin from "@/components/admin/Admin.module.css";
+import PageHead from "@/components/admin/PageHead";
+import { ListSkeleton } from "@/components/admin/AdminSkeleton";
 import Button, { LinkButton } from "@/components/ui/Button";
 import EmptyState from "@/components/ui/EmptyState";
 import Pagination from "@/components/ui/Pagination";
@@ -24,16 +27,17 @@ const first = (v: SP[string]) => (Array.isArray(v) ? v[0] : v) ?? "";
 
 export default function Page({ searchParams }: { searchParams: Promise<SP> }) {
   return (
-    <div className="flex flex-col gap-6">
-      <h1 className="text-2xl font-bold">향수 노트</h1>
-      <p className="text-[15px] text-gray-600">
-        상품에 적힌 노트를 모아 보여 줘요. 새 노트는 상품 등록에서 적으면 추가되고, 이름은 그
-        노트를 쓰는 상품을 열어 고쳐요.
-      </p>
-      <Suspense fallback={<p role="status">노트를 불러오는 중입니다.</p>}>
+    <>
+      <PageHead title="향수 노트">
+        <p className={admin.muted}>
+          상품에 적힌 노트를 모아 보여 줘요. 새 노트는 상품 등록에서 적으면 추가되고, 이름은 그
+          노트를 쓰는 상품을 열어 고쳐요.
+        </p>
+      </PageHead>
+      <Suspense fallback={<ListSkeleton label="노트를 불러오는 중입니다." columns={3} search filters={4} />}>
         <NoteTable searchParams={searchParams} />
       </Suspense>
-    </div>
+    </>
   );
 }
 
@@ -61,69 +65,72 @@ async function NoteTable({ searchParams }: { searchParams: Promise<SP> }) {
   });
 
   return (
-    <>
-      <Form action={PATH} role="search" className="flex max-w-[480px] gap-2">
-        {layer && <input type="hidden" name="layer" value={layer} />}
-        <input
-          // 주소의 검색어가 바뀌면 칸을 새 값으로 다시 만든다
-          key={q}
-          type="search"
-          name="q"
-          defaultValue={q}
-          placeholder="노트 이름 검색"
-          aria-label="노트 검색어"
-          className="h-11 w-full rounded border border-gray-400 bg-white px-3 text-[15px] text-gray-800"
-        />
-        <Button type="submit">검색</Button>
-      </Form>
+    <div className={admin.panel}>
+      <div className={admin.toolbar}>
+        <Form action={PATH} role="search" className={admin.search}>
+          {layer && <input type="hidden" name="layer" value={layer} />}
+          <input
+            // 주소의 검색어가 바뀌면 칸을 새 값으로 다시 만든다
+            key={q}
+            type="search"
+            name="q"
+            defaultValue={q}
+            placeholder="노트 이름 검색"
+            aria-label="노트 검색어"
+            className="h-11 w-full rounded border bg-white px-3"
+          />
+          <Button type="submit">검색</Button>
+        </Form>
 
-      <nav aria-label="노트 위치" className="flex flex-wrap gap-2">
-        {[{ value: undefined, label: "전체" }, ...LAYERS].map(({ value, label }) => (
-          <LinkButton
-            key={label}
-            href={`${PATH}?${new URLSearchParams(query(value))}`}
-            variant={value === layer ? "primary" : "secondary"}
-            aria-current={value === layer ? "page" : undefined}
-          >
-            {label} {inLayer(value).length}
-          </LinkButton>
-        ))}
-      </nav>
+        <nav aria-label="노트 위치" className={admin.filters}>
+          {[{ value: undefined, label: "전체" }, ...LAYERS].map(({ value, label }) => (
+            <LinkButton
+              key={label}
+              href={`${PATH}?${new URLSearchParams(query(value))}`}
+              variant={value === layer ? "primary" : "secondary"}
+              aria-current={value === layer ? "page" : undefined}
+            >
+              {label} {inLayer(value).length}
+            </LinkButton>
+          ))}
+        </nav>
+      </div>
 
       {notes.length === 0 ? (
-        <EmptyState
-          title="조건에 맞는 노트가 없습니다"
-          action={{ href: PATH, label: "전체 노트 보기" }}
-        />
+        <div className={admin.empty}>
+          <EmptyState
+            title="조건에 맞는 노트가 없습니다"
+            action={{ href: PATH, label: "전체 노트 보기" }}
+          />
+        </div>
       ) : (
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[640px] border-collapse text-left text-[15px]">
-            <thead className="border-b border-gray-400 bg-gray-100">
+        <div className={admin.table}>
+          <table className="min-w-[640px]">
+            <thead>
               <tr>
-                <th scope="col" className="w-1/4 px-3 py-3">노트</th>
-                <th scope="col" className="w-1/4 px-3 py-3">쓰는 위치</th>
-                <th scope="col" className="px-3 py-3">쓰는 상품</th>
+                <th scope="col" className="w-1/4">노트</th>
+                <th scope="col" className="w-1/4">쓰는 위치</th>
+                <th scope="col">쓰는 상품</th>
               </tr>
             </thead>
             <tbody>
               {notes.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE).map((note) => (
-                <tr key={note.name} className="border-b border-gray-300 align-top">
-                  <td className="px-3 py-3">{note.name}</td>
-                  <td className="whitespace-nowrap px-3 py-3">
+                <tr key={note.name}>
+                  <td className={admin.text}>{note.name}</td>
+                  <td>
                     {LAYERS.filter(({ value }) => note.layers.includes(value))
                       .map(({ label }) => label)
                       .join(" · ")}
                   </td>
-                  <td className="px-3 py-3">
+                  <td className={admin.text}>
                     <details>
-                      <summary className="cursor-pointer">{note.perfumes.length}개</summary>
+                      <summary>{note.perfumes.length}개</summary>
                       <ul className="mt-2 flex flex-col">
                         {note.perfumes.map((perfume) => (
                           <li key={perfume.id}>
                             <Link
                               href={`/admin/products/${perfume.id}/edit`}
                               prefetch={false}
-                              className="inline-flex min-h-11 items-center underline underline-offset-4"
                             >
                               {perfume.brand_name} {perfume.name}
                               {perfume.status === "HIDDEN" && " (숨김)"}
@@ -140,12 +147,14 @@ async function NoteTable({ searchParams }: { searchParams: Promise<SP> }) {
         </div>
       )}
 
-      <Pagination
-        currentPage={page}
-        totalPages={totalPages}
-        basePath={PATH}
-        searchParams={query(layer)}
-      />
-    </>
+      <div className={admin.pages}>
+        <Pagination
+          currentPage={page}
+          totalPages={totalPages}
+          basePath={PATH}
+          searchParams={query(layer)}
+        />
+      </div>
+    </div>
   );
 }

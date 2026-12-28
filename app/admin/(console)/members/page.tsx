@@ -1,4 +1,8 @@
 // 11.1 회원 목록: 검색 · 쪽 번호
+import admin from "@/components/admin/Admin.module.css";
+import PageHead from "@/components/admin/PageHead";
+import StatusPill from "@/components/admin/StatusPill";
+import { ListSkeleton } from "@/components/admin/AdminSkeleton";
 import Button from "@/components/ui/Button";
 import EmptyState from "@/components/ui/EmptyState";
 import Pagination from "@/components/ui/Pagination";
@@ -19,8 +23,8 @@ const first = (v: SP[string]) => (Array.isArray(v) ? v[0] : v) ?? "";
 export default function Page({ searchParams }: { searchParams: Promise<SP> }) {
   return (
     <>
-      <h1 className="text-2xl font-bold">회원 관리</h1>
-      <Suspense fallback={<p role="status">회원을 불러오는 중입니다.</p>}>
+      <PageHead title="회원 관리" />
+      <Suspense fallback={<ListSkeleton label="회원을 불러오는 중입니다." columns={8} search />}>
         <MemberTable searchParams={searchParams} />
       </Suspense>
     </>
@@ -39,66 +43,72 @@ async function MemberTable({ searchParams }: { searchParams: Promise<SP> }) {
   });
 
   return (
-    <>
-      <Form action={PATH} role="search" className="flex max-w-[480px] gap-2">
-        <input
-          // 주소의 검색어가 바뀌면 칸을 새 값으로 다시 만든다
-          key={q}
-          type="search"
-          name="q"
-          defaultValue={q}
-          placeholder="이름 · 이메일 검색"
-          aria-label="회원 검색어"
-          className="h-11 w-full rounded border border-gray-400 bg-white px-3 text-[15px] text-gray-800"
-        />
-        <Button type="submit">검색</Button>
-      </Form>
+    <div className={admin.panel}>
+      <div className={admin.toolbar}>
+        <Form action={PATH} role="search" className={admin.search}>
+          <input
+            // 주소의 검색어가 바뀌면 칸을 새 값으로 다시 만든다
+            key={q}
+            type="search"
+            name="q"
+            defaultValue={q}
+            placeholder="이름 · 이메일 검색"
+            aria-label="회원 검색어"
+            className="h-11 w-full rounded border bg-white px-3"
+          />
+          <Button type="submit">검색</Button>
+        </Form>
 
-      <p className="text-sm text-gray-600">
-        {q ? `‘${q}’ 검색 결과` : "전체"} {total}명
-      </p>
+        <p className={admin.muted}>
+          {q ? `‘${q}’ 검색 결과` : "전체"} {total}명
+        </p>
+      </div>
 
       {members.length === 0 ? (
-        <EmptyState
-          title="조건에 맞는 회원이 없습니다"
-          action={{ href: PATH, label: "전체 회원 보기" }}
-        />
+        <div className={admin.empty}>
+          <EmptyState
+            title="조건에 맞는 회원이 없습니다"
+            action={{ href: PATH, label: "전체 회원 보기" }}
+          />
+        </div>
       ) : (
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[820px] border-collapse text-left text-[15px]">
-            <thead className="border-b border-gray-400 bg-gray-100">
+        <div className={admin.table}>
+          <table className="min-w-[820px]">
+            <thead>
               <tr>
-                <th scope="col" className="px-3 py-3">이름</th>
-                <th scope="col" className="px-3 py-3">이메일</th>
-                <th scope="col" className="px-3 py-3">연락처</th>
-                <th scope="col" className="px-3 py-3">가입일</th>
-                <th scope="col" className="px-3 py-3">권한</th>
-                <th scope="col" className="px-3 py-3 text-right">주문</th>
-                <th scope="col" className="px-3 py-3">상태</th>
-                <th scope="col" className="px-3 py-3">관리</th>
+                <th scope="col">이름</th>
+                <th scope="col">이메일</th>
+                <th scope="col">연락처</th>
+                <th scope="col">가입일</th>
+                <th scope="col">권한</th>
+                <th scope="col" className={admin.num}>주문</th>
+                <th scope="col">상태</th>
+                <th scope="col">관리</th>
               </tr>
             </thead>
             <tbody>
               {members.map((member) => (
-                <tr key={member.id} className="border-b border-gray-300">
-                  <td className="px-3 py-2">{member.name}</td>
-                  <td className="px-3 py-2 break-all">{member.email}</td>
-                  <td className="whitespace-nowrap px-3 py-2">{member.phone || "미등록"}</td>
-                  <td className="whitespace-nowrap px-3 py-2 tabular-nums">{member.joined_on}</td>
-                  <td className="whitespace-nowrap px-3 py-2">
-                    {member.role === "admin" ? "관리자" : "일반"}
+                <tr key={member.id}>
+                  <td className={admin.text}>{member.name}</td>
+                  <td className={admin.text}>{member.email}</td>
+                  <td>{member.phone || "미등록"}</td>
+                  <td>{member.joined_on}</td>
+                  <td>
+                    {member.role === "admin" ? <StatusPill status="SHIPPING">관리자</StatusPill> : "일반"}
                   </td>
-                  <td className="whitespace-nowrap px-3 py-2 text-right tabular-nums">
+                  <td className={admin.num}>
                     {member.order_count}건
                   </td>
-                  <td className="whitespace-nowrap px-3 py-2">
-                    {member.withdrawn ? "탈퇴" : "활동"}
+                  <td>
+                    <StatusPill status={member.withdrawn ? undefined : "PAID"}>
+                      {member.withdrawn ? "탈퇴" : "활동"}
+                    </StatusPill>
                   </td>
-                  <td className="whitespace-nowrap px-1 py-2">
+                  <td>
                     <Link
                       href={`${PATH}/${member.id}`}
                       aria-label={`${member.name} 상세`}
-                      className="inline-flex min-h-11 items-center px-2 underline underline-offset-4"
+                      className={admin.action}
                     >
                       상세
                     </Link>
@@ -110,12 +120,14 @@ async function MemberTable({ searchParams }: { searchParams: Promise<SP> }) {
         </div>
       )}
 
-      <Pagination
-        currentPage={page}
-        totalPages={totalPages}
-        basePath={PATH}
-        searchParams={{ q: q || undefined }}
-      />
-    </>
+      <div className={admin.pages}>
+        <Pagination
+          currentPage={page}
+          totalPages={totalPages}
+          basePath={PATH}
+          searchParams={{ q: q || undefined }}
+        />
+      </div>
+    </div>
   );
 }

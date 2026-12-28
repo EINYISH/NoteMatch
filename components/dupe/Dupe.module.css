@@ -14,6 +14,8 @@
 .originInfo strong { font-size: 22px; font-weight: 600; line-height: 1.35; letter-spacing: -.05em; }
 .origin:hover strong { text-decoration: underline; text-underline-offset: 4px; }
 .guide { font-size: 14px; color: #666; }
+.filters { display: flex; align-items: center; gap: 20px; }
+.count { color: #666; }
 
 .score {
   align-self: flex-start;
@@ -53,6 +55,8 @@
   .originInfo { font-size: 13px; }
   .originInfo strong { font-size: 17px; }
   .guide { font-size: 13px; }
+  .filters { flex: 0 0 100%; gap: 16px; }
+  .count { margin-right: auto; }
   .table { font-size: 14px; }
   .table tr > :first-child { width: 50px; }
   .table thead th { padding: 0 5px 18px; }

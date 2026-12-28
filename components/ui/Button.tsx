@@ -50,6 +50,7 @@ export default function Button({
   return (
     <button
       type={type}
+      data-variant={variant ?? "secondary"}
       className={buttonClass({ variant, size, fullWidth, className })}
       {...rest}
     />
@@ -70,6 +71,10 @@ export function LinkButton({
   ...rest
 }: LinkButtonProps) {
   return (
-    <Link className={buttonClass({ variant, size, fullWidth, className })} {...rest} />
+    <Link
+      data-variant={variant ?? "secondary"}
+      className={buttonClass({ variant, size, fullWidth, className })}
+      {...rest}
+    />
   );
 }

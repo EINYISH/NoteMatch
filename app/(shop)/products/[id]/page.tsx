@@ -1,5 +1,7 @@
 // 2.4 상세: 향 노트, 수량, 장바구니 담기
 
+import ScentLoading from "@/components/ui/ScentLoading";
+import LikeButton from "@/components/like/LikeButton";
 import { blotterPhoto } from "@/components/perfume/blotter/photo";
 import ProductStage from "@/components/perfume/detail/ProductStage";
 import QuantityPicker from "@/components/perfume/QuantityPicker";
@@ -13,7 +15,7 @@ import styles from "./detail.module.css";
 
 export default function Page({ params }: { params: Promise<{ id: string }> }) {
   return (
-    <Suspense fallback={<p className="px-10 py-10 text-gray-600">불러오는 중...</p>}>
+    <Suspense fallback={<ScentLoading label="향을 펼치는 중이에요" className={styles.loading} />}>
       <Detail params={params} />
     </Suspense>
   );
@@ -42,6 +44,7 @@ async function Detail({ params }: { params: Promise<{ id: string }> }) {
           stock={perfume.stock}
           disabled={soldOut}
         />
+        <LikeButton perfumeId={perfume.id} name={`${perfume.brand_name} ${perfume.name}`} variant="wide" />
         {/* 듀프인 향수에서는 또 다른 듀프를 찾지 않고 비슷한 오리지널을 보여 준다 */}
         {isDupe(perfume) ? (
           <Suspense>

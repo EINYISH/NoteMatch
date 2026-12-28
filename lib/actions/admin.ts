@@ -13,7 +13,7 @@ class AdminError extends Error {}
 const isId = (id: unknown) =>
   Number.isInteger(id) && Number(id) >= 1 && Number(id) <= 2_147_483_647;
 
-/** 상품 숨김. 지난 주문 내역이 상품을 참조하므로 삭제하지 않는다. */
+/** 상품 숨김. 쇼핑몰에서만 빠지고 상품과 지난 주문 내역은 그대로 남는다. */
 export async function hidePerfume(id: number): Promise<AdminResult> {
   await requireAdmin();
 
@@ -30,6 +30,38 @@ export async function hidePerfume(id: number): Promise<AdminResult> {
   } catch (error) {
     console.error("상품 숨김 실패", error);
     return { ok: false, message: "숨기지 못했습니다. 잠시 후 다시 시도해 주세요." };
+  }
+
+  updateTag(PERFUMES_TAG);
+  return { ok: true };
+}
+
+// Postgres 오류 코드: 다른 표가 참조하는 줄은 지울 수 없다
+const FOREIGN_KEY_VIOLATION = "23503";
+
+/**
+ * 상품 삭제. 되돌릴 수 없다. 장바구니에 담긴 것은 DB 가 함께 지운다.
+ * 주문된 적이 있는 상품은 주문 내역(order_items)이 참조하므로 DB 가 삭제를 막는다.
+ */
+export async function deletePerfume(id: number): Promise<AdminResult> {
+  await requireAdmin();
+
+  if (!isId(id)) {
+    return { ok: false, message: "상품 번호가 올바르지 않습니다." };
+  }
+
+  try {
+    const { rowCount } = await pool.query("DELETE FROM perfumes WHERE id = $1", [id]);
+    if (rowCount !== 1) return { ok: false, message: "상품을 찾을 수 없습니다." };
+  } catch (error) {
+    if ((error as { code?: string }).code === FOREIGN_KEY_VIOLATION) {
+      return {
+        ok: false,
+        message: "주문 내역이 있는 상품은 삭제할 수 없습니다. 쇼핑몰에서 빼려면 숨김을 이용해 주세요.",
+      };
+    }
+    console.error("상품 삭제 실패", error);
+    return { ok: false, message: "삭제하지 못했습니다. 새로고침해서 상태를 확인해 주세요." };
   }
 
   updateTag(PERFUMES_TAG);

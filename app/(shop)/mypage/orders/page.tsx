@@ -1,3 +1,4 @@
+import ScentLoading from "@/components/ui/ScentLoading";
 import Link from "next/link";
 import { Suspense } from "react";
 import shop from "@/components/ui/Shop.module.css";
@@ -75,7 +76,7 @@ async function OrderList() {
 }
 export default function OrderPage() {
   return (
-    <Suspense fallback={<p>주문 내역을 불러오는 중...</p>}>
+    <Suspense fallback={<ScentLoading label="주문 내역을 불러오는 중이에요" />}>
       <OrderList />
     </Suspense>
   );

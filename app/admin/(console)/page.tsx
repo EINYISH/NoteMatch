@@ -1,4 +1,6 @@
 // 8.1 대시보드: 숫자 카드 4개 + 차트 3개
+import admin from "@/components/admin/Admin.module.css";
+import PageHead from "@/components/admin/PageHead";
 import CategoryChart from "@/components/admin/CategotyChart";
 import ChartState from "@/components/admin/ChartState";
 import DailySalesChart from "@/components/admin/DailySalesChart";
@@ -11,12 +13,17 @@ import { Suspense, type ReactNode } from "react";
 
 export const metadata: Metadata = { title: "대시보드" };
 
-const LABELS = ["전체 회원 수", "상품 수", "오늘 주문 수", "매출 합계 (취소 제외)"];
+const CARDS = [
+  { label: "전체 회원 수", icon: "users" },
+  { label: "상품 수", icon: "perfume" },
+  { label: "오늘 주문 수", icon: "cart" },
+  { label: "매출 합계 (취소 제외)", icon: "wallet" },
+] as const;
 
 export default function Page() {
   return (
     <>
-      <h1 className="text-2xl font-bold">대시보드</h1>
+      <PageHead title="대시보드" />
       <Suspense fallback={<Loading />}>
         <Dashboard />
       </Suspense>
@@ -42,7 +49,7 @@ async function Dashboard() {
   return (
     <Layout
       cards={cards.map((card, i) => (
-        <StatCard key={LABELS[i]} label={LABELS[i]} {...card} />
+        <StatCard key={CARDS[i].label} {...CARDS[i]} {...card} />
       ))}
       daily={<DailySalesChart data={daily} />}
       families={<FamilyChart data={families} />}
@@ -54,8 +61,8 @@ async function Dashboard() {
 function Loading() {
   return (
     <Layout
-      cards={LABELS.map((label) => (
-        <StatCard key={label} label={label} />
+      cards={CARDS.map((card) => (
+        <StatCard key={card.label} {...card} />
       ))}
       daily={<ChartState state="loading" />}
       families={<ChartState state="loading" />}
@@ -73,24 +80,24 @@ function Layout({
 }: Record<"cards" | "daily" | "families" | "brands", ReactNode>) {
   return (
     <>
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">{cards}</div>
-      <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-        <section className="flex flex-col gap-4 rounded border border-gray-300 p-5">
-          <h2 className="text-lg font-bold">최근 7일 주문 수 · 매출</h2>
+      <div className={admin.metrics}>{cards}</div>
+      <div className={admin.plots}>
+        <section className={`${admin.panel} ${admin.chart}`}>
+          <h2>최근 7일 주문 수 · 매출</h2>
           {daily}
-          <p className="text-sm text-gray-600">취소한 주문은 빼고 셉니다.</p>
+          <p>취소한 주문은 빼고 셉니다.</p>
         </section>
-        <section className="flex flex-col gap-4 rounded border border-gray-300 p-5">
-          <h2 className="text-lg font-bold">카테고리(향조)별 판매 비율</h2>
+        <section className={`${admin.panel} ${admin.chart}`}>
+          <h2>카테고리(향조)별 판매 비율</h2>
           {families}
-          <p className="text-sm text-gray-600">
+          <p>
             판매 수량 기준. 향조가 여러 개인 향수는 수량을 똑같이 나눠 셉니다.
           </p>
         </section>
-        <section className="flex flex-col gap-4 rounded border border-gray-300 p-5 lg:col-span-2">
-          <h2 className="text-lg font-bold">브랜드별 판매 비율</h2>
+        <section className={`${admin.panel} ${admin.chart} ${admin.wide}`}>
+          <h2>브랜드별 판매 비율</h2>
           {brands}
-          <p className="text-sm text-gray-600">판매 수량 기준, 상위 5개 브랜드와 기타</p>
+          <p>판매 수량 기준, 상위 5개 브랜드와 기타</p>
         </section>
       </div>
     </>

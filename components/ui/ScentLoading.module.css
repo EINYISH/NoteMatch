@@ -1,0 +1,69 @@
+/* 시향지에 탑, 미들, 베이스 노트가 차례로 스며드는 로딩 화면 */
+.loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 30px;
+  width: 100%;
+  min-height: max(400px, 58svh);
+  padding: 40px 0;
+  color: #33301f;
+  font-family: Arial, "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
+  letter-spacing: -.035em;
+  word-break: keep-all;
+  text-align: center;
+}
+/* 금방 끝나는 로딩에서는 번쩍이지 않게 조금 늦게 나타난다. 배경은 바로 깔린다 */
+.loading > * { animation: appear .35s .15s ease-out both; }
+.loading p { font-size: 15px; font-weight: 500; }
+
+/* 상세 화면처럼 왼쪽에 이름표를 둔다. 이름표는 폭을 차지하지 않아 시향지가 가운데에 온다 */
+.scene { position: relative; width: 64px; height: 236px; }
+.paper {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 2px;
+  background: linear-gradient(100deg, #fffefa, #f6f1e7 70%, #efe8db);
+  box-shadow: 0 0 0 1px #57453214, 0 14px 26px -8px #4e3d2b3d;
+}
+.ink { position: absolute; inset: 0; width: 100%; height: 100%; mix-blend-mode: multiply; }
+.ink path { fill: currentColor; fill-opacity: .55; }
+
+.ink { animation: soak 3.6s ease-in-out infinite both; }
+.notes li { animation: caption 3.6s ease-in-out infinite both; }
+.ink:nth-child(1) { color: #e0a838; }
+.ink:nth-child(2) { color: #cc6f80; }
+.ink:nth-child(3) { color: #70503a; }
+:is(.ink, .notes li):nth-child(2) { animation-delay: .5s; }
+:is(.ink, .notes li):nth-child(3) { animation-delay: 1s; }
+
+.notes { position: absolute; inset: 0 100% 0 auto; }
+.notes li { position: absolute; right: 0; display: flex; align-items: center; gap: 10px; transform: translateY(-50%); }
+.notes li:nth-child(1) { top: 20%; }
+.notes li:nth-child(2) { top: 49%; }
+.notes li:nth-child(3) { top: 78%; }
+.notes i { width: 30px; height: 1px; margin-right: 8px; background: currentColor; opacity: .8; }
+.notes li { font: italic 19px/1 Georgia, "Times New Roman", serif; }
+
+@keyframes appear { from { opacity: 0; } }
+@keyframes soak {
+  0% { opacity: 0; transform: translateY(-7px) scaleY(.86); }
+  32%, 68% { opacity: 1; transform: none; }
+  100% { opacity: 0; transform: none; }
+}
+@keyframes caption {
+  0%, 100% { opacity: .3; }
+  32%, 68% { opacity: 1; }
+}
+
+@media (max-width: 740px) {
+  .loading { min-height: max(360px, 54svh); gap: 26px; }
+  .scene { width: 54px; height: 199px; }
+  .loading p { font-size: 14px; }
+  .notes li { font-size: 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .loading > *, .ink, .notes li { animation: none; }
+}

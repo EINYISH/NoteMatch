@@ -19,8 +19,8 @@ export default function CategoryChart({ data }: { data: BrandSales[] }) {
                 <strong className="text-gray-900">{`${Math.round(percent)}%`}</strong>
               </span>
             </div>
-            <div className="h-3 rounded-r bg-gray-100">
-              <div style={{ width: `${percent}%` }} className="h-full rounded-r bg-gray-700" />
+            <div className="h-2.5 rounded-full bg-[#f0f1f3]">
+              <div style={{ width: `${percent}%` }} className="h-full rounded-full bg-[#25272c]" />
             </div>
           </li>
         );

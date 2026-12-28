@@ -1,4 +1,7 @@
 // 9.3 상품 수정
+import admin from "@/components/admin/Admin.module.css";
+import PageHead from "@/components/admin/PageHead";
+import { FormSkeleton } from "@/components/admin/AdminSkeleton";
 import ProductForm from "@/components/admin/ProductFrom";
 import { getEditablePerfume, getProductFormOptions } from "@/lib/admin-products";
 import { requireAdmin } from "@/lib/auth";
@@ -15,19 +18,14 @@ type Props = {
   searchParams: Promise<{ saved?: string | string[] }>;
 };
 
-const linkClass = "inline-flex min-h-11 items-center underline underline-offset-4";
-
 export default function Page(props: Props) {
   return (
-    <div className="flex flex-col gap-6">
-      <Link href="/admin/products" className={`${linkClass} self-start`}>
-        [뒤로] 상품 목록
-      </Link>
-      <h1 className="text-2xl font-bold">상품 수정</h1>
-      <Suspense fallback={<p role="status">상품을 불러오는 중입니다.</p>}>
+    <>
+      <PageHead title="상품 수정" back={{ href: "/admin/products", label: "상품 목록" }} />
+      <Suspense fallback={<FormSkeleton label="상품을 불러오는 중입니다." />}>
         <EditProduct {...props} />
       </Suspense>
-    </div>
+    </>
   );
 }
 
@@ -43,7 +41,7 @@ async function EditProduct({ params, searchParams }: Props) {
   return (
     <>
       {perfume.status !== "HIDDEN" && (
-        <Link href={`/products/${id}`} className={`${linkClass} self-start`}>
+        <Link href={`/products/${id}`} className={`${admin.link} self-start`}>
           쇼핑몰에서 보기
         </Link>
       )}

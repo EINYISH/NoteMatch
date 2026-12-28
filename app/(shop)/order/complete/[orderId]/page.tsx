@@ -1,4 +1,5 @@
 // 4.3 주문 완료 (/order/complete/:orderId · 회원만, 본인 주문만)
+import ScentLoading from "@/components/ui/ScentLoading";
 import { Suspense } from "react";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
@@ -21,7 +22,7 @@ export default function Page({
   return (
     <div className="mx-auto flex w-full max-w-[1200px] flex-col gap-7 px-10 pb-12 pt-8">
       <Suspense
-        fallback={<p className="text-center text-gray-500">불러오는 중…</p>}
+        fallback={<ScentLoading label="주문을 확인하는 중이에요" />}
       >
         <OrderComplete params={params} />
       </Suspense>

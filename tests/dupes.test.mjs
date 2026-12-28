@@ -26,6 +26,11 @@ const imports = {
     jsx.jsx("a", { href, "aria-current": current, children }) },
   "@/components/perfume/catalog/CatalogGrid": { PerfumeTile: () => null },
   "@/components/perfume/catalog/Catalog.module.css": { default: styles },
+  "next/form": { default: ({ action, children }) => jsx.jsx("form", { action, children }) },
+  react: { useRef: () => ({ current: null }) },
+  "@/lib/validators": loadLib("../../lib/validators.ts"),
+  "@/components/ui/EmptyState": { default: ({ title, action }) =>
+    jsx.jsxs("div", { children: [title, jsx.jsx("a", { href: action.href, children: action.label })] }) },
   "next/navigation": { usePathname: () => "/" },
   "./Header.module.css": { default: styles },
   "./Dupe.module.css": { default: styles },
@@ -131,16 +136,50 @@ test("듀프 찾기 메뉴는 향수 목록과 다른 화면으로 가고, 듀�
   assert.equal(current("/exhibition"), "기획전");
 });
 
+imports["./OriginFilter"] = loadAll("components/dupe/OriginFilter.tsx");
+const NO_FILTER = { families: [], brand: undefined, sort: "score" };
+const notes = (top, middle, base) => ({ top_notes: [top], middle_notes: [middle], base_notes: [base] });
+const pool = [
+  { ...origin, ...notes("레몬", "자스민", "바닐라"), id: 1, name: "조금 비슷", scent_families: ["우디"], price: 90000 },
+  { ...origin, ...notes("레몬", "로즈", "바닐라"), id: 2, name: "똑같음", brand_name: "다", price: 200000 },
+  { ...origin, ...notes("사과", "아이리스", "시더우드"), id: 3, name: "듀프 없음", brand_name: "라", scent_families: ["그린"] },
+  { ...dupe, ...notes("레몬", "로즈", "바닐라"), id: 4, name: "듀프 향수" },
+];
+const renderOrigins = (filter) => renderToStaticMarkup(
+  jsx.jsx(load("components/dupe/OriginList.tsx"), { all: pool, filter: { ...NO_FILTER, ...filter } }),
+);
+const cards = (html) => [...html.matchAll(/href="\/products\/(\d+)\/dupes"/g)].map((m) => Number(m[1]));
+
 test("기준 향수 목록은 듀프가 있는 오리지널만 가장 비슷한 순으로 보여 주고 그 향수의 듀프로 연결한다", () => {
-  const OriginList = load("components/dupe/OriginList.tsx");
-  const notes = (top, middle, base) => ({ top_notes: [top], middle_notes: [middle], base_notes: [base] });
-  const all = [
-    { ...origin, ...notes("레몬", "자스민", "바닐라"), id: 1, name: "조금 비슷" },
-    { ...origin, ...notes("레몬", "로즈", "바닐라"), id: 2, name: "똑같음" },
-    { ...origin, ...notes("사과", "아이리스", "시더우드"), id: 3, name: "듀프 없음" },
-    { ...dupe, ...notes("레몬", "로즈", "바닐라"), id: 4, name: "듀프 향수" },
-  ];
-  const html = renderToStaticMarkup(jsx.jsx(OriginList, { all }));
-  assert.deepEqual([...html.matchAll(/href="(.*?)"/g)].map((m) => m[1]), ["/products/2/dupes", "/products/1/dupes"]);
+  const html = renderOrigins();
+  assert.deepEqual(cards(html), [2, 1]);
   assert.match(text(html), /똑같음.*듀프 1개 · 유사도 최고 100%/);
+});
+
+test("기준 향수 목록을 향조와 브랜드로 좁히고 가격순으로 바꾼다", () => {
+  assert.deepEqual(cards(renderOrigins({ families: ["우디"] })), [1]);
+  assert.deepEqual(cards(renderOrigins({ families: ["우디", "플로럴"] })), [2, 1]);
+  assert.deepEqual(cards(renderOrigins({ brand: "다" })), [2]);
+  assert.deepEqual(cards(renderOrigins({ sort: "price_asc" })), [1, 2]);
+  assert.deepEqual(cards(renderOrigins({ sort: "price_desc" })), [2, 1]);
+});
+
+test("필터에는 고를 수 있는 향조와 브랜드만 나오고, 향조를 바꿔도 다른 조건이 유지된다", () => {
+  const html = renderOrigins({ families: ["우디"], brand: "가", sort: "price_asc" });
+  // 듀프가 없는 향수의 브랜드와 향조는 빠진다
+  assert.deepEqual([...html.matchAll(/<option value="([^"]*)"/g)].map((m) => m[1]),
+    ["", "가", "다", "score", "price_asc", "price_desc"]);
+  assert.doesNotMatch(html, />그린</);
+  const link = (label) => {
+    const [, href] = html.match(new RegExp(`href="([^"]*)"[^>]*>${label}<`));
+    return Object.fromEntries([...new URLSearchParams(href.replaceAll("&amp;", "&").split("?")[1])].map(([k, v]) => [k, v]));
+  };
+  assert.deepEqual(link("전체"), { brand: "가", sort: "price_asc" });
+  assert.deepEqual(link("플로럴"), { family: "플로럴", brand: "가", sort: "price_asc" });
+});
+
+test("조건에 맞는 향수가 없으면 알리고 조건을 모두 풀 수 있다", () => {
+  const html = renderOrigins({ families: ["우디"], brand: "다" });
+  assert.deepEqual(cards(html), []);
+  assert.match(html, /조건에 맞는 향수가 없어요<a href="\/dupes">/);
 });

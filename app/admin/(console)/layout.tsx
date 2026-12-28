@@ -1,4 +1,6 @@
+import styles from "@/components/admin/Admin.module.css";
 import type { Metadata } from "next";
+import { ConsoleSkeleton } from "@/components/admin/AdminSkeleton";
 import AdminSidebar from "@/components/layout/AdminSidebar";
 import { requireAdmin } from "@/lib/auth";
 import { Suspense, type ReactNode } from "react";
@@ -10,10 +12,10 @@ export const metadata: Metadata = { title: "관리자" };
 async function AdminGuard({ children }: { children: ReactNode }) {
   await requireAdmin();
   return (
-    <div className="flex flex-1 flex-col md:flex-row">
+    <div className={styles.console}>
       <AdminSidebar />
-      <main className="flex min-w-0 flex-1 flex-col gap-6 px-10 py-8">
-        {children}
+      <main className={styles.main}>
+        <div className={styles.body}>{children}</div>
       </main>
     </div>
   );
@@ -25,7 +27,7 @@ export default async function AdminConsoleLayout({
   children: ReactNode;
 }) {
   return (
-    <Suspense fallback={<p role="status">권한을 확인하는 중입니다.</p>}>
+    <Suspense fallback={<ConsoleSkeleton />}>
       <AdminGuard>{children}</AdminGuard>
     </Suspense>
   );

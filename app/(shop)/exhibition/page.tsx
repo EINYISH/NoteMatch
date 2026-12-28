@@ -1,5 +1,6 @@
 // 브랜드 기획전: 향수가 3개 이상인 브랜드별로 어떤 향수가 있고 누구에게 어울리는지 소개한다
 
+import ScentLoading from "@/components/ui/ScentLoading";
 import catalog from "@/components/perfume/catalog/Catalog.module.css";
 import BrandSection from "@/components/perfume/exhibition/BrandSection";
 import styles from "@/components/perfume/exhibition/Exhibition.module.css";
@@ -15,7 +16,7 @@ export default function Page() {
         <h1>브랜드 기획전</h1>
         <p>브랜드마다 어떤 향수가 있고, 누구에게 어울리는지 소개해요.</p>
       </div>
-      <Suspense fallback={<p className="text-gray-600">불러오는 중...</p>}>
+      <Suspense fallback={<ScentLoading label="브랜드 기획전을 준비하는 중이에요" />}>
         <Brands />
       </Suspense>
     </div>

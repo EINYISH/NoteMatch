@@ -1,5 +1,6 @@
 // 1:1 비교: 기준 향수와 고른 향수의 가격, 용량, 노트를 나란히 보여 준다
 
+import ScentLoading from "@/components/ui/ScentLoading";
 import CompareTable from "@/components/dupe/CompareTable";
 import styles from "@/components/dupe/Dupe.module.css";
 import catalog from "@/components/perfume/catalog/Catalog.module.css";
@@ -14,7 +15,7 @@ type Params = Promise<{ id: string; dupeId: string }>;
 export default function Page({ params }: { params: Params }) {
   return (
     <div className={catalog.catalog}>
-      <Suspense fallback={<p className="text-gray-600">불러오는 중...</p>}>
+      <Suspense fallback={<ScentLoading label="두 향을 비교하는 중이에요" />}>
         <Compare params={params} />
       </Suspense>
     </div>

@@ -1,15 +1,15 @@
 // 카테고리(향조)별 판매 비율: 도넛 차트와 색 이름표. 조각에 마우스를 올리면 비율을 보여 준다
 import type { FamilySales } from "@/lib/admin";
+import { familyColor } from "@/lib/home-families";
 import { SCENT_FAMILIES } from "@/lib/validators";
 import ChartState from "./ChartState";
 
-// 향조마다 색을 고정한다. 순서는 SCENT_FAMILIES 와 같고, 이웃한 색은 색각 이상이 있어도 구분된다
-const COLORS = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2"];
+// 향조 색은 메인 페이지의 향 고르기와 같다. 메인에 없는 이름(미분류)만 회색으로 그린다
 const OTHER = "#8a8a8a";
 
-const colorOf = (name: string) => COLORS[SCENT_FAMILIES.indexOf(name)] ?? OTHER;
+const colorOf = (name: string) => familyColor(name) ?? OTHER;
 /** 목록에 없는 이름(미분류)은 맨 뒤로 */
-const orderOf = (name: string) => (SCENT_FAMILIES.indexOf(name) + COLORS.length + 1) % (COLORS.length + 1);
+const orderOf = (name: string) => (SCENT_FAMILIES.indexOf(name) + SCENT_FAMILIES.length + 1) % (SCENT_FAMILIES.length + 1);
 
 export default function FamilyChart({ data }: { data: FamilySales[] }) {
   const total = data.reduce((sum, d) => sum + d.count, 0);
@@ -47,7 +47,7 @@ export default function FamilyChart({ data }: { data: FamilySales[] }) {
       <ul className="flex min-w-[150px] flex-1 flex-col gap-2 text-sm">
         {parts.map(({ name, percent }) => (
           <li key={name} className="flex items-center gap-2">
-            <span aria-hidden="true" className="size-3 shrink-0 rounded-sm" style={{ background: colorOf(name) }} />
+            <span aria-hidden="true" className="size-3 shrink-0 rounded-sm shadow-[inset_0_0_0_1px_#00000014]" style={{ background: colorOf(name) }} />
             <span className="min-w-0 flex-1 break-words">{name}</span>
             <strong>{label(percent)}</strong>
           </li>

@@ -5,6 +5,8 @@ import { requireUser } from "@/lib/auth";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { logout } from "@/lib/actions/auth";
+import { createClient } from "@/lib/supabase/server";
+import { parseTaste } from "@/lib/taste";
 
 export async function updateProfile(formData: FormData) {
   const user = await requireUser();
@@ -31,6 +33,22 @@ export async function updateProfile(formData: FormData) {
   revalidatePath("/mypage/myinfo");
   revalidatePath("/mypage/edit");
   redirect("/mypage/myinfo");
+}
+
+/** 내 취향 저장. 로그인한 본인 계정의 user_metadata.taste 만 바뀐다 */
+export async function updateTaste(
+  _prev: { message: string; ok: boolean } | null,
+  formData: FormData,
+) {
+  await requireUser();
+  const supabase = await createClient();
+  const { error } = await supabase.auth.updateUser({ data: { taste: parseTaste(formData) } });
+  if (error) {
+    console.error("취향 저장 실패", error.message);
+    return { ok: false, message: "저장하지 못했습니다. 잠시 후 다시 시도해 주세요." };
+  }
+  revalidatePath("/mypage/taste");
+  return { ok: true, message: "취향을 저장했어요." };
 }
 
 /** 회원 탈퇴: 주문 내역이 회원을 참조하므로 지우지 않고 탈퇴 시각만 남긴 뒤 로그아웃한다. 실패했을 때만 돌아온다 */

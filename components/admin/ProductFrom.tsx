@@ -3,6 +3,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition, type ReactNode } from "react";
+import styles from "@/components/admin/Admin.module.css";
 import NoteInput from "@/components/admin/NoteInput";
 import PerfumeImage from "@/components/perfume/PerfumeImage";
 import Button, { LinkButton } from "@/components/ui/Button";
@@ -102,266 +103,267 @@ function Fields({
         save(new FormData(event.currentTarget));
       }}
       onChange={() => setShowSaved(false)}
-      className="flex max-w-[960px] flex-col gap-6"
+      className={styles.edit}
     >
-      <Section title="기본 정보">
-        <div className="grid gap-5 md:grid-cols-2">
-          <Input
-            name="name"
-            label="상품명 (필수)"
-            defaultValue={perfume?.name}
-            maxLength={100}
-            error={errors.name}
-          />
-
-          {addingBrand ? (
-            <div className="flex items-start gap-2">
-              <div className="flex-1">
-                <Input
-                  name="new_brand"
-                  label="새 브랜드 이름 (필수)"
-                  maxLength={50}
-                  autoFocus
-                  error={errors.new_brand}
-                  hint="상품을 저장할 때 함께 추가돼요."
-                />
-              </div>
-              <Button className="mt-[26px]" onClick={() => setAddingBrand(false)}>
-                목록에서 선택
-              </Button>
-            </div>
-          ) : (
-            <div className="flex items-start gap-2">
-              <div className="flex-1">
-                <Field id="brand_id" label="브랜드 (필수)" error={errors.brand_id}>
-                  <select
-                    id="brand_id"
-                    name="brand_id"
-                    defaultValue={perfume?.brand_id ?? ""}
-                    aria-invalid={errors.brand_id ? true : undefined}
-                    aria-describedby={errors.brand_id ? "brand_id-message" : undefined}
-                    className={`h-11 ${controlClass}`}
-                  >
-                    <option value="" disabled>
-                      선택해 주세요
-                    </option>
-                    {options.brands.map((brand) => (
-                      <option key={brand.id} value={brand.id}>
-                        {brand.name}
-                      </option>
-                    ))}
-                  </select>
-                </Field>
-              </div>
-              <Button className="mt-[26px]" onClick={() => setAddingBrand(true)}>
-                새 브랜드 추가
-              </Button>
-            </div>
-          )}
-
-          <Input
-            name="volume_ml"
-            label="용량 ml (필수)"
-            inputMode="numeric"
-            defaultValue={perfume?.volume_ml}
-            error={errors.volume_ml}
-          />
-          <Field id="longevity" label="지속력 (필수)" error={errors.longevity}>
-            <select
-              id="longevity"
-              name="longevity"
-              defaultValue={perfume?.longevity ?? ""}
-              aria-invalid={errors.longevity ? true : undefined}
-              aria-describedby={errors.longevity ? "longevity-message" : undefined}
-              className={`h-11 ${controlClass}`}
-            >
-              <option value="" disabled>
-                선택해 주세요
-              </option>
-              {LONGEVITIES.map((longevity) => (
-                <option key={longevity}>{longevity}</option>
-              ))}
-            </select>
-          </Field>
-        </div>
-
-        <Field id="description" label="설명" error={errors.description}>
-          <textarea
-            id="description"
-            name="description"
-            rows={4}
-            maxLength={2000}
-            defaultValue={perfume?.description ?? ""}
-            aria-invalid={errors.description ? true : undefined}
-            aria-describedby={errors.description ? "description-message" : undefined}
-            className={`py-2.5 ${controlClass}`}
-          />
-        </Field>
-      </Section>
-
-      <Section title="향수 노트와 향">
-        <p className="text-sm text-gray-600">
-          노트는 쉼표로 나눠 적어요. 모르는 칸은 비워 두고, 하나 이상만 넣으면 돼요.
-        </p>
-        <NoteInput
-          name="top_notes"
-          label="탑 노트"
-          defaultNotes={perfume?.top_notes ?? []}
-          known={options.notes}
-          error={errors.top_notes}
-        />
-        <NoteInput
-          name="middle_notes"
-          label="미들 노트"
-          defaultNotes={perfume?.middle_notes ?? []}
-          known={options.notes}
-          error={errors.middle_notes}
-        />
-        <NoteInput
-          name="base_notes"
-          label="베이스 노트"
-          defaultNotes={perfume?.base_notes ?? []}
-          known={options.notes}
-          error={errors.base_notes}
-        />
-        <CheckboxGroup
-          name="scent_families"
-          label="향 계열"
-          values={SCENT_FAMILIES}
-          selected={perfume?.scent_families}
-        />
-        <CheckboxGroup
-          name="seasons"
-          label="추천 계절"
-          values={SEASONS}
-          selected={perfume?.seasons}
-        />
-      </Section>
-
-      <Section title="향수 안내">
-        <p className="text-sm text-gray-600">
-          상세 화면의 목록에 보여요. 비워 둔 항목은 보이지 않아요.
-        </p>
-        <Input
-          name="suits"
-          label="어울리는 사람"
-          defaultValue={perfume?.suits ?? ""}
-          maxLength={SUITS_MAX}
-          placeholder="예: 은은한 향을 남기고 싶은 사람"
-          error={errors.suits}
-        />
-        <CheckboxGroup
-          name="moods"
-          label="분위기 (3개 정도가 보기 좋아요)"
-          values={MOODS}
-          selected={perfume?.moods}
-        />
-        <CheckboxGroup
-          name="occasions"
-          label="장소·상황 (3개 정도가 보기 좋아요)"
-          values={OCCASIONS}
-          selected={perfume?.occasions}
-        />
-      </Section>
-
-      <Section title="판매 정보">
-        <div className="grid gap-5 md:grid-cols-3">
-          <Input
-            name="price"
-            label="가격 원 (필수)"
-            inputMode="numeric"
-            defaultValue={perfume?.price}
-            error={errors.price}
-          />
-          <Input
-            name="stock"
-            label="재고 (필수)"
-            inputMode="numeric"
-            defaultValue={perfume?.stock ?? 0}
-            error={errors.stock}
-            hint="0이면 상세 화면에 품절로 보여요."
-          />
-          <Field
-            id="status"
-            label="판매 상태"
-            error={errors.status}
-            hint="숨김은 쇼핑몰에 보이지 않아요."
-          >
-            <select
-              id="status"
-              name="status"
-              defaultValue={perfume?.status ?? "ON_SALE"}
-              aria-invalid={errors.status ? true : undefined}
-              aria-describedby="status-message"
-              className={`h-11 ${controlClass}`}
-            >
-              {Object.entries(PERFUME_STATUS_LABEL).map(([value, label]) => (
-                <option key={value} value={value}>
-                  {label}
-                </option>
-              ))}
-            </select>
-          </Field>
-        </div>
-
-        <div className="flex flex-col gap-1">
-          <label className="inline-flex min-h-11 cursor-pointer items-center gap-2 self-start text-[15px]">
-            <input
-              type="checkbox"
-              name="is_recommended"
-              defaultChecked={perfume?.is_recommended}
-              aria-invalid={errors.is_recommended ? true : undefined}
-              aria-describedby="is_recommended-message"
-              className="size-4 accent-gray-700"
+      <div className={styles.column}>
+        <Section title="기본 정보">
+          <div className="grid gap-5 md:grid-cols-2">
+            <Input
+              name="name"
+              label="상품명 (필수)"
+              defaultValue={perfume?.name}
+              maxLength={100}
+              error={errors.name}
             />
-            메인 화면 추천 상품으로 표시
-          </label>
-          <FieldMessage
-            id="is_recommended"
-            error={errors.is_recommended}
-            hint={`다른 추천 상품 ${options.otherRecommended}개 (최대 ${RECOMMENDED_MAX}개)`}
-          />
-        </div>
-      </Section>
 
-      <Section title="이미지">
-        <div className="flex flex-col gap-5 sm:flex-row">
+            {addingBrand ? (
+              <div className="flex items-start gap-2">
+                <div className="flex-1">
+                  <Input
+                    name="new_brand"
+                    label="새 브랜드 이름 (필수)"
+                    maxLength={50}
+                    autoFocus
+                    error={errors.new_brand}
+                    hint="상품을 저장할 때 함께 추가돼요."
+                  />
+                </div>
+                <Button className="mt-[25px]" onClick={() => setAddingBrand(false)}>
+                  목록에서 선택
+                </Button>
+              </div>
+            ) : (
+              <div className="flex items-start gap-2">
+                <div className="flex-1">
+                  <Field id="brand_id" label="브랜드 (필수)" error={errors.brand_id}>
+                    <select
+                      id="brand_id"
+                      name="brand_id"
+                      defaultValue={perfume?.brand_id ?? ""}
+                      aria-invalid={errors.brand_id ? true : undefined}
+                      aria-describedby={errors.brand_id ? "brand_id-message" : undefined}
+                      className={`h-11 ${controlClass}`}
+                    >
+                      <option value="" disabled>
+                        선택해 주세요
+                      </option>
+                      {options.brands.map((brand) => (
+                        <option key={brand.id} value={brand.id}>
+                          {brand.name}
+                        </option>
+                      ))}
+                    </select>
+                  </Field>
+                </div>
+                <Button className="mt-[25px]" onClick={() => setAddingBrand(true)}>
+                  새 브랜드 추가
+                </Button>
+              </div>
+            )}
+
+            <Input
+              name="volume_ml"
+              label="용량 ml (필수)"
+              inputMode="numeric"
+              defaultValue={perfume?.volume_ml}
+              error={errors.volume_ml}
+            />
+            <Field id="longevity" label="지속력 (필수)" error={errors.longevity}>
+              <select
+                id="longevity"
+                name="longevity"
+                defaultValue={perfume?.longevity ?? ""}
+                aria-invalid={errors.longevity ? true : undefined}
+                aria-describedby={errors.longevity ? "longevity-message" : undefined}
+                className={`h-11 ${controlClass}`}
+              >
+                <option value="" disabled>
+                  선택해 주세요
+                </option>
+                {LONGEVITIES.map((longevity) => (
+                  <option key={longevity}>{longevity}</option>
+                ))}
+              </select>
+            </Field>
+          </div>
+
+          <Field id="description" label="설명" error={errors.description}>
+            <textarea
+              id="description"
+              name="description"
+              rows={4}
+              maxLength={2000}
+              defaultValue={perfume?.description ?? ""}
+              aria-invalid={errors.description ? true : undefined}
+              aria-describedby={errors.description ? "description-message" : undefined}
+              className={`py-2.5 ${controlClass}`}
+            />
+          </Field>
+        </Section>
+
+        <Section title="향수 노트와 향">
+          <p className="text-sm text-gray-600">
+            노트는 쉼표로 나눠 적어요. 모르는 칸은 비워 두고, 하나 이상만 넣으면 돼요.
+          </p>
+          <NoteInput
+            name="top_notes"
+            label="탑 노트"
+            defaultNotes={perfume?.top_notes ?? []}
+            known={options.notes}
+            error={errors.top_notes}
+          />
+          <NoteInput
+            name="middle_notes"
+            label="미들 노트"
+            defaultNotes={perfume?.middle_notes ?? []}
+            known={options.notes}
+            error={errors.middle_notes}
+          />
+          <NoteInput
+            name="base_notes"
+            label="베이스 노트"
+            defaultNotes={perfume?.base_notes ?? []}
+            known={options.notes}
+            error={errors.base_notes}
+          />
+          <CheckboxGroup
+            name="scent_families"
+            label="향 계열"
+            values={SCENT_FAMILIES}
+            selected={perfume?.scent_families}
+          />
+          <CheckboxGroup
+            name="seasons"
+            label="추천 계절"
+            values={SEASONS}
+            selected={perfume?.seasons}
+          />
+        </Section>
+
+        <Section title="향수 안내">
+          <p className="text-sm text-gray-600">
+            상세 화면의 목록에 보여요. 비워 둔 항목은 보이지 않아요.
+          </p>
+          <Input
+            name="suits"
+            label="어울리는 사람"
+            defaultValue={perfume?.suits ?? ""}
+            maxLength={SUITS_MAX}
+            placeholder="예: 은은한 향을 남기고 싶은 사람"
+            error={errors.suits}
+          />
+          <CheckboxGroup
+            name="moods"
+            label="분위기 (3개 정도가 보기 좋아요)"
+            values={MOODS}
+            selected={perfume?.moods}
+          />
+          <CheckboxGroup
+            name="occasions"
+            label="장소·상황 (3개 정도가 보기 좋아요)"
+            values={OCCASIONS}
+            selected={perfume?.occasions}
+          />
+        </Section>
+
+        <Section title="판매 정보">
+          <div className="grid gap-5 md:grid-cols-3">
+            <Input
+              name="price"
+              label="가격 원 (필수)"
+              inputMode="numeric"
+              defaultValue={perfume?.price}
+              error={errors.price}
+            />
+            <Input
+              name="stock"
+              label="재고 (필수)"
+              inputMode="numeric"
+              defaultValue={perfume?.stock ?? 0}
+              error={errors.stock}
+              hint="0이면 상세 화면에 품절로 보여요."
+            />
+            <Field
+              id="status"
+              label="판매 상태"
+              error={errors.status}
+              hint="숨김은 쇼핑몰에 보이지 않아요."
+            >
+              <select
+                id="status"
+                name="status"
+                defaultValue={perfume?.status ?? "ON_SALE"}
+                aria-invalid={errors.status ? true : undefined}
+                aria-describedby="status-message"
+                className={`h-11 ${controlClass}`}
+              >
+                {Object.entries(PERFUME_STATUS_LABEL).map(([value, label]) => (
+                  <option key={value} value={value}>
+                    {label}
+                  </option>
+                ))}
+              </select>
+            </Field>
+          </div>
+
+          <div className="flex flex-col gap-1">
+            <label className="inline-flex min-h-11 cursor-pointer items-center gap-2 self-start text-[15px]">
+              <input
+                type="checkbox"
+                name="is_recommended"
+                defaultChecked={perfume?.is_recommended}
+                aria-invalid={errors.is_recommended ? true : undefined}
+                aria-describedby="is_recommended-message"
+                className="size-4 accent-gray-700"
+              />
+              메인 화면 추천 상품으로 표시
+            </label>
+            <FieldMessage
+              id="is_recommended"
+              error={errors.is_recommended}
+              hint={`다른 추천 상품 ${options.otherRecommended}개 (최대 ${RECOMMENDED_MAX}개)`}
+            />
+          </div>
+        </Section>
+
+      </div>
+
+      <div className={`${styles.column} ${styles.sticky}`}>
+        <Section title="이미지">
           <PerfumeImage
             // 허용하지 않은 주소를 그리면 화면 전체가 오류로 바뀌므로 확인된 주소만 보여 준다
             src={imageUrl && !imageUrlError(imageUrl, imageHosts) ? imageUrl : null}
             alt="상품 이미지 미리보기"
-            sizes="160px"
-            className="size-40 shrink-0"
+            sizes="420px"
+            className={styles.preview}
           />
-          <div className="flex-1">
-            <Input
-              name="image_url"
-              label="이미지 주소 (URL)"
-              type="url"
-              defaultValue={perfume?.image_url ?? ""}
-              maxLength={500}
-              onBlur={(event) => setImageUrl(event.target.value.trim())}
-              error={errors.image_url}
-              hint={`쓸 수 있는 사이트: ${imageHosts.join(", ")}`}
-              className="min-w-0"
-            />
-          </div>
-        </div>
-      </Section>
+          <Input
+            name="image_url"
+            label="이미지 주소 (URL)"
+            type="url"
+            defaultValue={perfume?.image_url ?? ""}
+            maxLength={500}
+            onBlur={(event) => setImageUrl(event.target.value.trim())}
+            error={errors.image_url}
+            hint={`쓸 수 있는 사이트: ${imageHosts.join(", ")}`}
+            className="min-w-0"
+          />
+        </Section>
 
-      <div className="flex flex-wrap items-center gap-3">
-        <LinkButton href="/admin/products">취소</LinkButton>
-        <Button type="submit" variant="primary" disabled={pending}>
-          {pending ? "저장 중..." : perfume ? "저장" : "상품 등록"}
-        </Button>
-        {message && (
-          <p role="alert" className="text-sm">
-            [!] {message}
+        <div className={styles.formEnd}>
+          <LinkButton href="/admin/products">취소</LinkButton>
+          <Button type="submit" variant="primary" disabled={pending}>
+            {pending ? "저장 중..." : perfume ? "저장" : "상품 등록"}
+          </Button>
+          {message && (
+            <p role="alert" className="text-sm">
+              [!] {message}
+            </p>
+          )}
+          <p role="status" className="text-sm text-gray-600 empty:hidden">
+            {showSaved && !message && !pending ? "저장했습니다." : ""}
           </p>
-        )}
-        <p role="status" className="text-sm text-gray-600 empty:hidden">
-          {showSaved && !message && !pending ? "저장했습니다." : ""}
-        </p>
+        </div>
       </div>
     </form>
   );
@@ -369,8 +371,8 @@ function Fields({
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="flex flex-col gap-5 rounded border border-gray-300 p-6">
-      <h2 className="text-lg font-bold">{title}</h2>
+    <section className={`${styles.panel} ${styles.pad} ${styles.section}`}>
+      <h2>{title}</h2>
       {children}
     </section>
   );

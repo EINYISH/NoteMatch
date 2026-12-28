@@ -1,3 +1,4 @@
+import ScentLoading from "@/components/ui/ScentLoading";
 import RestartQuizButton from "./RestartQuizButton";
 import { getQuizRecommendations } from "@/lib/quiz";
 import catalog from "@/components/perfume/catalog/Catalog.module.css";
@@ -18,7 +19,7 @@ export default function QuizResultPage({ searchParams }: Props) {
     <div className={shop.page}>
       <h1 className={shop.title}>나에게 어울리는 향수</h1>
 
-      <Suspense fallback={<p>분석 중입니다...</p>}>
+      <Suspense fallback={<ScentLoading label="취향에 맞는 향을 고르는 중이에요" />}>
         <QuizResult searchParams={searchParams} />
       </Suspense>
     </div>

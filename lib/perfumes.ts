@@ -1,4 +1,4 @@
-// 2.1 메인 페이지용 향수 조회: 추천 향수 · 신상품
+// 2.1 메인 페이지용 향수 조회: 향별 추천 · 신상품
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import { pool } from "@/lib/db";
@@ -32,25 +32,6 @@ const SELECT_HOME = `
   FROM perfumes p
   JOIN brands b ON b.id = p.brand_id
   WHERE p.status <> 'HIDDEN'`;
-
-/** 추천 향수: 관리자가 추천(is_recommended)으로 고른 향수. 4개가 안 되면 많이 팔린 판매 중 향수로 채운다 */
-export async function getRecommendedPerfumes(): Promise<PerfumeListItem[]> {
-  "use cache";
-  cacheLife("hours");
-  cacheTag(PERFUMES_TAG);
-
-  const { rows } = await pool.query<Row>(
-    `${SELECT_HOME} AND (p.is_recommended OR p.status = 'ON_SALE')
-     ORDER BY p.is_recommended DESC,
-              (SELECT COALESCE(SUM(oi.quantity), 0)
-                 FROM order_items oi JOIN orders o ON o.id = oi.order_id
-                WHERE oi.perfume_id = p.id AND o.status <> 'CANCELLED') DESC,
-              p.id
-     LIMIT $1`,
-    [HOME_LIMIT],
-  );
-  return rows.map(toListItem);
-}
 
 /** 신상품: 등록일(created_at) 최신순 */
 export async function getNewPerfumes(): Promise<PerfumeListItem[]> {
@@ -169,15 +150,16 @@ export async function getPerfumeDetail(
   return row ? { ...row, price: Number(row.price) } : null;
 }
 
-/** 듀프 찾기용 전체 향수. 숨김은 뺀다 */
+/** 듀프 찾기와 메인의 향별 추천용 전체 향수. 숨김은 뺀다 */
 export async function getDupePool(): Promise<DupeItem[]> {
   "use cache";
   cacheLife("hours");
   cacheTag(PERFUMES_TAG);
 
-  const { rows } = await pool.query<Row & Pick<DupeItem, "volume_ml">>(
+  const { rows } = await pool.query<Row & Pick<DupeItem, "volume_ml" | "is_recommended">>(
     `SELECT p.id, p.name, p.price, p.volume_ml, p.image_url, p.status, b.name AS brand_name,
-            p.cutout_image_url, p.scent_families, p.top_notes, p.middle_notes, p.base_notes
+            p.cutout_image_url, p.scent_families, p.top_notes, p.middle_notes, p.base_notes,
+            p.is_recommended
      FROM perfumes p
      JOIN brands b ON b.id = p.brand_id
      WHERE p.status <> 'HIDDEN'

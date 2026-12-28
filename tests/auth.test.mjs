@@ -24,6 +24,7 @@ function load(file, imports = {}) {
 }
 
 const { safeNext } = load("lib/safe-next.ts");
+const taste = load("lib/taste.ts", { "@/lib/validators": load("lib/validators.ts") });
 
 test("사이트 안의 경로는 쿼리까지 그대로 돌려준다", () => {
   assert.equal(safeNext("/admin"), "/admin");
@@ -65,6 +66,7 @@ async function loginRedirect(fields, error = null, { withdrawn = false, calls = 
       }),
     },
     "@/lib/safe-next": { safeNext },
+    "@/lib/taste": taste,
     "@/lib/auth": { isWithdrawn: async () => withdrawn },
   });
   const formData = new FormData();
@@ -127,6 +129,8 @@ async function withdraw(query) {
     "next/cache": { revalidatePath() {} },
     "next/navigation": { redirect() {} },
     "@/lib/actions/auth": { logout: async () => void (loggedOut = true) },
+    "@/lib/supabase/server": {},
+    "@/lib/taste": taste,
   });
   const result = await withdrawProfile();
   return { result, loggedOut };
@@ -146,5 +150,73 @@ test("탈퇴에 실패하면 로그아웃하지 않고 이유를 알린다", asy
     const { result, loggedOut } = await withdraw(query);
     assert.ok(result.message);
     assert.equal(loggedOut, false);
+  }
+});
+
+// 회원가입을 실행하고 Supabase에 보낸 값, 이동한 주소, 화면에 돌려준 값을 모은다
+async function join(fields, { error = null, session = null } = {}) {
+  const out = {};
+  const { signup } = load("lib/actions/auth.ts", {
+    "next/cache": { revalidatePath() {} },
+    "next/navigation": {
+      redirect(url) {
+        throw Object.assign(new Error("redirect"), { url });
+      },
+    },
+    "../supabase/server": {
+      createClient: async () => ({
+        auth: { signUp: async (input) => ((out.sent = input), { data: { session }, error }) },
+      }),
+    },
+    "@/lib/safe-next": { safeNext },
+    "@/lib/taste": taste,
+    "@/lib/auth": {},
+  });
+  const formData = new FormData();
+  for (const [key, value] of Object.entries(fields)) {
+    for (const item of [value].flat()) formData.append(key, item);
+  }
+  try {
+    out.state = await signup({}, formData);
+  } catch (e) {
+    if (!e.url) throw e;
+    out.url = e.url;
+  }
+  return out;
+}
+
+const newbie = { ...account, passwordConfirm: account.password, nickname: "새싹", price: "" };
+
+test("가입할 때 고른 취향을 함께 저장하고, 선택지에 없는 값은 버린다", async () => {
+  const { sent, url } = await join(
+    { ...newbie, scents: ["우디", "플로럴", "없는 향"], seasons: "봄", price: "5만원 미만" },
+    { session: {} },
+  );
+  assert.deepEqual(sent.options.data, {
+    nickname: "새싹",
+    taste: { scents: ["플로럴", "우디"], seasons: ["봄"], price: "5만원 미만" },
+  });
+  assert.equal(url, "/mypage/taste");
+});
+
+test("취향을 고르지 않아도 가입할 수 있다", async () => {
+  const { sent, url } = await join(newbie, { session: {} });
+  assert.deepEqual(sent.options.data, { nickname: "새싹" });
+  assert.equal(url, "/");
+  assert.match((await join(newbie)).url, /^\/signup\?message=/);
+});
+
+test("가입에 실패하면 비밀번호를 뺀 입력값과 취향을 돌려준다", async () => {
+  const { sent, state } = await join({ ...newbie, passwordConfirm: "different", scents: "그린" });
+  assert.equal(sent, undefined);
+  assert.match(state.error, /비밀번호가 서로/);
+  assert.deepEqual(state.taste, { scents: ["그린"], seasons: [], price: null });
+  assert.equal(state.email, account.email);
+  assert.ok(!JSON.stringify(state).includes(account.password));
+});
+
+test("저장된 취향이 없거나 모양이 달라도 빈 취향으로 읽는다", () => {
+  for (const raw of [undefined, null, "우디", { scents: "우디", seasons: 1, price: "공짜" }]) {
+    assert.deepEqual(taste.readTaste(raw), taste.EMPTY_TASTE);
   }
 });

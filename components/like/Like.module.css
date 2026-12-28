@@ -1,0 +1,51 @@
+.card, .wide { cursor: pointer; }
+.card:disabled, .wide:disabled { cursor: default; }
+.card svg, .wide svg { transition: transform .2s; }
+.card[aria-pressed="true"] svg, .wide[aria-pressed="true"] svg { fill: #d8435a; stroke: #d8435a; }
+
+/* 카드 사진 오른쪽 위. 카드 링크 안에 버튼을 넣을 수 없어서 링크 위에 겹쳐 놓는다 */
+.card {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  color: #191919;
+}
+.message {
+  position: absolute;
+  top: 48px;
+  right: 10px;
+  max-width: calc(100% - 20px);
+  padding: 7px 11px;
+  border-radius: 7px;
+  background: #191919;
+  color: #fff;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.wide {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  border: 1px solid;
+  font-size: 15px;
+}
+.wideMessage { font-size: 14px; }
+
+@media (hover: hover) {
+  .card:hover:not(:disabled) svg { transform: scale(1.14); }
+}
+@media (max-width: 740px) {
+  .card { top: 2px; right: 2px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .card svg, .wide svg { transition: none; }
+}

@@ -1,5 +1,12 @@
-// 9.1 상품 목록: 검색 · 상태 필터 · 쪽 번호 · 숨김
+// 9.1 상품 목록: 검색 · 상태 필터 · 쪽 번호 · 숨김 · 삭제
+import admin from "@/components/admin/Admin.module.css";
+import AdminIcon from "@/components/admin/AdminIcon";
+import PageHead from "@/components/admin/PageHead";
+import StatusPill from "@/components/admin/StatusPill";
+import { ListSkeleton } from "@/components/admin/AdminSkeleton";
+import DeletePerfumeButton from "@/components/admin/DeletePerfumeButton";
 import HidePerfumeButton from "@/components/admin/HidePerfumeButton";
+import { blotterPhoto } from "@/components/perfume/blotter/photo";
 import PerfumeImage from "@/components/perfume/PerfumeImage";
 import Button, { LinkButton } from "@/components/ui/Button";
 import EmptyState from "@/components/ui/EmptyState";
@@ -37,13 +44,13 @@ function statusLabel({ status, stock }: AdminPerfume) {
 export default function Page({ searchParams }: { searchParams: Promise<SP> }) {
   return (
     <>
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-bold">상품 관리</h1>
+      <PageHead title="상품 관리">
         <LinkButton href={`${PATH}/new`} variant="primary">
+          <AdminIcon name="plus" size={17} />
           상품 등록
         </LinkButton>
-      </div>
-      <Suspense fallback={<p role="status">상품을 불러오는 중입니다.</p>}>
+      </PageHead>
+      <Suspense fallback={<ListSkeleton label="상품을 불러오는 중입니다." columns={5} search filters={4} />}>
         <ProductTable searchParams={searchParams} />
       </Suspense>
     </>
@@ -69,83 +76,99 @@ async function ProductTable({ searchParams }: { searchParams: Promise<SP> }) {
   });
 
   return (
-    <>
-      <Form action={PATH} role="search" className="flex max-w-[480px] gap-2">
-        {filter !== "all" && <input type="hidden" name="filter" value={filter} />}
-        <input
-          // 주소의 검색어가 바뀌면 칸을 새 값으로 다시 만든다
-          key={q}
-          type="search"
-          name="q"
-          defaultValue={q}
-          placeholder="상품명 · 브랜드 검색"
-          aria-label="상품 검색어"
-          className="h-11 w-full rounded border border-gray-400 bg-white px-3 text-[15px] text-gray-800"
-        />
-        <Button type="submit">검색</Button>
-      </Form>
+    <div className={admin.panel}>
+      <div className={admin.toolbar}>
+        <Form action={PATH} role="search" className={admin.search}>
+          {filter !== "all" && <input type="hidden" name="filter" value={filter} />}
+          <input
+            // 주소의 검색어가 바뀌면 칸을 새 값으로 다시 만든다
+            key={q}
+            type="search"
+            name="q"
+            defaultValue={q}
+            placeholder="상품명 · 브랜드 검색"
+            aria-label="상품 검색어"
+            className="h-11 w-full rounded border bg-white px-3"
+          />
+          <Button type="submit">검색</Button>
+        </Form>
 
-      <nav aria-label="상품 상태" className="flex flex-wrap gap-2">
-        {FILTERS.map(({ value, label }) => (
-          <LinkButton
-            key={value}
-            href={`${PATH}?${new URLSearchParams(query(value))}`}
-            variant={value === filter ? "primary" : "secondary"}
-            aria-current={value === filter ? "page" : undefined}
-          >
-            {label} {counts[value]}
-          </LinkButton>
-        ))}
-      </nav>
+        <nav aria-label="상품 상태" className={admin.filters}>
+          {FILTERS.map(({ value, label }) => (
+            <LinkButton
+              key={value}
+              href={`${PATH}?${new URLSearchParams(query(value))}`}
+              variant={value === filter ? "primary" : "secondary"}
+              aria-current={value === filter ? "page" : undefined}
+            >
+              {label} {counts[value]}
+            </LinkButton>
+          ))}
+        </nav>
+      </div>
 
       {perfumes.length === 0 ? (
-        <EmptyState
-          title="조건에 맞는 상품이 없습니다"
-          action={{ href: PATH, label: "전체 상품 보기" }}
-        />
+        <div className={admin.empty}>
+          <EmptyState
+            title="조건에 맞는 상품이 없습니다"
+            action={{ href: PATH, label: "전체 상품 보기" }}
+          />
+        </div>
       ) : (
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[820px] border-collapse text-left text-[15px]">
-            <thead className="border-b border-gray-400 bg-gray-100">
+        <div className={admin.table}>
+          <table className="min-w-[820px]">
+            <thead>
               <tr>
-                <th scope="col" className="px-3 py-3">이미지</th>
-                <th scope="col" className="px-3 py-3">상품명</th>
-                <th scope="col" className="px-3 py-3">브랜드</th>
-                <th scope="col" className="px-3 py-3 text-right">가격</th>
-                <th scope="col" className="px-3 py-3 text-right">재고</th>
-                <th scope="col" className="px-3 py-3">판매 상태</th>
-                <th scope="col" className="px-3 py-3">관리</th>
+                <th scope="col">상품명</th>
+                <th scope="col" className={admin.num}>가격</th>
+                <th scope="col" className={admin.num}>재고</th>
+                <th scope="col">판매 상태</th>
+                <th scope="col">관리</th>
               </tr>
             </thead>
             <tbody>
               {perfumes.map((perfume) => (
-                <tr key={perfume.id} className="border-b border-gray-300">
-                  <td className="px-3 py-2">
-                    <PerfumeImage
-                      src={perfume.image_url}
-                      alt=""
-                      sizes="48px"
-                      className="size-12"
-                    />
+                <tr key={perfume.id}>
+                  <td className={admin.text}>
+                    <div className={admin.product}>
+                      <PerfumeImage
+                        // 쇼핑몰 카드와 같은 누끼 사진. 누끼가 없는 상품만 원본을 보여 준다
+                        src={blotterPhoto(perfume) ?? perfume.image_url}
+                        alt=""
+                        sizes="48px"
+                        className="size-12 shrink-0"
+                      />
+                      <span>
+                        {perfume.name}
+                        <small>{perfume.brand_name}</small>
+                      </span>
+                    </div>
                   </td>
-                  <td className="px-3 py-2">{perfume.name}</td>
-                  <td className="whitespace-nowrap px-3 py-2">{perfume.brand_name}</td>
-                  <td className="whitespace-nowrap px-3 py-2 text-right tabular-nums">
+                  <td className={admin.num}>
                     ₩{perfume.price.toLocaleString("ko-KR")}
                   </td>
-                  <td className="px-3 py-2 text-right tabular-nums">{perfume.stock}</td>
-                  <td className="whitespace-nowrap px-3 py-2">{statusLabel(perfume)}</td>
-                  <td className="whitespace-nowrap px-1 py-2">
-                    <Link
-                      href={`${PATH}/${perfume.id}/edit`}
-                      aria-label={`${perfume.name} 수정`}
-                      className="inline-flex min-h-11 items-center px-2 underline underline-offset-4"
+                  <td className={admin.num}>{perfume.stock}</td>
+                  <td>
+                    <StatusPill
+                      status={perfume.status === "ON_SALE" && perfume.stock === 0 ? "SOLD_OUT" : perfume.status}
                     >
-                      수정
-                    </Link>
-                    {perfume.status !== "HIDDEN" && (
-                      <HidePerfumeButton id={perfume.id} name={perfume.name} />
-                    )}
+                      {statusLabel(perfume)}
+                    </StatusPill>
+                  </td>
+                  <td>
+                    <div className={admin.actions}>
+                      <Link
+                        href={`${PATH}/${perfume.id}/edit`}
+                        aria-label={`${perfume.name} 수정`}
+                        className={admin.action}
+                      >
+                        수정
+                      </Link>
+                      {perfume.status !== "HIDDEN" && (
+                        <HidePerfumeButton id={perfume.id} name={perfume.name} />
+                      )}
+                      <DeletePerfumeButton id={perfume.id} name={perfume.name} />
+                    </div>
                   </td>
                 </tr>
               ))}
@@ -154,12 +177,14 @@ async function ProductTable({ searchParams }: { searchParams: Promise<SP> }) {
         </div>
       )}
 
-      <Pagination
-        currentPage={page}
-        totalPages={totalPages}
-        basePath={PATH}
-        searchParams={query(filter)}
-      />
-    </>
+      <div className={admin.pages}>
+        <Pagination
+          currentPage={page}
+          totalPages={totalPages}
+          basePath={PATH}
+          searchParams={query(filter)}
+        />
+      </div>
+    </div>
   );
 }

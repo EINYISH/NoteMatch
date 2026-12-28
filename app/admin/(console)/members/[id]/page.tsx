@@ -1,4 +1,8 @@
 // 11.2 회원 상세 + 주문 내역
+import admin from "@/components/admin/Admin.module.css";
+import PageHead from "@/components/admin/PageHead";
+import StatusPill from "@/components/admin/StatusPill";
+import { MemberSkeleton } from "@/components/admin/AdminSkeleton";
 import { getAdminMember, ORDER_STATUS_LABEL } from "@/lib/admin";
 import { requireAdmin } from "@/lib/auth";
 import type { Metadata } from "next";
@@ -13,14 +17,8 @@ type Props = { params: Promise<{ id: string }> };
 export default function Page({ params }: Props) {
   return (
     <>
-      <Link
-        href="/admin/members"
-        className="inline-flex min-h-11 items-center self-start underline underline-offset-4"
-      >
-        [뒤로] 회원 목록
-      </Link>
-      <h1 className="text-2xl font-bold">회원 상세</h1>
-      <Suspense fallback={<p role="status">회원 정보를 불러오는 중입니다.</p>}>
+      <PageHead title="회원 상세" back={{ href: "/admin/members", label: "회원 목록" }} />
+      <Suspense fallback={<MemberSkeleton />}>
         <MemberDetail params={params} />
       </Suspense>
     </>
@@ -46,45 +44,48 @@ async function MemberDetail({ params }: Props) {
 
   return (
     <>
-      <dl className="grid max-w-[640px] grid-cols-[80px_1fr] gap-x-6 gap-y-3 rounded border border-gray-300 p-6 text-[15px]">
-        {info.map(([label, value]) => (
-          <div key={label} className="contents">
-            <dt className="text-gray-600">{label}</dt>
-            <dd className="min-w-0 break-words">{value}</dd>
-          </div>
-        ))}
-      </dl>
+      <section className={`${admin.panel} ${admin.pad}`}>
+        <h2>회원 정보</h2>
+        <dl className={admin.info}>
+          {info.map(([label, value]) => (
+            <div key={label} className="contents">
+              <dt>{label}</dt>
+              <dd>{value}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
 
-      <section className="flex flex-col gap-3">
-        <h2 className="text-lg font-bold">이 회원의 주문 내역 {member.orders.length}건</h2>
+      <section className={admin.panel}>
+        <h2 className={admin.blockhead}>주문 내역 {member.orders.length}건</h2>
         {member.orders.length === 0 ? (
-          <p className="text-gray-600">주문 내역이 없습니다.</p>
+          <p className={`${admin.pad} ${admin.muted} text-center`}>주문 내역이 없습니다.</p>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[620px] border-collapse text-left text-[15px]">
-              <thead className="border-b border-gray-400 bg-gray-100">
+          <div className={admin.table}>
+            <table className="min-w-[620px]">
+              <thead>
                 <tr>
-                  <th scope="col" className="px-3 py-3">주문번호</th>
-                  <th scope="col" className="px-3 py-3">주문일</th>
-                  <th scope="col" className="px-3 py-3 text-right">금액</th>
-                  <th scope="col" className="px-3 py-3">상태</th>
-                  <th scope="col" className="px-3 py-3">관리</th>
+                  <th scope="col">주문번호</th>
+                  <th scope="col">주문일</th>
+                  <th scope="col" className={admin.num}>금액</th>
+                  <th scope="col">상태</th>
+                  <th scope="col">관리</th>
                 </tr>
               </thead>
               <tbody>
                 {member.orders.map((order) => (
-                  <tr key={order.id} className="border-b border-gray-300">
-                    <td className="whitespace-nowrap px-3 py-2">{order.order_number}</td>
-                    <td className="whitespace-nowrap px-3 py-2 tabular-nums">{order.ordered_on}</td>
-                    <td className="whitespace-nowrap px-3 py-2 text-right tabular-nums">
+                  <tr key={order.id}>
+                    <td>{order.order_number}</td>
+                    <td>{order.ordered_on}</td>
+                    <td className={admin.num}>
                       ₩{order.total_price.toLocaleString("ko-KR")}
                     </td>
-                    <td className="whitespace-nowrap px-3 py-2">{ORDER_STATUS_LABEL[order.status]}</td>
-                    <td className="whitespace-nowrap px-1 py-2">
+                    <td><StatusPill status={order.status}>{ORDER_STATUS_LABEL[order.status]}</StatusPill></td>
+                    <td>
                       <Link
                         href={`/admin/orders/${order.id}`}
                         aria-label={`${order.order_number} 상세`}
-                        className="inline-flex min-h-11 items-center px-2 underline underline-offset-4"
+                        className={admin.action}
                       >
                         상세
                       </Link>

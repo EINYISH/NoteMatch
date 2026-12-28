@@ -26,7 +26,7 @@ export async function proxy(request: NextRequest) {
     data: { user },
   } = await supabase.auth.getUser();
 
-  const PROTECTED = ["/mypage", "/cart", "/order", "/admin"];
+  const PROTECTED = ["/mypage", "/cart", "/likes", "/order", "/admin"];
   const { pathname, search } = request.nextUrl;
   const needsLogin = PROTECTED.some(
     (p) => pathname === p || pathname.startsWith(`${p}/`),

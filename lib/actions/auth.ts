@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { isWithdrawn } from "@/lib/auth";
 import { safeNext } from "@/lib/safe-next";
+import { hasTaste, parseTaste, type Taste } from "@/lib/taste";
 import { createClient } from "../supabase/server";
 
 // 에러 메시지를 URL에 안전하게 담아 /login으로 돌려보냅니다.
@@ -60,48 +61,47 @@ export async function logout() {
   redirect("/login");
 }
 
-// 에러 메시지를 URL에 안전하게 담아 /signup으로 돌려보냅니다.
-function back(key: "error" | "message", text: string): never {
-  redirect(`/signup?${key}=${encodeURIComponent(text)}`);
-}
+/** 가입에 실패했을 때 화면에 돌려주는 값. 비밀번호는 돌려주지 않습니다. */
+export type SignupState = { error: string; email: string; nickname: string; taste: Taste };
 
-export async function signup(formData: FormData) {
+export async function signup(_prev: SignupState, formData: FormData): Promise<SignupState> {
   const email = String(formData.get("email") ?? "").trim();
   const password = String(formData.get("password") ?? "");
   const passwordConfirm = String(formData.get("passwordConfirm") ?? "");
   const nickname = String(formData.get("nickname") ?? "").trim();
+  const taste = parseTaste(formData);
+  const fail = (error: string): SignupState => ({ error, email, nickname, taste });
 
-  // 1) 서버에서도 한 번 더 검사합니다 (브라우저 검사는 우회될 수 있음)
+  // 1) 서버에서도 한 번 더 검사합니다 (브라우저 검사는 우회될 수 있음). 취향은 선택이라 검사하지 않습니다.
   if (!email || !password || !nickname)
-    back("error", "모든 항목을 입력해 주세요.");
-  if (password.length < 6) back("error", "비밀번호는 6자 이상이어야 해요.");
-  if (password !== passwordConfirm) back("error", "비밀번호가 서로 달라요.");
+    return fail("이메일, 비밀번호, 닉네임을 모두 입력해 주세요.");
+  if (password.length < 6) return fail("비밀번호는 6자 이상이어야 해요.");
+  if (password !== passwordConfirm) return fail("비밀번호가 서로 달라요.");
 
   const supabase = await createClient();
 
   // 2) 이메일·비밀번호는 auth.users로,
   //    nickname은 raw_user_meta_data에 담겨 트리거가 public.profiles로 복사합니다.
+  //    취향(taste)은 복사하지 않고 계정의 user_metadata에 그대로 둡니다 (lib/taste.ts).
   const { data, error } = await supabase.auth.signUp({
     email,
     password,
     options: {
-      data: { nickname },
+      data: hasTaste(taste) ? { nickname, taste } : { nickname },
       // 인증 메일 링크를 누르면 돌아올 주소 (app/auth/callback/route.ts)
       emailRedirectTo: `${process.env.NEXT_PUBLIC_SITE_URL}/auth/callback`,
     },
   });
 
-  if (error) back("error", error.message);
+  if (error) return fail(error.message);
 
   // 3) 이메일 인증이 꺼져 있으면 가입과 동시에 세션이 생기므로 바로 이동합니다.
   if (data.session) {
     revalidatePath("/", "layout");
-    redirect("/");
+    redirect(hasTaste(taste) ? "/mypage/taste" : "/");
   }
 
   // 이메일 인증이 켜져 있으면 아직 로그인 전이므로 안내 문구를 보여줍니다.
-  back(
-    "message",
-    "확인 메일을 보냈어요. 메일의 링크를 눌러 가입을 완료해 주세요.",
-  );
+  const message = "확인 메일을 보냈어요. 메일의 링크를 눌러 가입을 완료해 주세요.";
+  redirect(`/signup?message=${encodeURIComponent(message)}`);
 }

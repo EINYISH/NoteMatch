@@ -129,6 +129,7 @@ test("/cart는 로그인 전 리다이렉트하고 회원 확인 후 본인 행�
     react: { Suspense: "suspense" },
     "next/navigation": { redirect: (url) => { throw new Error(url); } },
     "@/components/cart/Cart": { default: "cart" },
+    "@/components/ui/ScentLoading": { default: "loading" },
     "@/components/ui/Shop.module.css": { default: {} },
     "@/lib/cart": c,
   });

@@ -34,3 +34,23 @@ test("가격대 안에서 잘 맞는 순으로 네 개까지, 가격만 맞는 �
   assert.deepEqual(await recommend(rows, "5만원 이상 ~ 15만원 미만"), [2, 1]);
   assert.equal((await recommend([5, 6, 7, 8, 9].map((id) => perfume(id, 70000)), "5만원 이상 ~ 15만원 미만")).length, 4);
 });
+
+test("내 취향 추천은 고른 항목만 따지고 판매 중인 향수만 보여 준다", async () => {
+  const rows = [
+    perfume(1, 60000, { status: "ON_SALE" }),
+    perfume(2, 90000, { status: "ON_SALE", scent_families: ["플로럴", "우디"] }),
+    perfume(3, 20000, { status: "ON_SALE", scent_families: ["그린"] }),
+    perfume(4, 10000, { status: "SOLD_OUT", scent_families: ["플로럴", "우디"] }),
+    perfume(5, 30000, { status: "ON_SALE", seasons: ["겨울"] }),
+  ];
+  const { getTasteRecommendations } = load("../../lib/quiz.ts", {
+    "server-only": {},
+    "next/cache": { io: async () => {} },
+    "@/lib/db": { pool: { query: async () => ({ rows }) } },
+  });
+  const ids = async (taste) =>
+    (await getTasteRecommendations({ scents: [], seasons: [], price: null, ...taste })).map((p) => p.id);
+  assert.deepEqual(await ids({ scents: ["플로럴", "우디"], seasons: ["봄"] }), [2, 1, 5]);
+  assert.deepEqual(await ids({ scents: ["플로럴"], price: "5만원 미만" }), [5]);
+  assert.deepEqual(await ids({ seasons: ["겨울"] }), [5, 3, 1, 2]);
+});

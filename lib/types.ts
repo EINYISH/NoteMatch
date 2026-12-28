@@ -52,8 +52,8 @@ export type PerfumeListItem = PerfumeCardItem &
     "cutout_image_url" | "scent_families" | "top_notes" | "middle_notes" | "base_notes"
   >;
 
-/** 듀프 비교: 용량당 가격까지 견준다 */
-export type DupeItem = PerfumeListItem & Pick<Perfume, "volume_ml">;
+/** 듀프 비교: 용량당 가격까지 견준다. 추천 여부는 메인의 향별 추천에 쓴다 */
+export type DupeItem = PerfumeListItem & Pick<Perfume, "volume_ml" | "is_recommended">;
 
 /** 브랜드 기획전: 카드 정보에 향수 안내를 더한다 */
 export type ExhibitionPerfume = PerfumeListItem &

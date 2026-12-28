@@ -34,3 +34,6 @@
 .originalInfo small { font-size: 12px; opacity: .8; }
 .originalInfo strong { font-size: 15px; font-weight: 600; }
 .score { flex: none; padding: 4px 10px; border-radius: 20px; background: var(--deep); color: #fff; font-size: 12px; font-weight: 600; }
+
+/* 상세 첫 화면(ProductStage)과 같은 높이와 종이색으로 자리를 지킨다 */
+div.loading { min-height: max(640px, calc(100svh - 80px)); background: #fffaf2; }

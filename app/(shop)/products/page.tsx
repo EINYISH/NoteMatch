@@ -1,5 +1,6 @@
 // 2.2 목록 + 향조 필터. 헤더 브랜드 메뉴에서 고르면 그 브랜드만 (?brand=번호)
 
+import ScentLoading from "@/components/ui/ScentLoading";
 import CatalogFilter from "@/components/perfume/catalog/CatalogFilter";
 import CatalogGrid from "@/components/perfume/catalog/CatalogGrid";
 import styles from "@/components/perfume/catalog/Catalog.module.css";
@@ -16,7 +17,7 @@ const arr = (v: SP[string]) =>
 export default function Page({ searchParams }: { searchParams: Promise<SP> }) {
   return (
     <div className={styles.catalog}>
-      <Suspense fallback={<p className="text-gray-600">불러오는 중...</p>}>
+      <Suspense fallback={<ScentLoading label="향수를 불러오는 중이에요" />}>
         <ProductList searchParams={searchParams} />
       </Suspense>
     </div>

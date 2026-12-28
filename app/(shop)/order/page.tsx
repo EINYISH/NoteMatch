@@ -1,4 +1,5 @@
 // 4.1 주문서 (/order · 회원만)
+import ScentLoading from "@/components/ui/ScentLoading";
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import OrderForm from "@/components/order/OrderFrom";
@@ -50,7 +51,7 @@ export default function Page() {
   return (
     <div className="mx-auto w-full max-w-[1200px] px-5 pb-12 pt-8 sm:px-10">
       <h1 className="text-[26px] font-bold">주문서</h1>
-      <Suspense fallback={<p role="status">주문서를 불러오는 중입니다.</p>}>
+      <Suspense fallback={<ScentLoading label="주문서를 준비하는 중이에요" />}>
         <MemberOrder />
       </Suspense>
     </div>

@@ -2,6 +2,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import styles from "@/components/admin/Admin.module.css";
 import ConfirmModal from "@/components/ui/ComfirmModal";
 import { hidePerfume } from "@/lib/actions/admin";
 
@@ -30,7 +31,7 @@ export default function HidePerfumeButton({ id, name }: { id: number; name: stri
           setError(undefined);
           setOpen(true);
         }}
-        className="inline-flex min-h-11 cursor-pointer items-center px-2 underline underline-offset-4"
+        className={styles.action}
       >
         숨김
       </button>
