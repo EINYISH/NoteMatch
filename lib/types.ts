@@ -55,6 +55,13 @@ export type PerfumeListItem = PerfumeCardItem &
 /** 듀프 비교: 용량당 가격까지 견준다 */
 export type DupeItem = PerfumeListItem & Pick<Perfume, "volume_ml">;
 
+/** 브랜드 기획전: 카드 정보에 향수 안내를 더한다 */
+export type ExhibitionPerfume = PerfumeListItem &
+  Pick<
+    Perfume,
+    "brand_id" | "volume_ml" | "suits" | "moods" | "occasions" | "seasons" | "longevity"
+  >;
+
 export type CartItem = {
   id: number;
   user_id: string; // profiles.id (Supabase 계정 UUID)

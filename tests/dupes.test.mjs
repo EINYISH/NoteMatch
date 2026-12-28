@@ -128,6 +128,7 @@ test("듀프 찾기 메뉴는 향수 목록과 다른 화면으로 가고, 듀�
     assert.equal(current(path), "듀프 찾기", path);
   }
   for (const path of ["/quiz", "/quiz/result"]) assert.equal(current(path), "취향 테스트", path);
+  assert.equal(current("/exhibition"), "기획전");
 });
 
 test("기준 향수 목록은 듀프가 있는 오리지널만 가장 비슷한 순으로 보여 주고 그 향수의 듀프로 연결한다", () => {
