@@ -56,7 +56,9 @@ export function inkFor(notes: string[]) {
   const layer = tonesFor(notes);
   if (!layer) return null;
   const [a, b] = palette(layer.tones);
-  return { names: layer.names, a, b, rough: layer.grain };
+  // 비교 화면은 기존 a, b를 사용하고 상세만 등록 순서의 원료색으로 그린다.
+  const pigments = layer.tones.slice(0, 3).map(tone => tone.rgb);
+  return { names: layer.names, a, b, rough: layer.grain, pigments };
 }
 
 // 투명 여백은 사진별로 다르므로 실제 병의 크기만 기준으로 배치한다.

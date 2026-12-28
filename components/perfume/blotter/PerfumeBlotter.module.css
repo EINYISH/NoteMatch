@@ -78,3 +78,38 @@
   outline: 2px solid #844a5a;
   outline-offset: 2px;
 }
+
+.stage[data-guided] { overflow: visible; container-type: inline-size; }
+.mark {
+  position: absolute;
+  left: var(--guide-left);
+  width: var(--guide-width);
+  color: var(--deep);
+  touch-action: pan-y;
+}
+.mark:focus-visible { outline: 1px dashed currentColor; outline-offset: -2px; }
+.leader {
+  display: flex;
+  align-items: center;
+  position: absolute;
+  width: var(--reach);
+  left: 0;
+  top: var(--along);
+  transform: translateY(-50%);
+  gap: 1.55cqw;
+}
+.leader > span {
+  flex: 0 0 15.8cqw;
+  text-align: right;
+  font: italic 4.35cqw/1 Georgia, "Times New Roman", serif;
+  letter-spacing: -.035em;
+  text-shadow: 0 0 12px #fff9e2c9;
+  transition: transform .28s, color .28s;
+  transform-origin: 100% center;
+}
+.leader i { flex: 1; height: 1px; background: currentColor; opacity: .8; }
+.mark[aria-pressed=true] .leader { color: var(--accent); }
+.mark[aria-pressed=true] .leader > span { transform: scale(1.19); -webkit-text-stroke: .4px currentColor; }
+.mark[aria-pressed=true] i { height: 1.8px; opacity: 1; }
+@media (max-width: 740px) { .leader > span { font-size: 4.62cqw; } }
+@media (prefers-reduced-motion: reduce) { .leader > span { transition: none; } }

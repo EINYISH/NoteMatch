@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { measureBottle } from "../visual/bottle";
+import { guidesFor } from "./guides";
 import { stages, type NoteStage, type VisualProps } from "../visual/types";
 import { inkFor, placement, recipe, type Ink } from "./mapping";
 import { createPainter, scene, type BlotterBackground } from "./paint";
@@ -12,6 +13,10 @@ export type PerfumeBlotterProps = VisualProps & {
   id: number;
   background?: BlotterBackground;
   onNoteSelect?: (note: NoteStage | null) => void;
+  /** 상세 화면에서만 병 윤곽과 원료별 공간 배색을 사용한다. */
+  guided?: boolean;
+  onNoteHover?: (note: NoteStage | null) => void;
+  onPhotoError?: () => void;
   /** 비교 화면에서만 재생 막대를 표시한다. */
   controls?: boolean;
 };
@@ -33,6 +38,9 @@ function Scene({
   base,
   activeNote,
   onNoteSelect,
+  guided = false,
+  onNoteHover,
+  onPhotoError,
   controls = false,
   background = "studio",
   className,
@@ -49,6 +57,7 @@ function Scene({
   );
   const [photo, setPhoto] = useState<{
     image: HTMLImageElement;
+    guides?: ReturnType<typeof guidesFor>;
     box: ReturnType<typeof placement>;
   } | null>(null);
   const [failed, setFailed] = useState(false);
@@ -71,11 +80,11 @@ function Scene({
   // 배경을 전환해도 종이, 병, 향조별 선판을 재사용한다.
   useEffect(() => {
     if (!photo || !canvas.current) return;
-    painter.current = createPainter(canvas.current, photo.image, id, photo.box, config);
+    painter.current = createPainter(canvas.current, photo.image, id, photo.box, config, guided);
     return () => {
       painter.current = null;
     };
-  }, [photo, config, id]);
+  }, [photo, config, id, guided]);
 
   const draw = useCallback(() => {
     const { t, ink, fade } = clock.current;
@@ -147,6 +156,10 @@ function Scene({
     onNoteSelect?.(note);
     setPausedInk(null);
   }
+  function fail() {
+    setFailed(true);
+    onPhotoError?.();
+  }
   function seek(t: number, pause: boolean) {
     const k = active ?? first;
     if (!k || !ready) return;
@@ -158,6 +171,7 @@ function Scene({
   return (
     <div
       className={className}
+      style={photo?.guides?.style}
       data-stage={active ?? "dry"}
       onKeyDown={(e) => {
         if (e.key === "Escape") select(null);
@@ -165,6 +179,7 @@ function Scene({
     >
       <div
         className={styles.stage}
+        data-guided={guided || undefined}
         style={{ aspectRatio: scene.width / scene.height }}
         data-background={background}
         data-state={failed ? "error" : ready ? "ready" : "loading"}
@@ -177,22 +192,42 @@ function Scene({
           sizes={sizes}
           loading="eager"
           draggable={false}
-          onError={() => setFailed(true)}
+          onError={fail}
           onLoad={({ currentTarget: image }) => {
             const bounds = measureBottle(image);
             if (!bounds) {
-              setFailed(true);
+              fail();
               return;
             }
-            setPhoto({ image, box: placement(bounds, image.naturalWidth, image.naturalHeight) });
+            const box = placement(bounds, image.naturalWidth, image.naturalHeight);
+            setPhoto({ image, box, guides: guided ? guidesFor(image, id, box) : undefined });
           }}
         />
         <canvas ref={canvas} width={scene.width * scene.scale} height={scene.height * scene.scale} aria-hidden="true" />
         {failed ? (
           <p role="alert">향수 사진을 표시할 수 없어요.</p>
-        ) : (
-          !box && <p>향수 사진 불러오는 중…</p>
-        )}
+        ) : !box ? (
+          <p>향수 사진 불러오는 중…</p>
+        ) : photo?.guides ? (
+          <div role="group" aria-label="향수병에서 향 노트 선택">
+            {stages.map((k, i) => inks[k] && (
+              <button
+                key={k}
+                type="button"
+                className={styles.mark}
+                style={photo.guides?.buttons[i]}
+                aria-label={["탑", "미들", "베이스"][i] + " 노트 " + inks[k].names.join(", ")}
+                aria-pressed={k === active}
+                onPointerEnter={e => { if (e.pointerType === "mouse") onNoteHover?.(k); }}
+                onPointerLeave={() => onNoteHover?.(null)}
+                onPointerCancel={() => onNoteHover?.(null)}
+                onClick={() => select(k)}
+              >
+                <span className={styles.leader}><span>{["Top", "Middle", "Base"][i]}</span><i /></span>
+              </button>
+            ))}
+          </div>
+        ) : null}
       </div>
       {controls && (
         <div className={styles.timebar}>
