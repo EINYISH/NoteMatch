@@ -405,6 +405,7 @@ function geometry(s: Recipe) {
         grain * 0.11;
       points.push({
         i,
+        u, v, fiber,
         density: 0,
         r: clamp(front + fiber * 0.66),
         path: clamp(path + fiber * 0.2),
@@ -420,12 +421,30 @@ function geometry(s: Recipe) {
   return points;
 }
 
+// 두 색은 대각선, 세 색은 삼각형으로 배치하고 맞닿는 경계만 부드럽게 섞는다.
+export function pigmentAt(
+  { u, v, fiber }: { u: number; v: number; fiber: number },
+  colors: number[][],
+) {
+  if (colors.length === 1) return colors[0];
+  const x = u + fiber * 1.6 + 0.05 * sin(8 * v);
+  const y = 2 * v - 1 + fiber + 0.065 * sin(4 * u + 0.2);
+  if (colors.length === 2) return blend(colors[0], colors[1], ease(0.5 + (x * 0.54 + y * 0.9) / 0.65));
+  const scores = [-x * 0.86 - y * 0.5, x * 0.86 - y * 0.5, y];
+  const high = max(...scores);
+  const [a, b, c] = scores.map(score => ease(1 - (high - score) / 0.6));
+  return colors[0].map((channel, i) =>
+    (a * channel + b * colors[1][i] + c * colors[2][i]) / (a + b + c)
+  );
+}
+
 export function createPainter(
   canvas: HTMLCanvasElement,
   photo: HTMLImageElement,
   id: number,
   box: Placement,
   s: Recipe,
+  spatial = false,
 ) {
   const still = foreground(id, photo, box),
     g = pen(canvas);
@@ -457,9 +476,9 @@ export function createPainter(
       const { a, b, rough } = ink;
       const dark = blend(a, b, 0.48).map((c) => c * 0.39);
       for (const p of points) {
-        const tone = blend(a, b, p.blend);
+        const tone = spatial ? pigmentAt(p, ink.pigments) : blend(a, b, p.blend);
         pigment.data.set(tone, p.i);
-        detail.data.set(dark, p.i);
+        detail.data.set(spatial ? tone.map(channel => channel * 0.39) : dark, p.i);
         p.density = p.shade + 0.18 + rough * p.grain * 0.27;
       }
     }

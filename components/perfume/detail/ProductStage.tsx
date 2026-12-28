@@ -3,13 +3,18 @@
 // 구매 버튼과 듀프 링크는 부모가 children 으로 넘긴다.
 
 import Link from "next/link";
-import { useMemo, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useRef, useMemo, useState, type CSSProperties, type ReactNode } from "react";
 import PerfumeBlotter from "@/components/perfume/blotter/PerfumeBlotter";
 import { notePalette } from "@/components/perfume/blotter/notePalette";
 import PerfumeImage from "@/components/perfume/PerfumeImage";
 import FamilyShadow from "@/components/perfume/visual/FamilyShadow";
 import type { PerfumeDetail } from "@/lib/perfumes";
 import { stages, type NoteStage } from "@/components/perfume/visual/types";
+import { resolveNote } from "@/lib/notes";
+import { titles, captions } from "./copy";
+import { detailNotes } from "./notes";
+import { createWash } from "./watercolor";
+import settings from "./wash.json";
 import styles from "./ProductStage.module.css";
 
 type ProductStageProps = {
@@ -32,20 +37,34 @@ type ProductStageProps = {
   children: ReactNode;
 };
 
-// 노트가 하나도 없는 상품의 배경
-const neutral = {
-  tones: ["#d9d4cc", "#c4bcb3", "#998e83"],
-  deep: "#342d28",
-  light: "#f6f4ef",
-};
+function Wash({ layers, active }: { layers: string[][]; active: number }) {
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const engine = useRef<ReturnType<typeof createWash>>(undefined);
+  const current = useRef(active);
+  useEffect(() => {
+    current.current = active;
+    engine.current?.select(active);
+  }, [active]);
+  useEffect(() => {
+    const mobile = matchMedia("(max-width: 740px)");
+    function setup() {
+      engine.current?.stop();
+      engine.current = createWash(canvas.current!, layers, mobile.matches);
+      engine.current?.select(current.current);
+    }
+    setup();
+    mobile.addEventListener("change", setup);
+    return () => {
+      mobile.removeEventListener("change", setup);
+      engine.current?.stop();
+    };
+  }, [layers]);
+  return <div className={styles.wash}><canvas ref={canvas} /></div>;
+}
 
 export default function ProductStage({ perfume, cutout, soldOut, children }: ProductStageProps) {
   const { top_notes: top, middle_notes: middle, base_notes: base } = perfume;
   const notes = useMemo(() => ({ top, middle, base }), [top, middle, base]);
-  const palette = useMemo(() => notePalette(notes) ?? neutral, [notes]);
-  const [pinned, setPinned] = useState<NoteStage | null>(null);
-  const [hover, setHover] = useState<NoteStage | null>(null);
-  const active = hover ?? pinned;
   const alt = `${perfume.brand_name} ${perfume.name}`;
   // 값이 없는 줄은 보여 주지 않는다
   const guide = [
@@ -56,10 +75,57 @@ export default function ProductStage({ perfume, cutout, soldOut, children }: Pro
     ["지속력", perfume.longevity],
   ].filter(([, value]) => value);
 
+  const { selected, available, layers } = useMemo(() => detailNotes(notes), [notes]);
+  const palette = useMemo(() => notePalette(selected), [selected]);
+  const [pinned, pin] = useState<NoteStage>(available.includes("middle") ? "middle" : available[0] ?? "top");
+  const [hover, preview] = useState<NoteStage | null>(null);
+  const [cycling, play] = useState(false);
+  const [zoom, magnify] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const timer = useRef<number | undefined>(undefined);
+  const dialog = useRef<HTMLDialogElement>(null);
+  const active = hover ?? pinned;
+  const index = available.indexOf(active);
+  const count = available.length;
+  const title = titles[perfume.name];
+  const showBottle = !!cutout && !failed;
+
+  useEffect(() => () => clearTimeout(timer.current), []);
+  useEffect(() => {
+    if (!cycling || hover || count < 2) return;
+    const next = window.setTimeout(() => {
+      if (document.hidden) play(false);
+      else pin(available[(index + 1) % count]);
+    }, settings.transitionMs + settings.holdMs);
+    return () => clearTimeout(next);
+  }, [cycling, hover, count, index, available]);
+
+  function point(stage: NoteStage | null) {
+    clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => preview(stage), stage ? 115 : 85);
+  }
+  function choose(stage: NoteStage | null) {
+    clearTimeout(timer.current);
+    preview(null);
+    play(false);
+    if (stage) pin(stage);
+  }
+  function step(by: number) {
+    choose(available[(index + by + count) % count]);
+  }
+
   return (
-    <section className={styles.detail} style={colors(palette, active)} aria-label={alt}>
+    <section
+      className={styles.detail}
+      aria-label={alt}
+      style={{
+        "--deep": palette?.deep ?? "#342d28",
+        "--ink": layers[index]?.[0] ?? "#AC917C",
+      } as CSSProperties}
+      onKeyDown={event => { if (event.key === "Escape") magnify(false); }}
+    >
       <div className={styles.atmosphere} aria-hidden="true">
-        <div className={styles.wash} />
+        {count > 0 && <Wash layers={layers} active={index} />}
         <div className={styles.shade} />
         <FamilyShadow
           families={perfume.scent_families}
@@ -74,17 +140,45 @@ export default function ProductStage({ perfume, cutout, soldOut, children }: Pro
           향수 목록
         </Link>
 
-        <div className={styles.still}>
-          {cutout ? (
+        <div className={styles.tools}>
+          {count > 1 && (
+            <button type="button" aria-pressed={cycling} onClick={() => {
+              if (cycling) play(false);
+              else {
+                choose(available[(index + 1) % count]);
+                play(true);
+              }
+            }}>{cycling ? "Ⅱ 멈춤" : "▷ 자동 시향"}</button>
+          )}
+          {showBottle && count > 0 && (
+            <button type="button" aria-pressed={zoom} onClick={() => magnify(!zoom)}>
+              {zoom ? "축소" : "시향지 확대"}
+            </button>
+          )}
+          {count > 0 && (
+            <button type="button" onClick={() => {
+              choose(pinned);
+              dialog.current?.showModal();
+            }}>전체 노트</button>
+          )}
+        </div>
+        <div className={styles.still} data-zoom={zoom || undefined}>
+          {showBottle ? (
             <PerfumeBlotter
               className={styles.blotter}
               id={perfume.id}
               src={cutout}
               alt={alt}
               families={perfume.scent_families}
-              top={top}
-              middle={middle}
-              base={base}
+              {...selected}
+              guided
+              onNoteSelect={choose}
+              onNoteHover={point}
+              onPhotoError={() => {
+                setFailed(true);
+                magnify(false);
+                choose(pinned);
+              }}
               background="transparent"
               sizes="(max-width: 740px) 100vw, 55vw"
               activeNote={active}
@@ -103,82 +197,81 @@ export default function ProductStage({ perfume, cutout, soldOut, children }: Pro
 
         <div className={styles.info}>
           <p className={styles.maker}>{perfume.brand_name}</p>
-          <h1>{perfume.name}</h1>
+          <h1 className={title ? styles.english : undefined}>{title || perfume.name}</h1>
           <p className={styles.subtitle}>
-            {perfume.scent_families.join(" · ")}
-            <span>
-              {perfume.scent_families.length > 0 && " · "}
-              {perfume.volume_ml}ml
-            </span>
+            {title && perfume.name + " · "}{perfume.scent_families.join(" · ")}
+            <span>{perfume.scent_families.length > 0 && " · "}{perfume.volume_ml}ml</span>
           </p>
           {perfume.description && <p className={styles.desc}>{perfume.description}</p>}
-          <dl className={styles.guide}>
+          {failed && <p role="alert">향수 사진을 표시할 수 없어요.</p>}
+          {count > 0 && (
+            <section className={styles.profile} aria-label="향 노트">
+              {!showBottle && (
+                <div className={styles.tabs} role="group" aria-label="향 노트 선택">
+                  {available.map(k => (
+                    <button key={k} type="button" aria-pressed={active === k}
+                      onClick={() => choose(k)}>{k.toUpperCase()}</button>
+                  ))}
+                </div>
+              )}
+              <div className={styles.heading}>
+                <span>0{stages.indexOf(active) + 1}　/　{active.toUpperCase()} NOTE</span>
+                {count > 1 && <div className={styles.stepper}>
+                  {[-1, 1].map(by => (
+                    <button type="button" key={by} onClick={() => step(by)}
+                      aria-label={by < 0 ? "이전 노트" : "다음 노트"}>
+                      <Arrow d={by < 0 ? "M15 4L7 12L15 20" : "M9 4L17 12L9 20"} />
+                    </button>
+                  ))}
+                </div>}
+              </div>
+              <div className={styles.stack} aria-live="polite" aria-atomic="true">
+                {available.map(k => {
+                  const [lead, ...more] = selected[k];
+                  return (
+                    <div className={styles.copy} key={k} aria-hidden={k !== active}>
+                      <h2 className={lead.length > 10 ? styles.long : undefined}>{lead}</h2>
+                      {more.length > 0 && <p className={styles.companions}>{more.join(" · ")}</p>}
+                      {captions[lead] && <p className={styles.sensory}>{captions[lead]}</p>}
+                    </div>
+                  );
+                })}
+              </div>
+            </section>
+          )}
+          {guide.length > 0 && <dl className={styles.guide}>
             {guide.map(([label, value]) => (
               <div key={label}>
                 <dt>{label}</dt>
                 <dd>{value}</dd>
               </div>
             ))}
-          </dl>
-
-          <div className={styles.profile}>
-            <div className={styles.row}>
-              <h2>향 노트</h2>
-              <button
-                type="button"
-                className={styles.blend}
-                disabled={!pinned}
-                onClick={() => setPinned(null)}
-              >
-                {pinned ? "전체 색상 보기" : "노트를 눌러 색을 바꿔보세요"}
-              </button>
-            </div>
-            <div className={styles.swatches}>
-              {stages.map((stage, i) => (
-                <button
-                  type="button"
-                  key={stage}
-                  className={styles.note}
-                  style={{ "--tone": palette.tones[i] } as CSSProperties}
-                  disabled={notes[stage].length === 0}
-                  aria-pressed={active === stage}
-                  onPointerEnter={(e) => {
-                    if (e.pointerType === "mouse") setHover(stage);
-                  }}
-                  onPointerLeave={() => setHover(null)}
-                  onClick={() => {
-                    setHover(null);
-                    setPinned(pinned === stage ? null : stage);
-                  }}
-                >
-                  <i />
-                  <small>{stage.toUpperCase()}</small>
-                  {notes[stage].join(" · ") || "미등록"}
-                </button>
-              ))}
-            </div>
-          </div>
+          </dl>}
 
           {children}
         </div>
       </div>
+      <dialog className={styles.dialog} ref={dialog} aria-label="전체 향 노트">
+        <form method="dialog"><button aria-label="닫기">×</button></form>
+        <h2>{perfume.name}</h2>
+        {stages.map((k, i) => (
+          <div key={k}>
+            <button type="button" disabled={!selected[k].length} onClick={() => {
+              choose(k);
+              dialog.current?.close();
+            }}>{["탑", "미들", "베이스"][i]} 노트</button>
+            <span>{notes[k].length ? notes[k].map((name, j) => {
+              const note = resolveNote(name);
+              return <span key={j}>{j > 0 && " · "}
+                {note && selected[k].includes(note.name) ? <strong>{name}</strong> : name}
+              </span>;
+            }) : "미등록"}</span>
+          </div>
+        ))}
+        {stages.some(k => notes[k].length > 3) && <p>굵은 글씨로 표시한 원료의 색을 사용했어요.</p>}
+      </dialog>
     </section>
   );
-}
-
-// 단계를 고르면 그 노트의 색으로 화면 전체를 물들인다. 시안의 light() 와 같은 비율이다.
-function colors({ tones, deep, light }: typeof neutral, active: NoteStage | null) {
-  let [a, b, c] = tones;
-  let paper = light;
-  if (active) {
-    const tone = tones[stages.indexOf(active)];
-    const mix = (percent: number, other: string) =>
-      `color-mix(in srgb, ${tone} ${percent}%, ${other})`;
-    [a, b, c, paper] = [mix(74, "white"), tone, mix(65, deep), mix(15, "white")];
-  }
-  return {
-    "--wash-a": a, "--wash-b": b, "--wash-c": c, "--wash-light": paper, "--deep": deep,
-  } as CSSProperties;
 }
 
 function Arrow({ d }: { d: string }) {
