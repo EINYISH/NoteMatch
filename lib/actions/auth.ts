@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { isWithdrawn } from "@/lib/auth";
+import { isEmailTaken, isWithdrawn } from "@/lib/auth";
 import { safeNext } from "@/lib/safe-next";
 import { hasTaste, parseTaste, type Taste } from "@/lib/taste";
 import { createClient } from "../supabase/server";
@@ -61,6 +61,20 @@ export async function logout() {
   redirect("/login");
 }
 
+/** 이메일 중복 검사. 가입 화면의 중복 확인 버튼과 signup이 함께 씁니다. */
+export async function checkEmail(input: string): Promise<{ ok: boolean; message: string }> {
+  const email = String(input ?? "").trim();
+  if (!email) return { ok: false, message: "이메일을 입력해 주세요." };
+  try {
+    return (await isEmailTaken(email))
+      ? { ok: false, message: "이미 가입된 이메일이에요. 다른 이메일을 입력해 주세요." }
+      : { ok: true, message: "사용할 수 있는 이메일이에요." };
+  } catch (error) {
+    console.error("이메일 중복 검사 실패", error);
+    return { ok: false, message: "이메일을 확인하지 못했어요. 잠시 후 다시 시도해 주세요." };
+  }
+}
+
 /** 가입에 실패했을 때 화면에 돌려주는 값. 비밀번호는 돌려주지 않습니다. */
 export type SignupState = { error: string; email: string; nickname: string; taste: Taste };
 
@@ -77,6 +91,9 @@ export async function signup(_prev: SignupState, formData: FormData): Promise<Si
     return fail("이메일, 비밀번호, 닉네임을 모두 입력해 주세요.");
   if (password.length < 6) return fail("비밀번호는 6자 이상이어야 해요.");
   if (password !== passwordConfirm) return fail("비밀번호가 서로 달라요.");
+  // 중복 확인 버튼을 누르지 않았거나, 누른 뒤에 다른 사람이 먼저 가입했을 수 있습니다.
+  const checked = await checkEmail(email);
+  if (!checked.ok) return fail(checked.message);
 
   const supabase = await createClient();
 

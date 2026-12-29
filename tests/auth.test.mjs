@@ -154,7 +154,7 @@ test("탈퇴에 실패하면 로그아웃하지 않고 이유를 알린다", asy
 });
 
 // 회원가입을 실행하고 Supabase에 보낸 값, 이동한 주소, 화면에 돌려준 값을 모은다
-async function join(fields, { error = null, session = null } = {}) {
+async function join(fields, { error = null, session = null, isEmailTaken = async () => false } = {}) {
   const out = {};
   const { signup } = load("lib/actions/auth.ts", {
     "next/cache": { revalidatePath() {} },
@@ -170,7 +170,7 @@ async function join(fields, { error = null, session = null } = {}) {
     },
     "@/lib/safe-next": { safeNext },
     "@/lib/taste": taste,
-    "@/lib/auth": {},
+    "@/lib/auth": { isEmailTaken },
   });
   const formData = new FormData();
   for (const [key, value] of Object.entries(fields)) {
@@ -219,4 +219,14 @@ test("저장된 취향이 없거나 모양이 달라도 빈 취향으로 읽는�
   for (const raw of [undefined, null, "우디", { scents: "우디", seasons: 1, price: "공짜" }]) {
     assert.deepEqual(taste.readTaste(raw), taste.EMPTY_TASTE);
   }
+});
+
+test("이미 가입된 이메일이거나 확인하지 못하면 가입 요청을 보내지 않는다", async (t) => {
+  t.mock.method(console, "error", () => {});
+  const taken = await join(newbie, { isEmailTaken: async (email) => email === account.email });
+  assert.equal(taken.sent, undefined);
+  assert.match(taken.state.error, /이미 가입된 이메일/);
+  const failed = await join(newbie, { isEmailTaken: async () => { throw new Error("db"); } });
+  assert.equal(failed.sent, undefined);
+  assert.match(failed.state.error, /확인하지 못했어요/);
 });

@@ -2,10 +2,10 @@
 
 import TasteFields from "@/components/taste/TasteFields";
 import shop from "@/components/ui/Shop.module.css";
-import { signup, type SignupState } from "@/lib/actions/auth";
+import { checkEmail, signup, type SignupState } from "@/lib/actions/auth";
 import { EMPTY_TASTE } from "@/lib/taste";
 import Link from "next/link";
-import { useActionState } from "react";
+import { useActionState, useRef, useState, useTransition } from "react";
 import styles from "./signup.module.css";
 
 const initial: SignupState = { error: "", email: "", nickname: "", taste: EMPTY_TASTE };
@@ -13,14 +13,47 @@ const initial: SignupState = { error: "", email: "", nickname: "", taste: EMPTY_
 export default function SignupForm() {
   // 가입에 실패하면 비밀번호를 뺀 나머지 입력값을 돌려받아 그대로 채운다
   const [state, action, pending] = useActionState(signup, initial);
+  const emailRef = useRef<HTMLInputElement>(null);
+  const [emailCheck, setEmailCheck] = useState<{ ok: boolean; message: string } | null>(null);
+  const [checking, startCheck] = useTransition();
+
+  const check = () => {
+    const input = emailRef.current;
+    // 비었거나 이메일 모양이 아니면 브라우저 안내를 보여준다
+    if (!input?.reportValidity()) return;
+    const email = input.value;
+    startCheck(async () => {
+      const result = await checkEmail(email);
+      // 확인하는 동안 이메일을 고쳤으면 지난 결과는 버린다
+      if (emailRef.current?.value === email) setEmailCheck(result);
+    });
+  };
 
   return (
     <form action={action} className={shop.form}>
       {/* auth.users로 가는 값 */}
-      <label className={shop.field}>
-        이메일
-        <input name="email" type="email" autoComplete="email" required defaultValue={state.email} />
-      </label>
+      <div className={shop.field}>
+        <label htmlFor="email">이메일</label>
+        <div className={styles.email}>
+          <input
+            ref={emailRef}
+            id="email"
+            name="email"
+            type="email"
+            autoComplete="email"
+            required
+            defaultValue={state.email}
+            onChange={() => setEmailCheck(null)}
+            aria-describedby="email-check"
+          />
+          <button type="button" onClick={check} disabled={checking} className={shop.button}>
+            {checking ? "확인 중" : "중복 확인"}
+          </button>
+        </div>
+        <p id="email-check" role="status" className={emailCheck?.ok ? styles.ok : styles.taken}>
+          {emailCheck?.message}
+        </p>
+      </div>
       <label className={shop.field}>
         비밀번호
         <input

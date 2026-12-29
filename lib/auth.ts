@@ -13,6 +13,16 @@ export async function isWithdrawn(userId: string) {
   return rowCount === 1;
 }
 
+/** 이미 가입한 이메일인지. 탈퇴한 회원도 계정이 남아 있어 다시 쓸 수 없다.
+ *  메일 인증을 끝내지 않은 계정은 다시 가입하면 인증 메일을 새로 받을 수 있어서 막지 않는다 */
+export async function isEmailTaken(email: string) {
+  const { rowCount } = await pool.query(
+    "SELECT 1 FROM auth.users WHERE email = lower($1) AND email_confirmed_at IS NOT NULL",
+    [email],
+  );
+  return (rowCount ?? 0) > 0;
+}
+
 /** 로그인한 회원. 탈퇴한 회원은 다른 기기에 로그인이 남아 있어도 비로그인으로 본다 */
 export async function getCurrentUser() {
   await io();
