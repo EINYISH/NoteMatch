@@ -42,6 +42,8 @@ function Wash({ layers, active }: { layers: string[][]; active: number }) {
   const engine = useRef<ReturnType<typeof createWash>>(undefined);
   const current = useRef(active);
   useEffect(() => {
+    // 노트가 없는 단계(-1)에서는 지금 배경을 그대로 둔다
+    if (active < 0) return;
     current.current = active;
     engine.current?.select(active);
   }, [active]);
@@ -111,7 +113,7 @@ export default function ProductStage({ perfume, cutout, soldOut, children }: Pro
     if (stage) pin(stage);
   }
   function step(by: number) {
-    choose(available[(index + by + count) % count]);
+    choose(stages[(stages.indexOf(active) + by + stages.length) % stages.length]);
   }
 
   return (
@@ -208,7 +210,7 @@ export default function ProductStage({ perfume, cutout, soldOut, children }: Pro
             <section className={styles.profile} aria-label="향 노트">
               {!showBottle && (
                 <div className={styles.tabs} role="group" aria-label="향 노트 선택">
-                  {available.map(k => (
+                  {stages.map(k => (
                     <button key={k} type="button" aria-pressed={active === k}
                       onClick={() => choose(k)}>{k.toUpperCase()}</button>
                   ))}
@@ -216,18 +218,25 @@ export default function ProductStage({ perfume, cutout, soldOut, children }: Pro
               )}
               <div className={styles.heading}>
                 <span>0{stages.indexOf(active) + 1}　/　{active.toUpperCase()} NOTE</span>
-                {count > 1 && <div className={styles.stepper}>
+                <div className={styles.stepper}>
                   {[-1, 1].map(by => (
                     <button type="button" key={by} onClick={() => step(by)}
                       aria-label={by < 0 ? "이전 노트" : "다음 노트"}>
                       <Arrow d={by < 0 ? "M15 4L7 12L15 20" : "M9 4L17 12L9 20"} />
                     </button>
                   ))}
-                </div>}
+                </div>
               </div>
               <div className={styles.stack} aria-live="polite" aria-atomic="true">
-                {available.map(k => {
+                {stages.map(k => {
                   const [lead, ...more] = selected[k];
+                  if (!lead) {
+                    return (
+                      <div className={styles.copy} key={k} aria-hidden={k !== active}>
+                        <p className={styles.sensory}>등록된 노트 정보가 없어요.</p>
+                      </div>
+                    );
+                  }
                   return (
                     <div className={styles.copy} key={k} aria-hidden={k !== active}>
                       <h2 className={lead.length > 10 ? styles.long : undefined}>{lead}</h2>

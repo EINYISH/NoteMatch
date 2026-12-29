@@ -69,11 +69,12 @@ function loadStage() {
 }
 
 const ProductStage = loadStage();
-function renderStage(id, cutout_image_url = null) {
+function renderStage(id, cutout_image_url = null, notes = {}) {
   const perfume = {
     id, image_url: "original.png", cutout_image_url, name: "향수", brand_name: "브랜드",
     scent_families: [], moods: [], occasions: [], seasons: [],
     top_notes: ["배"], middle_notes: ["로즈"], base_notes: ["머스크"],
+    ...notes,
   };
   return renderToStaticMarkup(jsx.jsx(ProductStage, { perfume, cutout: blotterPhoto(perfume) }));
 }
@@ -93,6 +94,17 @@ test("82번은 누끼가 없으면 사진과 노트 버튼을, 누끼가 생기�
   assert.match(html, /aria-label="향 노트 선택"/);
   assert.doesNotMatch(html, /시향지 확대/);
   assert.match(renderStage(82, "cutout.png"), /blotter:cutout\.png/);
+});
+
+test("노트가 없는 단계도 버튼을 보여 주고 정보가 없다고 안내한다", () => {
+  const html = renderStage(82, null, { top_notes: [], middle_notes: ["우디 노트"], base_notes: [] });
+  for (const stage of ["TOP", "MIDDLE", "BASE"]) assert.ok(html.includes(`>${stage}</button>`), stage);
+  assert.equal(html.split("등록된 노트 정보가 없어요.").length - 1, 2);
+  assert.match(html, /aria-label="다음 노트"/);
+
+  const none = renderStage(82, null, { top_notes: [], middle_notes: [], base_notes: [] });
+  assert.doesNotMatch(none, /aria-label="향 노트"/);
+  assert.doesNotMatch(renderStage(82), /등록된 노트 정보가 없어요/);
 });
 
 test("시향지의 왼쪽 위, 오른쪽 위, 아래에서 원료색을 각각 보존한다", () => {
