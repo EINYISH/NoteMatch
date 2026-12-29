@@ -208,16 +208,17 @@ function Scene({
           <p role="alert">향수 사진을 표시할 수 없어요.</p>
         ) : !box ? (
           <p>향수 사진 불러오는 중…</p>
-        ) : photo?.guides ? (
+        ) : photo?.guides && first ? (
           <div role="group" aria-label="향수병에서 향 노트 선택">
-            {stages.map((k, i) => inks[k] && (
+            {/* 노트가 없는 단계도 버튼은 보여 준다. 고르면 시향지는 마른 상태가 된다 */}
+            {stages.map((k, i) => (
               <button
                 key={k}
                 type="button"
                 className={styles.mark}
                 style={photo.guides?.buttons[i]}
-                aria-label={["탑", "미들", "베이스"][i] + " 노트 " + inks[k].names.join(", ")}
-                aria-pressed={k === active}
+                aria-label={["탑", "미들", "베이스"][i] + " 노트 " + (inks[k]?.names.join(", ") ?? "등록된 정보 없음")}
+                aria-pressed={k === chosen}
                 onPointerEnter={e => { if (e.pointerType === "mouse") onNoteHover?.(k); }}
                 onPointerLeave={() => onNoteHover?.(null)}
                 onPointerCancel={() => onNoteHover?.(null)}
